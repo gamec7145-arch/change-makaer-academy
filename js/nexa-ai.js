@@ -507,10 +507,9 @@
     content.innerHTML =
       '<div class="nx">' +
       '<div class="nx-head">' +
-      '<button type="button" class="nx-ib" id="nxHome" aria-label="হোমে ফিরে যাও" title="Home">' + I.home + "</button>" +
       '<button type="button" class="nx-ib" id="nxMenu" aria-label="চ্যাট হিস্ট্রি">' + I.menu + "</button>" +
       '<div class="nx-title"><h1>Nexa <em>AI</em></h1></div>' +
-      '<button type="button" class="nx-ib" id="nxNew" aria-label="নতুন চ্যাট">' + I.plus + "</button>" +
+      '<button type="button" class="nx-ib" id="nxHome" aria-label="হোমে ফিরে যাও" title="Home">' + I.home + "</button>" +
       "</div>" +
       '<div class="nx-log" id="nxLog" aria-live="polite"></div>' +
       '<div class="nx-dock">' +
@@ -555,8 +554,7 @@
     $("nxMenu").addEventListener("click", function () { openDrawer(true); });
     $("nxDClose").addEventListener("click", function () { openDrawer(false); });
     els.backdrop.addEventListener("click", function () { openDrawer(false); });
-    $("nxNew").addEventListener("click", newChat);
-    $("nxNew2").addEventListener("click", newChat);
+      $("nxNew2").addEventListener("click", newChat);
 
     els.log.addEventListener("click", function (e) {
       var t = e.target;
