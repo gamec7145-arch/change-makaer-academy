@@ -129,6 +129,45 @@ function notifyUpdated() {
   );
 }
 
+// ---------- WEB PUSH: site bondho thakleo phone e notification ----------
+// Edge Function (send-push) theke push ashle browser nije ei handler
+// chalabe — page khola thakar dorkar nei.
+self.addEventListener("push", (e) => {
+  let data = { title: "Change Maker Academy", body: "", page: "?" };
+  try {
+    if (e.data) {
+      const parsed = e.data.json();
+      if (parsed && typeof parsed === "object") data = { ...data, ...parsed };
+      else if (typeof parsed === "string") data.body = parsed;
+    }
+  } catch (err) {
+    try { data.body = e.data ? e.data.text() : ""; } catch (e2) {}
+  }
+  const options = {
+    body: data.body || "",
+    icon: "/cma-logo.png",
+    badge: "/cma-logo.png",
+    data: { page: data.page || "?" },
+    tag: "cma-push",
+    renotify: true
+  };
+  e.waitUntil(self.registration.showNotification(data.title || "Change Maker Academy", options));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const page = (e.notification.data && e.notification.data.page) || "?";
+  const url = page === "?" ? self.location.origin + "/" : self.location.origin + "/" + page;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ("focus" in c) { c.navigate(url); return c.focus(); }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
+});
+
 self.addEventListener("message", (e) => {
   if (e.data === "SKIP_WAITING") self.skipWaiting();
 });

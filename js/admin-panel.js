@@ -352,6 +352,13 @@
           result = await db().from(config.table).insert(payload);
         }
         if (result.error) throw result.error;
+        // Push: add/edit hole shob subscribed phone e notification
+        var pushTitle = payload.title || payload.name || "";
+        if (window.CMAPushBroadcast && pushTitle) {
+          window.CMAPushBroadcast.fromSave({ table: config.table, title: pushTitle, isNew: !record }).then(function (r) {
+            if (r && !r.ok && !r.skipped && !r.deduped) console.warn("push not sent:", r.reason);
+          });
+        }
         for (const url of oldFiles) await removeFile(url);
         notify("সেভ হয়েছে।", "ok"); await afterSave();
       } catch (error) { notify("সেভ করা যায়নি: " + error.message, "err"); save.disabled = false; }
@@ -504,6 +511,11 @@
           else { row.program="class-"+controls.class_no.value; row.class_no=Number(controls.class_no.value); row.group_key=controls.group_key.value || null; }
           const result = record ? await db().from(cfg.table).update(row).eq("id",record.id) : await db().from(cfg.table).insert(row);
           if(result.error) throw result.error;
+          if (window.CMAPushBroadcast) {
+            window.CMAPushBroadcast.fromSave({ table: cfg.table, title: row.title, isNew: !record }).then(function (r) {
+              if (r && !r.ok && !r.skipped && !r.deduped) console.warn("push not sent:", r.reason);
+            });
+          }
           if(newFile && record && record.image_url) await removeFile(record.image_url);
           notify("MCQ পোস্ট সেভ হয়েছে।", "ok"); await after();
         } catch(error) { notify("সেভ হয়নি: "+error.message,"err"); save.disabled=false; }
@@ -585,6 +597,11 @@
           if(v) videoResult=await db().from("free_videos").update(videoRow).eq("id",v.id);
           else videoResult=await db().from("free_videos").insert(videoRow);
           if(videoResult.error)throw videoResult.error;
+          if (window.CMAPushBroadcast) {
+            window.CMAPushBroadcast.fromSave({ table: "free_videos", title: title.value.trim(), isNew: !v }).then(function (r) {
+              if (r && !r.ok && !r.skipped && !r.deduped) console.warn("push not sent:", r.reason);
+            });
+          }
           if(file&&ch&&ch.thumbnail_url)await removeFile(ch.thumbnail_url);
           notify("Game Changer Chapter ও Video সেভ হয়েছে।","ok");await openGameChangerBatch(batch, sub.id);
         }catch(err){notify("সেভ হয়নি: "+err.message,"err");save.disabled=false;}
@@ -641,9 +658,19 @@
       if(!confirm("Shob user ke ei notification pathabe. Sure?"))return;
       send.disabled=true;
       try{
-        const {error}=await db().from("app_broadcasts").insert({title:title.value.trim(),body:body.value.trim(),page:page.value.trim()||"?"});
+        const {data: bc, error}=await db().from("app_broadcasts").insert({title:title.value.trim(),body:body.value.trim(),page:page.value.trim()||"?"}).select("id").single();
         if(error)throw error;
-        notify("Notification pathano hoyeche","success");
+        // Asol phone notification — Edge Function (send-push) ke call.
+        // Age shudhu table e row jomto, keu phone e pathato na — eitai chilo asol bug.
+        var pushRes = { ok: false, reason: "push-broadcast-missing" };
+        if (window.CMAPushBroadcast) {
+          pushRes = await window.CMAPushBroadcast.send({
+            title: title.value.trim(), body: body.value.trim(),
+            page: page.value.trim() || "?", broadcast_id: bc && bc.id
+          });
+        }
+        if (pushRes.ok) notify("Notification pathano hoyeche (" + (pushRes.sent || 0) + " phone)", "success");
+        else notify("Broadcast save hoyeche, kintu phone e push jayni — Edge Function setup baki (PUSH-SETUP.md): " + pushRes.reason, "error");
       }catch(err){notify("Pathano jayni: "+err.message,"error");}
       send.disabled=false;
     });

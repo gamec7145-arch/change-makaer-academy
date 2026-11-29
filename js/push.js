@@ -6,7 +6,16 @@
 (function () {
   "use strict";
   var C = window.Capacitor;
-  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+  // Web (Chrome/PWA): FCM ekhane cholbe na — VAPID web push er file ta
+  // load koro (js/web-push.js). index.html 13MB howay ei loader diyei
+  // web push jora holo, index.html e hat dite hoy ni.
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) {
+    var s = document.createElement("script");
+    s.src = "js/web-push.js";
+    s.defer = true;
+    document.head.appendChild(s);
+    return;
+  }
   if (!/CMAPush/.test(navigator.userAgent)) return;
 
   var P = (C.Plugins || {});
