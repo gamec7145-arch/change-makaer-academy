@@ -40,13 +40,10 @@ Private key (Supabase Edge Function secret e dibe):
 
 1. Supabase Dashboard → Edge Functions → **Create a new function**,
    naam: `send-push`
-2. `supabase/functions/send-push/index.ts` er content paste koro,
-   **Deploy** chap dao. Tarpor `webpush.ts` file tao oi function er
-   pashe lagbe — Dashboard e file add kora na gele CLI diye koro:
-   ```
-   supabase functions deploy send-push --no-verify-jwt
-   ```
-   (CLI thakle repo root theke ei command-i enough — duita file-i jabe.)
+2. `supabase/functions/send-push/index.ts` er puro content (ek file-i,
+   ar kichu lagbe na) editor e paste kore **Deploy** chap dao.
+   (CLI thakle repo root theke `supabase functions deploy send-push
+   --no-verify-jwt` o cholbe.)
 3. Function er **Secrets** e ei 3 ta add koro:
    - `PUSH_VAPID_PUBLIC_KEY` =
      `BIdD6_PI0WrS480C3vc-9sD1ZXv8JZxBtQ8TP5jP6X9D7ALIm7B1im0kW81pSp8cUPwOPK5p9Bsn_or1dr-Xvcw`
