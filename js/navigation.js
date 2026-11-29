@@ -848,6 +848,19 @@ function renderOnlineExamStart(postId) {
      (post.part ? "-part-" + post.part : "")
  );
 
+ // Chironton Exam Prostuti (Class 6-12) MCQ paper: upore pageBanner
+ // dekhano jabe na. Class-prep er list page guloteo banner hide kora
+ // thake (js/class-prep.js head()), ekhane exam start page eo tai.
+ // Onno exam (SSC/HSC Online Examination, Admission) er banner ager motoi thakbe.
+ const isClassPrepExam =
+   String(post.program || "").toLowerCase().indexOf("class-") === 0 ||
+   String(post.backPage || "").indexOf("class-chapter-") === 0 ||
+   String(post.id || "").indexOf("cma-class-") === 0;
+ if (isClassPrepExam) {
+  const pb = document.getElementById("pageBanner");
+  if (pb) pb.style.display = "none";
+ }
+
 
  // ==================================================
  // TIMER DISPLAY
