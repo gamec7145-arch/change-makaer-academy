@@ -1,6 +1,8 @@
 /* CMA: app jotobar khulbe (ba background theke ferot ashbe) notification off thakle
    shudhu Android er system permission popup chaibe. Nijer kono popup nai.
-   register() kokhono call kore na (Firebase chhara app crash kore). */
+   register() kokhono call kore na (Firebase chhara app crash kore).
+   My Account card er bell theke user OFF korle (cma_push_enabled=0)
+   ar kokhono permission chaibe na — ON/OFF er malik shudhu bell. */
 (function () {
   "use strict";
   var C = window.Capacitor;
@@ -11,6 +13,8 @@
 
   async function check() {
     if (busy) return;
+    // Bell theke OFF kora thakle ar permission chaibe na
+    try { if (localStorage.getItem("cma_push_enabled") === "0") return; } catch (e) {}
     busy = true;
     try {
       var P = C.Plugins || {};

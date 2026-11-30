@@ -84,6 +84,8 @@
       localStorage.setItem(LS_LAST, JSON.stringify({
         ok: !!r.ok, sent: r.sent || 0, failed: r.failed || 0,
         subscriptions: (r.subscriptions != null ? r.subscriptions : null),
+        fcm_sent: r.fcm_sent || 0, fcm_tokens: (r.fcm_tokens != null ? r.fcm_tokens : null),
+        fcm_note: r.fcm_note || null,
         deduped: !!r.deduped, reason: r.reason || null, at: Date.now()
       }));
     } catch (e) {}
@@ -142,6 +144,9 @@
         sent: data && data.sent != null ? data.sent : 0,
         failed: data && data.failed != null ? data.failed : 0,
         subscriptions: data && data.subscriptions != null ? data.subscriptions : null,
+        fcm_sent: data && data.fcm_sent != null ? data.fcm_sent : 0,
+        fcm_tokens: data && data.fcm_tokens != null ? data.fcm_tokens : null,
+        fcm_note: data && data.fcm_note ? data.fcm_note : null,
         deduped: !!(data && data.deduped)
       });
     } catch (e) {

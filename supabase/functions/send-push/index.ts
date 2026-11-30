@@ -14,6 +14,10 @@
 //   PUSH_VAPID_PUBLIC_KEY   — VAPID public key (base64url, 87 char)
 //   PUSH_VAPID_PRIVATE_KEY  — VAPID private scalar (base64url, 43 char)
 //   PUSH_WEBHOOK_SECRET     — nijer banano long random string
+//   FIREBASE_SERVICE_ACCOUNT_JSON — Firebase service account er puro JSON
+//     (Firebase Console → Project Settings → Service accounts →
+//      Generate new private key). Eta na thakle APK (FCM) te jabe na,
+//      web push cholbe. JSON ta secret e ek line e bosate hobe.
 //   (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY Edge Function e auto thake)
 // ---------- Web Push helpers (ek file-i, Dashboard paste er jonno) ----------
 function b64urlEncode(bytes: Uint8Array): string {
@@ -192,8 +196,84 @@ async function sendWebPush(
   return { ok: res.status === 200 || res.status === 201, dead: res.status === 404 || res.status === 410, status: res.status };
 }
 
-// FCM (APK) ekhono ekhane pathano hoy na — device_tokens shudhu guna
-// hoy; web push (Chrome/PWA) age chalu hobe, FCM pore.
+// ---------- FCM (APK) — Firebase HTTP v1, dependency chara ----------
+// Service account JSON theke RS256 JWT baniye Google theke access
+// token niye, tarpor protita device token e FCM pathano hoy.
+// Secret na thakle fcmConfigured=false hobe — tokhon APK te pathano
+// hobe na, kintu web push cholbe (eta-i ager behaviour chilo).
+function parseServiceAccount(): { projectId: string; clientEmail: string; privateKey: string } | null {
+  const raw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") ?? "";
+  if (!raw) return null;
+  try {
+    const j = JSON.parse(raw);
+    if (!j.project_id || !j.client_email || !j.private_key) return null;
+    return { projectId: j.project_id, clientEmail: j.client_email, privateKey: String(j.private_key) };
+  } catch { return null; }
+}
+
+function pemToBytes(pem: string): Uint8Array {
+  const b64 = pem.replace(/-----BEGIN [^-]+-----/g, "").replace(/-----END [^-]+-----/g, "").replace(/\s+/g, "");
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function getFcmAccessToken(sa: { clientEmail: string; privateKey: string }): Promise<string | null> {
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const header = b64urlEncode(new TextEncoder().encode(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+    const payload = b64urlEncode(new TextEncoder().encode(JSON.stringify({
+      iss: sa.clientEmail,
+      scope: "https://www.googleapis.com/auth/firebase.messaging",
+      aud: "https://oauth2.googleapis.com/token",
+      exp: now + 3600,
+      iat: now,
+    })));
+    const unsigned = `${header}.${payload}`;
+    const key = await crypto.subtle.importKey(
+      "pkcs8", pemToBytes(sa.privateKey),
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"],
+    );
+    const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+    const jwt = `${unsigned}.${b64urlEncode(new Uint8Array(sig))}`;
+    const res = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=${encodeURIComponent(jwt)}`,
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return typeof data.access_token === "string" ? data.access_token : null;
+  } catch { return null; }
+}
+
+async function sendFcm(
+  token: string, title: string, bodyText: string, page: string,
+  accessToken: string, projectId: string,
+): Promise<{ ok: boolean; dead: boolean }> {
+  try {
+    const res = await fetch(`https://fcm.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/messages:send`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: {
+          token,
+          notification: { title, body: bodyText },
+          data: { page, title, body: bodyText },
+          android: { priority: "HIGH", notification: { channel_id: "cma_default" } },
+        },
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (res.ok) return { ok: true, dead: false };
+    let errCode = "";
+    try { const d = await res.json(); errCode = String(d?.error?.details?.[0]?.reason || d?.error?.status || ""); } catch { /* ignore */ }
+    const dead = res.status === 404 || /UNREGISTERED|INVALID_ARGUMENT/.test(errCode);
+    return { ok: false, dead };
+  } catch { return { ok: false, dead: false }; }
+}
 // ============================================================
 
 
@@ -335,23 +415,66 @@ Deno.serve(async (req: Request): Promise<Response> => {
     } catch { /* ignore */ }
   }
 
+  // ---------- FCM (APK) — web er motoi, ekoi title/body/page ----------
+  let fcmTokens = 0;
+  let fcmSent = 0;
+  let fcmFailed = 0;
+  let fcmNote = "Kono APK device token nei.";
+  const fcmDead: string[] = [];
+  try {
+    const tokenQuery = targetUser
+      ? `device_tokens?select=token&user_id=eq.${encodeURIComponent(targetUser)}&limit=1000`
+      : `device_tokens?select=token&limit=1000`;
+    const tokRes = await sb(tokenQuery);
+    if (tokRes.ok) {
+      const tokens = (await tokRes.json()) as Array<{ token: string }>;
+      fcmTokens = tokens.length;
+      const sa = parseServiceAccount();
+      if (fcmTokens === 0) {
+        fcmNote = "Kono APK device token nei.";
+      } else if (!sa) {
+        fcmNote = "APK te jay nai — Firebase service account secret (FIREBASE_SERVICE_ACCOUNT_JSON) Edge Function e bosano hoy nai. Web e geche.";
+      } else {
+        const accessToken = await getFcmAccessToken(sa);
+        if (!accessToken) {
+          fcmNote = "APK te jay nai — Firebase access token neya jay nai (service account check koro). Web e geche.";
+        } else {
+          for (let i = 0; i < tokens.length; i += 20) {
+            const batch = tokens.slice(i, i + 20);
+            const results = await Promise.all(
+              batch.map((t) => sendFcm(t.token, title, bodyText, page, accessToken, sa.projectId)),
+            );
+            results.forEach((r, j) => {
+              if (r.ok) fcmSent++;
+              else {
+                fcmFailed++;
+                if (r.dead) fcmDead.push(batch[j].token);
+              }
+            });
+          }
+          fcmNote = fcmSent > 0
+            ? `APK te ${fcmSent} ta phone e geche.`
+            : "APK token ache, kintu pathano jay nai — token / Firebase check koro.";
+        }
+      }
+    }
+  } catch { /* FCM fail hole web push er folafol thik thakbe */ }
+
+  // dead FCM token muchhe felo
+  for (const token of fcmDead) {
+    try {
+      await sb(`device_tokens?token=eq.${encodeURIComponent(token)}`, { method: "DELETE" });
+    } catch { /* ignore */ }
+  }
+
   if (broadcastId) {
     try {
       await sb("push_log", {
         method: "POST",
-        body: JSON.stringify({ broadcast_id: broadcastId, sent_count: sent }),
+        body: JSON.stringify({ broadcast_id: broadcastId, sent_count: sent + fcmSent }),
       });
     } catch { /* ignore */ }
   }
-
-  // FCM (APK) — ekhono pathano hoy na, shudhu hisheb
-  let fcmTokens = 0;
-  try {
-    const r = await sb("device_tokens?select=token&limit=1", { headers: { Prefer: "count=exact" } });
-    const count = r.headers.get("content-range") ?? "";
-    const m = /\/(\d+)$/.exec(count);
-    fcmTokens = m ? Number(m[1]) : 0;
-  } catch { /* ignore */ }
 
   return json(200, {
     ok: true,
@@ -360,9 +483,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     pruned: dead.length,
     subscriptions: subs.length,
     fcm_tokens: fcmTokens,
-    fcm_sent: 0,
-    fcm_note: fcmTokens > 0
-      ? "APK (FCM) ekhono pathano hoy na — Firebase service account lagbe, pore jog hobe."
-      : "Kono APK device token nei.",
+    fcm_sent: fcmSent,
+    fcm_failed: fcmFailed,
+    fcm_note: fcmNote,
   });
 });

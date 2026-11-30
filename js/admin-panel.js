@@ -658,7 +658,8 @@
       } else {
         var when = last.at ? new Date(last.at).toLocaleString("en-GB", { hour12: false }) : "";
         if (last.ok) {
-          html = "<b>Sheshe pathano:</b> " + (last.sent || 0) + " ta phone e geche" + (last.failed ? " (" + last.failed + " ta fail)" : "") + " — mot " + (last.subscriptions != null ? last.subscriptions : "?") + " ta phone subscribe kore ache. <small>(" + when + ")</small>";
+          html = "<b>Sheshe pathano:</b> Web/PWA " + (last.sent || 0) + " ta phone e geche" + (last.failed ? " (" + last.failed + " ta fail)" : "") + " — mot " + (last.subscriptions != null ? last.subscriptions : "?") + " ta phone subscribe kore ache; APK (FCM) " + (last.fcm_sent || 0) + " ta phone e geche — mot " + (last.fcm_tokens != null ? last.fcm_tokens : "?") + " ta APK token. <small>(" + when + ")</small>";
+          if (last.fcm_note) html += "<br><small>APK: " + last.fcm_note + "</small>";
           if (last.subscriptions === 0) html += "<br><b style='color:#C92A44'>Ekhono kono phone subscribe kore nai!</b> User der Account page theke bell (My Account card er upore dan kunay) chap diye notification ON korte hobe — na hole karo phone e notification jabe na.";
         } else {
           html = "<b>Sheshe pathano jayni:</b> " + pushFailReason(last.reason) + " <small>(" + when + ")</small>";

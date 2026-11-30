@@ -10,7 +10,11 @@
 > - **Admin add/edit trigger** — Free Class / Teacher / PDF / Exam /
 >   Story / Guide add ba edit korlei automatic notification jay.
 > - **Manual broadcast** — Admin Panel → Push Notifications → Send.
-> - **APK (FCM)** — ekhono pathano hoy na; web push age, FCM pore.
+> - **APK (FCM)** — send-push ekhon FCM-o pathay (section F dekho);
+>   APK teo notification ON/OFF My Account card er bell theke.
+> - **PWA Install** — homepage er Install Now chaple Chrome er
+>   Install prompt khole, Home Screen e add hoy — APK download
+>   hoy na. APK file alada link e ache (section G dekho).
 
 ## A) Supabase SQL (2 min)
 
@@ -58,14 +62,50 @@ Private key (Supabase Edge Function secret e dibe):
 
 ## D) Test koro
 
-1. Phone e Chrome diye site kholo → niche bell (🔔) button asbe,
-   ba 4 second pore "Notification On koro" prompt asbe → **On koro**
-   → browser permission **Allow** dao.
+1. Phone e Chrome diye site kholo → **Account page** kholo → **My Account
+   card er upore dan kunay bell** chap dao → browser permission **Allow**
+   dao (bell lal hobe, niche "Notification ON ache" lekhabe).
+   APK teo ek-i bell — Account page > My Account card er dan kunay.
 2. Admin Panel → Push Notifications → ekta test message Send koro.
 3. Phone e notification ashar kotha — site bondho thakleo.
 4. Tarpor ekta Free Class / Teacher / PDF add ba edit koro —
    sathe sathe notification jabe (2 minute er moddhe ekoi jinish
    duibar korle 2nd ta jabe na — spam atkate).
+
+## F) APK notification (FCM) — Firebase lagbe
+
+APK te notification pathate Firebase lagbe — code ready, shudhu
+Firebase er file/secret 2 ta jaygay dite hobe:
+
+1. **Firebase project banao** (console.firebase.google.com) →
+   Android app add koro, package name: `com.changemaker.academy` →
+   `google-services.json` download koro. Eita diye notun APK build
+   korte hobe (na hole APK te Firebase thakbe na, bell chaple
+   "notun APK lagbe" janabe).
+2. **Service account**: Firebase Console → Project Settings →
+   Service accounts → **Generate new private key** → JSON file
+   download koro → oi JSON er puro content (ek line e) Supabase
+   Dashboard → Edge Functions → `send-push` → Secrets e
+   `FIREBASE_SERVICE_ACCOUNT_JSON` naam e bosao.
+3. Tarpor `send-push` function ta abar **Deploy** koro (C step 2
+   er moto, notun `index.ts` paste kore).
+4. APK install kore Account page er bell ON koro → Admin Panel
+   theke Send korle APK teo notification jabe. Admin Panel er
+   Push page e Web + APK alada kore dekhabe (koto phone e gelo).
+
+## G) PWA Install — Home Screen e add (APK download chara)
+
+- Homepage er **Install Now** button ekhon APK download kore na.
+  Chap dile Chrome er Install prompt khole → Accept korlei app
+  Home Screen e icon hisebe add hoy.
+- Chrome prompt na dile: Chrome menu (3 dot) → **Add to Home
+  screen / Install app**.
+- APK file jader dorkar, tara Install button er niche chhoto link
+  "APK file download korte chao?" e chap dibe — shudhu tokhon-i
+  download hobe.
+- PWA install er jonno `manifest.webmanifest` lage — repo te ache,
+  icon hisebe age thekei thaka `android-app/assets/icon.png`
+  (1024px) use kore, service worker (`sw.js` v31) cache kore.
 
 ## E) Jodi notification na ashe
 
@@ -75,7 +115,7 @@ Private key (Supabase Edge Function secret e dibe):
 | Permission deny hoye gese | Chrome → site er address bar er pashe 🔒 → Site settings → Notifications → Allow. |
 | Send korle "Edge Function setup baki" lekha ashe | C step hoyni — function deploy + secrets check koro. |
 | Send korle "0 phone" lekha ashe | Keu ekhono bell diye On koreni — D step 1 age koro. |
-| APK te ashe na | APK te ekhono FCM pathano hoy na — web (Chrome/PWA) diye test koro. FCM lagle bolo. |
+| APK te ashe na | 1) Bell ON ache kina check koro (My Account card). 2) Firebase service account secret bosano ache kina (section F) + function redeploy hoyeche kina. 3) APK ta Firebase diye build kora kina — purono APK te bell chaple "notun APK lagbe" janabe. |
 
 ## Kivabe kaj kore
 

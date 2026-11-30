@@ -1,13 +1,14 @@
 /* CMA Service Worker: network-first with timeout, cache fallback.
    Slow/unstable net e-o app khulbe; notun deploy hole auto update hobe. */
-const VERSION = "cma-v30";
+const VERSION = "cma-v31";
 const CACHE = "cma-cache-" + VERSION;
 const CORE = [
-  "./", "index.html", "css/style.css", "css/cma-community-design.css?v=3", "css/theme-dark.css?v=8", "js/theme.js", "js/nexa-ai.js", "header-logo-dark.png",
+  "./", "index.html", "manifest.webmanifest", "android-app/assets/icon.png", "css/style.css", "css/cma-community-design.css?v=3", "css/theme-dark.css?v=8", "js/theme.js", "js/nexa-ai.js", "header-logo-dark.png",
   "js/shared.js", "js/home.js", "js/navigation.js", "js/offline-batches.js",
   "js/online-batches.js", "js/exam-preparation.js", "js/study-materials.js",
   "js/supabase-config.js", "js/account.js", "js/app-lock.js", "js/screen-guard.js",
-  "js/app-update.js", "js/free-courses.js", "js/class-prep.js", "js/admission.js", "js/teachers.js", "js/guide.js", "js/router.js", "js/cma-video.js", "js/member-links.js", "js/homepage-content.js", "cma-logo.png",
+  "js/app-update.js", "js/push.js", "js/push-ask.js", "js/web-push.js", "js/push-broadcast.js", "js/pwa-install.js",
+  "js/free-courses.js", "js/class-prep.js", "js/admission.js", "js/teachers.js", "js/guide.js", "js/router.js", "js/cma-video.js", "js/member-links.js", "js/homepage-content.js",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
 ];
 const NETWORK_TIMEOUT = 8000; // ei somoyer moddhe network na ele cache dekhabe, kintu background e notun ta niye page auto-reload hobe
@@ -145,8 +146,8 @@ self.addEventListener("push", (e) => {
   }
   const options = {
     body: data.body || "",
-    icon: "/cma-logo.png",
-    badge: "/cma-logo.png",
+    icon: "/android-app/assets/icon.png",
+    badge: "/android-app/assets/icon.png",
     data: { page: data.page || "?" },
     tag: "cma-push",
     renotify: true
