@@ -65,6 +65,11 @@
     host.appendChild(el("div", "notice " + (type || "info"), text));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  // Push fail er karon Bangla te (js/push-broadcast.js er map).
+  function pushFailReason(reason) {
+    if (window.CMAPushBroadcast && window.CMAPushBroadcast.reasonText) return window.CMAPushBroadcast.reasonText(reason);
+    return String(reason || "");
+  }
   // Phone-er Back button: form → list → Dashboard → website
   let goUp = null;
   const inSubEntry = () => !!(history.state && history.state.cmaAdminSub);
@@ -356,7 +361,10 @@
         var pushTitle = payload.title || payload.name || "";
         if (window.CMAPushBroadcast && pushTitle) {
           window.CMAPushBroadcast.fromSave({ table: config.table, title: pushTitle, isNew: !record }).then(function (r) {
-            if (r && !r.ok && !r.skipped && !r.deduped) console.warn("push not sent:", r.reason);
+            if (r && !r.ok && !r.skipped && !r.deduped) {
+              console.warn("push not sent:", r.reason);
+              notify("Save hoyeche, kintu notification jayni: " + pushFailReason(r.reason), "error");
+            }
           });
         }
         for (const url of oldFiles) await removeFile(url);
@@ -513,7 +521,10 @@
           if(result.error) throw result.error;
           if (window.CMAPushBroadcast) {
             window.CMAPushBroadcast.fromSave({ table: cfg.table, title: row.title, isNew: !record }).then(function (r) {
-              if (r && !r.ok && !r.skipped && !r.deduped) console.warn("push not sent:", r.reason);
+              if (r && !r.ok && !r.skipped && !r.deduped) {
+                console.warn("push not sent:", r.reason);
+                notify("Save hoyeche, kintu notification jayni: " + pushFailReason(r.reason), "error");
+              }
             });
           }
           if(newFile && record && record.image_url) await removeFile(record.image_url);
@@ -599,7 +610,10 @@
           if(videoResult.error)throw videoResult.error;
           if (window.CMAPushBroadcast) {
             window.CMAPushBroadcast.fromSave({ table: "free_videos", title: title.value.trim(), isNew: !v }).then(function (r) {
-              if (r && !r.ok && !r.skipped && !r.deduped) console.warn("push not sent:", r.reason);
+              if (r && !r.ok && !r.skipped && !r.deduped) {
+                console.warn("push not sent:", r.reason);
+                notify("Save hoyeche, kintu notification jayni: " + pushFailReason(r.reason), "error");
+              }
             });
           }
           if(file&&ch&&ch.thumbnail_url)await removeFile(ch.thumbnail_url);
@@ -632,6 +646,28 @@
   async function openNotifications() {
     setWorkspace("Push Notifications", "Notun Free Class / PDF / Teacher / Exam / Story add korle notification AUTOMATIC shob user er phone e jay. Onno kono custom notification pathate chaile niche likhe Send dao.");
     const host=$("workspace");
+    // Sheshe pathano notification er folafol — koto phone e gelo, mot
+    // koto phone subscribe kore ache. 0 ta phone mane keu bell chap diye
+    // notification ON kore nai — tokhon karor phone ei jabe na.
+    const statusBox = el("div", "panel"); statusBox.style.boxShadow = "none";
+    function renderLast() {
+      var last = (window.CMAPushBroadcast && window.CMAPushBroadcast.lastResult) ? window.CMAPushBroadcast.lastResult() : null;
+      var html = "";
+      if (!last) {
+        html = "Ekhono ekhan theke kono notification pathano hoy ni. Pathanor por ekhane folafol dekhabe.";
+      } else {
+        var when = last.at ? new Date(last.at).toLocaleString("en-GB", { hour12: false }) : "";
+        if (last.ok) {
+          html = "<b>Sheshe pathano:</b> " + (last.sent || 0) + " ta phone e geche" + (last.failed ? " (" + last.failed + " ta fail)" : "") + " — mot " + (last.subscriptions != null ? last.subscriptions : "?") + " ta phone subscribe kore ache. <small>(" + when + ")</small>";
+          if (last.subscriptions === 0) html += "<br><b style='color:#C92A44'>Ekhono kono phone subscribe kore nai!</b> User der Account page theke bell (My Account card er upore dan kunay) chap diye notification ON korte hobe — na hole karo phone e notification jabe na.";
+        } else {
+          html = "<b>Sheshe pathano jayni:</b> " + pushFailReason(last.reason) + " <small>(" + when + ")</small>";
+        }
+      }
+      statusBox.innerHTML = html;
+    }
+    renderLast();
+    host.append(statusBox);
     const PRESETS=[
       ["New Features",   "New Features Are here",            "Let's explore it",                                  "?"],
       ["New class",      "Hey SSC/HSC/Admission batch",      "New class is here for you",                         "?page=online-ssc"],
@@ -669,9 +705,13 @@
             page: page.value.trim() || "?", broadcast_id: bc && bc.id
           });
         }
-        if (pushRes.ok) notify("Notification pathano hoyeche (" + (pushRes.sent || 0) + " phone)", "success");
-        else notify("Broadcast save hoyeche, kintu phone e push jayni — Edge Function setup baki (PUSH-SETUP.md): " + pushRes.reason, "error");
+        if (pushRes.ok) {
+          if ((pushRes.sent || 0) > 0) notify("Notification pathano hoyeche (" + pushRes.sent + " ta phone, mot " + (pushRes.subscriptions != null ? pushRes.subscriptions : "?") + " ta subscribe kore ache)", "success");
+          else if (pushRes.subscriptions === 0) notify("Broadcast save hoyeche, kintu kono phone subscribe kore nai (0 ta phone) — age Account page theke bell chap diye notification ON koro, tarpor abar pathao.", "error");
+          else notify("Broadcast save hoyeche, kintu 0 ta phone e gelo (" + (pushRes.failed || 0) + " ta fail) — abar try koro.", "error");
+        } else notify("Broadcast save hoyeche, kintu phone e push jayni: " + pushFailReason(pushRes.reason), "error");
       }catch(err){notify("Pathano jayni: "+err.message,"error");}
+      renderLast();
       send.disabled=false;
     });
   }

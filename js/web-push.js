@@ -122,53 +122,68 @@
     return { ok: true };
   }
 
-  // ---------- UI: choto bell button + prothombar prompt ----------
+  // ---------- UI: Account page er bell button + prothombar prompt ----------
+  // Bell button ekhon homepage e vasoman thakbe na — Account page er
+  // My Account card er upore dan kunay thakbe (js/account.js e render hoy).
+  // Account page SPA te pore render hote pare, tai MutationObserver
+  // diye button ta ashle bind kora hoy.
   var bellBtn = null;
   var promptBar = null;
+  var lastOn = false;
 
   function bellSVG() {
     return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>';
   }
 
   function refreshUI(on) {
-    if (!bellBtn) return;
-    bellBtn.classList.toggle("cma-push-on", !!on);
-    bellBtn.setAttribute("aria-label", on ? "Notification on ache — bondho korte chap dao" : "Notification on koro");
-    bellBtn.title = on ? "Notification ON ache" : "Notification ON koro";
-    bellBtn.style.opacity = on ? "1" : ".85";
+    lastOn = !!on;
+    if (bellBtn) {
+      bellBtn.classList.toggle("cma-push-on", !!on);
+      bellBtn.setAttribute("aria-label", on ? "Notification on ache — bondho korte chap dao" : "Notification on koro");
+      bellBtn.title = on ? "Notification ON ache" : "Notification ON koro";
+    }
+    var st = document.getElementById("cmaPushStatus");
+    if (st) {
+      st.textContent = on
+        ? "Notification ON ache — notun class / PDF / exam ashle phone e janiye dewa hobe."
+        : "Notification OFF ache — bell chap diye ON koro, tahole notun kichu ashle phone e janiye dewa hobe.";
+    }
+  }
+
+  async function onBellClick() {
+    var sub = await getSubscription();
+    if (sub) {
+      if (confirm("Notification bondho korbe?")) await disable();
+    } else {
+      var r = await enable();
+      if (!r.ok && r.why === "denied") {
+        alert("Phone er Settings theke ei site er notification allow korte hobe — browser e block kora ache.");
+      } else if (!r.ok) {
+        alert("Notification on kora jayni. Abar try koro.");
+      }
+    }
+  }
+
+  function bindAccountBell() {
+    var btn = document.getElementById("cmaPushBell");
+    if (!btn || btn === bellBtn) return;
+    if (btn.dataset.cmaPushBound === "1") { bellBtn = btn; refreshUI(lastOn); return; }
+    btn.dataset.cmaPushBound = "1";
+    if (!btn.innerHTML.trim()) btn.innerHTML = bellSVG();
+    btn.addEventListener("click", onBellClick);
+    bellBtn = btn;
+    refreshUI(lastOn);
   }
 
   function makeUI() {
-    if (bellBtn) return;
     var css = document.createElement("style");
     css.textContent =
-      ".cma-push-bell{position:fixed;right:14px;bottom:86px;z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid #f4bcc2;background:#fff;color:#c92a44;box-shadow:0 10px 24px -10px rgba(125,24,48,.45);display:flex;align-items:center;justify-content:center;cursor:pointer}" +
-      ".cma-push-bell.cma-push-on{background:#c92a44;color:#fff;border-color:#c92a44}" +
       ".cma-push-bar{position:fixed;left:12px;right:12px;bottom:86px;z-index:61;background:#1c2236;color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 16px 32px -12px rgba(0,0,0,.5);font:inherit;font-size:14px}" +
       ".cma-push-bar b{flex:1;font-weight:800}" +
       ".cma-push-bar button{border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:800;cursor:pointer}" +
       ".cma-push-bar .yes{background:#ef4a52;color:#fff}" +
       ".cma-push-bar .no{background:transparent;color:#cbd2e0}";
     document.head.appendChild(css);
-
-    bellBtn = document.createElement("button");
-    bellBtn.type = "button";
-    bellBtn.className = "cma-push-bell";
-    bellBtn.innerHTML = bellSVG();
-    bellBtn.addEventListener("click", async function () {
-      var sub = await getSubscription();
-      if (sub) {
-        if (confirm("Notification bondho korbe?")) await disable();
-      } else {
-        var r = await enable();
-        if (!r.ok && r.why === "denied") {
-          alert("Phone er Settings theke ei site er notification allow korte hobe — browser e block kora ache.");
-        } else if (!r.ok) {
-          alert("Notification on kora jayni. Abar try koro.");
-        }
-      }
-    });
-    document.body.appendChild(bellBtn);
   }
 
   function maybePrompt() {
@@ -241,6 +256,11 @@
 
   async function boot() {
     makeUI();
+    bindAccountBell();
+    try {
+      var obs = new MutationObserver(function () { bindAccountBell(); });
+      obs.observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
     var sub = await getSubscription();
     refreshUI(!!sub);
     if (sub) {

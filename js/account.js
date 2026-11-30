@@ -30,6 +30,7 @@
     return `
       <style>
         .cma-account-wrap {
+          position: relative;
           max-width: 480px;
           margin: 20px auto;
           padding: 22px;
@@ -141,6 +142,36 @@
           margin-top: 18px;
           line-height: 1.8;
           overflow-wrap: anywhere;
+        }
+
+        .cma-push-bell-card {
+          position: absolute;
+          top: 16px;
+          right: 16px;
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          border: 1px solid #f4bcc2;
+          background: #fff;
+          color: #c92a44;
+          box-shadow: 0 6px 16px -6px rgba(125,24,48,.35);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+        }
+
+        .cma-push-bell-card.cma-push-on {
+          background: #c92a44;
+          color: #fff;
+          border-color: #c92a44;
+        }
+
+        .cma-push-status {
+          margin-top: 12px;
+          font-size: 13px;
+          line-height: 1.5;
+          color: #7a5a60;
         }
       </style>
     `;
@@ -410,6 +441,7 @@
 
     content.innerHTML = accountStyles() + `
       <div class="cma-account-wrap">
+        <button id="cmaPushBell" class="cma-push-bell-card" type="button" aria-label="Notification on koro" title="Notification ON koro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
         <h2>My Account</h2>
         <div class="cma-account-subtitle">
           Your student account information.
@@ -420,6 +452,8 @@
           <strong>Email:</strong> ${escapeHTML(user.email || "")}<br>
           <strong>Account:</strong> Student
         </div>
+
+        <div class="cma-push-status" id="cmaPushStatus">Notification: bell chap diye ON/OFF koro.</div>
 
         <button class="cma-account-btn" id="cmaLogoutBtn">
           Logout

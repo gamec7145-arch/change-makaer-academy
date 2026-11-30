@@ -13,7 +13,8 @@
   "use strict";
 
   var EDGE_URL = "https://egldvxcwtdpqbjreojsq.supabase.co/functions/v1/send-push";
-  var DEDUPE_MS = 2 * 60 * 1000; // ekoi content 2 minute e ekbar-i
+  var DEDUPE_MS = 15 * 1000; // double-click / double-save guard — 15 second; asol dedupe server e (push_log, broadcast_id diye)
+  var LS_LAST = "cma_push_last_result"; // sheshe pathano notification er folafol (Admin Panel e dekhay)
 
   function db() { return window.cmaSupabase || null; }
 
@@ -39,8 +40,8 @@
     } catch (e) { return false; }
   }
 
-  // Table -> notification lekha. Banner / subject-er jonno null
-  // (banner add korle notification jay na — PUSH-SETUP.md).
+  // Table -> notification lekha. Shob table er jonno notification jay —
+  // jekono add/edit ei phone e janiye dewa hoy.
   function metaFor(table, title, isNew) {
     var name = String(title || "").trim() || "Change Maker Academy";
     switch (table) {
@@ -64,12 +65,41 @@
       case "class_prep_mcq_posts":
         return { title: isNew ? "Are you ready?" : "Exam updated", body: name + " — tomar exam paper opekkha korche", page: "?page=home" };
       case "banners":
+        return { title: isNew ? "New banner" : "Banner updated", body: name + " — homepage e dekho", page: "?page=home" };
       case "free_subjects":
+        return { title: isNew ? "New subject" : "Subject updated", body: name, page: "?page=home" };
       case "free_chapters":
-        return null;
+        return { title: isNew ? "New chapter" : "Chapter updated", body: name + " — ekhoni dekho", page: "?page=home" };
       default:
         return { title: isNew ? "New update" : "Update", body: name, page: "?" };
     }
+  }
+
+  // Sheshe pathano notification er folafol save koro — Admin Panel
+  // Push Notifications page e dekhay (koto phone e gelo, mot koto
+  // phone subscribe kore ache). 0 ta phone mane keu bell chap diye
+  // notification ON kore nai — tokhon karor phone ei jabe na.
+  function saveLast(r) {
+    try {
+      localStorage.setItem(LS_LAST, JSON.stringify({
+        ok: !!r.ok, sent: r.sent || 0, failed: r.failed || 0,
+        subscriptions: (r.subscriptions != null ? r.subscriptions : null),
+        deduped: !!r.deduped, reason: r.reason || null, at: Date.now()
+      }));
+    } catch (e) {}
+    return r;
+  }
+
+  // Fail er karon Bangla te — Admin Panel e dekhay.
+  function reasonText(reason) {
+    reason = String(reason || "");
+    if (reason === "empty") return "Title ba Message faka chilo.";
+    if (reason === "no-supabase") return "Supabase connect hoy nai — page reload diye abar try koro.";
+    if (reason === "edge-unreachable") return "Edge Function er sathe jogajog hocche na — net / Supabase check koro, tarpor abar try koro.";
+    if (reason === "push-broadcast-missing") return "Push code load hoy nai — page reload dao.";
+    if (reason.indexOf("edge-401") === 0 || /Not authorized/i.test(reason)) return "Admin login Edge Function e accept hoy nai — Admin Panel theke logout kore abar login koro, tarpor try koro.";
+    if (reason.indexOf("edge-") === 0) return "Edge Function error (" + reason + ") — abar try koro.";
+    return reason || "Ojana karon.";
   }
 
   // Asol pathano: broadcast row + Edge Function call.
@@ -77,9 +107,9 @@
     var title = String(opts.title || "").trim();
     var body = String(opts.body || "").trim();
     var page = String(opts.page || "?").trim() || "?";
-    if (!title || !body) return { ok: false, reason: "empty" };
+    if (!title || !body) return saveLast({ ok: false, reason: "empty" });
     var client = db();
-    if (!client) return { ok: false, reason: "no-supabase" };
+    if (!client) return saveLast({ ok: false, reason: "no-supabase" });
 
     var broadcastId = opts.broadcast_id || null;
     if (!broadcastId) {
@@ -105,11 +135,17 @@
       var data = null;
       try { data = await res.json(); } catch (e) {}
       if (!res.ok) {
-        return { ok: false, reason: (data && data.error) || ("edge-" + res.status) };
+        return saveLast({ ok: false, reason: (data && data.error) || ("edge-" + res.status) });
       }
-      return { ok: true, sent: data && data.sent != null ? data.sent : 0, deduped: !!(data && data.deduped) };
+      return saveLast({
+        ok: true,
+        sent: data && data.sent != null ? data.sent : 0,
+        failed: data && data.failed != null ? data.failed : 0,
+        subscriptions: data && data.subscriptions != null ? data.subscriptions : null,
+        deduped: !!(data && data.deduped)
+      });
     } catch (e) {
-      return { ok: false, reason: "edge-unreachable" };
+      return saveLast({ ok: false, reason: "edge-unreachable" });
     }
   }
 
@@ -129,6 +165,10 @@
   window.CMAPushBroadcast = {
     send: send,
     fromSave: fromSave,
-    metaFor: metaFor
+    metaFor: metaFor,
+    reasonText: reasonText,
+    lastResult: function () {
+      try { var raw = localStorage.getItem(LS_LAST); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
   };
 })();
