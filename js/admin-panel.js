@@ -210,7 +210,7 @@
     window.addEventListener("popstate", leave, { once: true });
     history.back();
   });
-  $("backDashboard").addEventListener("click", () => { currentArea = ""; showView("dashboard"); notify(""); });
+  $("backDashboard").addEventListener("click", () => { currentArea = ""; showView("dashboard"); notify(""); markBottomNav("go-home"); });
 
   async function uploadFile(file, folder) {
     if (!file) return "";
@@ -1414,9 +1414,15 @@
     await loadTab();
   }
 
+  function markBottomNav(key) {
+    document.querySelectorAll(".bottom-nav [data-area]").forEach(b => b.classList.toggle("active", b.dataset.area === key));
+  }
+
   $("workspace").addEventListener("click", event => {
     const tile=event.target.closest("[data-area]"); if(!tile)return;
     const key=tile.dataset.area; currentArea=key;
+    markBottomNav(key);
+    if(key==="go-home"){currentArea="";showView("dashboard");notify("");}
     if(key==="dashboard")openDashboardSoon();
     if(key==="omr")openOMR();
     if(key==="coaching")openCoaching();
@@ -1435,6 +1441,8 @@
   document.addEventListener("click", event => {
     const tile=event.target.closest("[data-area]"); if(!tile)return;
     const key=tile.dataset.area; currentArea=key;
+    markBottomNav(key);
+    if(key==="go-home"){currentArea="";showView("dashboard");notify("");}
     if(key==="dashboard")openDashboardSoon();
     if(key==="omr")openOMR();
     if(key==="coaching")openCoaching();

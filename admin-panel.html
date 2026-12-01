@@ -23,6 +23,14 @@
     .sec-head{margin:36px 0 16px}.sec-head h3{font-size:24px;color:var(--navy);margin:6px 0 4px}.sec-head p{margin:0;color:var(--muted);font-size:14px}
     .tile::after{content:"Manage koro →";color:var(--blue);font-weight:800;font-size:13px}.tile.wide::after{content:""}
     .foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 12px 8px}
+    .bottom-nav{display:none}
+    @media(max-width:760px){
+      body:has(#logoutBtn:not(.hide)) .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line2);box-shadow:0 -4px 16px rgba(15,27,51,.06);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+      body:has(#logoutBtn:not(.hide)) .app{padding-bottom:96px}
+      .bottom-nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;color:var(--muted);font-weight:800;font-size:11px}
+      .bottom-nav button .ico{font-size:20px;line-height:1}
+      .bottom-nav button.active{color:var(--blue)}
+    }
     @media(min-width:760px){.top-nav{display:flex}}
     @media(max-width:420px){h1{font-size:28px}.intro{padding:32px 20px}}
     @media(min-width:760px){.app{padding:16px 24px 60px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.login-wrap{margin-top:66px}.panel{padding:24px}.item img,.thumb{width:112px;height:72px}}
@@ -87,6 +95,13 @@
     <section id="workspaceView" class="panel hide"><div class="section-head"><div><span class="eyebrow">CMA ADMIN</span><h2 id="workspaceTitle">Manage Content</h2><p id="workspaceDesc"></p></div><button class="btn ghost small" id="backDashboard" type="button">← Dashboard</button></div><div id="workspace"></div></section>
     <footer class="foot">© Change Maker Academy • Admin Panel</footer>
   </main>
+  <nav class="bottom-nav">
+    <button data-area="go-home" type="button"><span class="ico">🏠</span>হোম</button>
+    <button data-area="class-exams" type="button"><span class="ico">✎</span>প্রশ্নপত্র</button>
+    <button data-area="omr" type="button"><span class="ico">◉</span>OMR</button>
+    <button data-area="coaching" type="button"><span class="ico">🏫</span>কোচিং</button>
+    <button data-area="dashboard" type="button"><span class="ico">▦</span>ড্যাশবোর্ড</button>
+  </nav>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="js/supabase-config.js"></script>
   <script defer src="js/cma-video.js"></script>
