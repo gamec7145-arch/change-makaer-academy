@@ -7,6 +7,12 @@
 //        { rank, user_id, memberId, name, avatar,
 //          point, seconds, exam_title, created_at } ] }
 //
+//   { "listSubjects": true, "classNo"?: "8" }
+//   -> { subjects: [{ classNo, subject, count }] }
+//      kon class-e kon subject-e result ache (count beshi age) —
+//      client default Class/Subject beche neyar jonno. classNo na
+//      dile shob class-er ta dey.
+//
 // Point (redeem point NA — eta alada, background-e chola ranking
 // point): exam-er percent / 100. 100% = 1.00, 60% = 0.60.
 // Proti student-er proti subject-e SHERA result-ta dhora hoy
@@ -70,15 +76,48 @@ Deno.serve(async (req: Request) => {
     }
     let classNo = "";
     let subject = "";
+    let listSubjects = false;
     if (req.method === "POST") {
-      const body = await req.json().catch(() => ({}));
-      classNo = String((body as Record<string, unknown>).classNo || "");
-      subject = String((body as Record<string, unknown>).subject || "");
+      const body = (await req.json().catch(() => ({}))) as Record<
+        string,
+        unknown
+      >;
+      classNo = String(body.classNo || "");
+      subject = String(body.subject || "");
+      listSubjects = body.listSubjects === true;
     } else {
       const url = new URL(req.url);
       classNo = url.searchParams.get("classNo") || "";
       subject = url.searchParams.get("subject") || "";
+      listSubjects = url.searchParams.get("listSubjects") === "true";
     }
+
+    // Kon class-e kon subject-e result ache (client-er default
+    // Class/Subject beche neyar jonno)
+    if (listSubjects) {
+      const n = classNo ? Number(classNo) : NaN;
+      const sectionFilter = Number.isInteger(n) && n >= 6 && n <= 12
+        ? `&section=eq.${encodeURIComponent("Class " + (n === 12 ? 11 : n))}`
+        : "";
+      const all = (await rest(
+        `cma_exam_results?select=section,subject${sectionFilter}`,
+      )) as { section: string; subject: string }[];
+      const counts = new Map<string, { classNo: string; subject: string; count: number }>();
+      for (const r of all) {
+        const m = String(r.section || "").match(/^Class (\d+)$/);
+        if (!m || !r.subject) continue;
+        const key = m[1] + "|" + r.subject;
+        const cur = counts.get(key);
+        if (cur) cur.count += 1;
+        else counts.set(key, { classNo: m[1], subject: r.subject, count: 1 });
+      }
+      const subjects = [...counts.values()].sort((a, b) => {
+        if (a.classNo !== b.classNo) return Number(a.classNo) - Number(b.classNo);
+        return b.count - a.count;
+      });
+      return json({ subjects });
+    }
+
     const n = Number(classNo);
     if (!Number.isInteger(n) || n < 6 || n > 12 || !subject.trim()) {
       return json({ error: "classNo (6-12) ar subject lagbe" }, 400);

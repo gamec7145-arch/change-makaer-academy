@@ -142,26 +142,42 @@
     return key;
   }
 
-  async function defaultClass() {
+  async function fetchSubjects(classNo) {
+    // Ranking function theke kon subject-e result ache (count beshi age)
     try {
-      var sb = window.cmaSupabase;
-      if (!sb) return "8";
-      var res = await sb.from("class_prep_mcq_posts")
-        .select("program").eq("is_active", true).limit(100);
-      if (res.error) throw res.error;
-      var have = {};
-      (res.data || []).forEach(function (r) {
-        var m = String(r.program || "").match(/^class-(\d+)$/);
-        if (m) have[m[1]] = true;
+      var res = await fetch(FN_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: ANON_KEY,
+          Authorization: "Bearer " + ANON_KEY
+        },
+        body: JSON.stringify(
+          classNo ? { listSubjects: true, classNo: classNo } : { listSubjects: true }
+        )
       });
+      var data = await res.json().catch(function () { return {}; });
+      return (data && data.subjects) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function defaultPick() {
+    // Prothom je class-e result ache, tar shobcheye beshi result-wala
+    // subject — page khullei ranking dekhabe, khali page na.
+    try {
+      var groups = await fetchSubjects("");
       var order = ["6", "7", "8", "9", "10", "11", "12"];
       for (var i = 0; i < order.length; i++) {
-        if (have[order[i]]) return order[i];
+        var c = order[i];
+        var g = groups.filter(function (x) {
+          return String(x.classNo) === c || (c === "12" && String(x.classNo) === "11");
+        });
+        if (g.length) return { classNo: c, subject: g[0].subject };
       }
-      return "8";
-    } catch (e) {
-      return "8";
-    }
+    } catch (e) {}
+    return { classNo: "8", subject: "" };
   }
 
   async function loadRanking(host, statusEl) {
@@ -284,7 +300,7 @@
     var host = el("div", "");
     root.append(host);
 
-    function fillSubjects() {
+    function fillSubjects(preferred) {
       var list = CLASS_SUBJECTS[state.classNo] || [];
       subSel.innerHTML = "";
       list.forEach(function (pair) {
@@ -292,24 +308,31 @@
         o.value = pair[0];
         subSel.append(o);
       });
-      state.subject = list.length ? list[0][0] : "";
+      var hasPreferred = list.some(function (pair) { return pair[0] === preferred; });
+      state.subject = hasPreferred ? preferred : (list.length ? list[0][0] : "");
+      subSel.value = state.subject;
     }
 
     classSel.addEventListener("change", function () {
       state.classNo = classSel.value;
-      fillSubjects();
-      if (state.subject) loadRanking(host, statusEl);
+      fillSubjects("");
+      // Oi class-e result-wala subject thakle oitai age dekhak
+      fetchSubjects(state.classNo).then(function (subs) {
+        if (!isCurrent()) return;
+        if (subs.length) fillSubjects(subs[0].subject);
+        if (state.subject) loadRanking(host, statusEl);
+      });
     });
     subSel.addEventListener("change", function () {
       state.subject = subSel.value;
       loadRanking(host, statusEl);
     });
 
-    var defClass = await defaultClass();
+    var pick = await defaultPick();
     if (!isCurrent()) return true;
-    state.classNo = defClass;
-    classSel.value = defClass;
-    fillSubjects();
+    state.classNo = pick.classNo;
+    classSel.value = pick.classNo;
+    fillSubjects(pick.subject);
     if (state.subject) loadRanking(host, statusEl);
     return true;
   }
