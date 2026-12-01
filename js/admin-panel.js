@@ -1275,6 +1275,7 @@
     const key=tile.dataset.area; currentArea=key;
     markBottomNav(key);
     if(key==="go-home"){currentArea="";showView("dashboard");notify("");}
+    if(key==="go-video"){currentArea="";showView("dashboard");notify("");const box=document.getElementById("sec-video");if(box)box.scrollIntoView({behavior:"smooth",block:"start"});}
     if(key==="dashboard")openDashboardSoon();
     if(key==="oe")openMCQManager("class");
     if(key==="coaching")openCoaching();
@@ -1295,6 +1296,7 @@
     const key=tile.dataset.area; currentArea=key;
     markBottomNav(key);
     if(key==="go-home"){currentArea="";showView("dashboard");notify("");}
+    if(key==="go-video"){currentArea="";showView("dashboard");notify("");const box=document.getElementById("sec-video");if(box)box.scrollIntoView({behavior:"smooth",block:"start"});}
     if(key==="dashboard")openDashboardSoon();
     if(key==="oe")openMCQManager("class");
     if(key==="coaching")openCoaching();
