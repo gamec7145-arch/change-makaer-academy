@@ -1223,13 +1223,28 @@ function openPage(page) {
     if (!ok) showNotFound();
   }
 
-  // RANKING (js/ranking.js): homepage bottom nav Ranking button
+  // RANKING (js/ranking.js): homepage bottom nav Ranking button.
+  // ranking.js push.js theke dynamic load hoy (index.html 13MB howay
+  // static script bosano jay na), tai router cholar shomoy
+  // CMARanking nao thakte pare — ele render koro, na ele 404 na
+  // dekhiye ektu opekkha koro (thanda load-e race hoto: direct
+  // ?page=ranking khulle 404 ashto, kintu home theke chaple cholto).
   else if (page === "ranking") {
-    const ok = window.CMARanking &&
-      window.CMARanking.render(page, function () {
-        return navigationRevision === cmaNavigationRevision;
-      });
-    if (!ok) showNotFound();
+    let rankTries = 0;
+    const rankTimer = setInterval(function () {
+      if (navigationRevision !== cmaNavigationRevision) { clearInterval(rankTimer); return; }
+      rankTries++;
+      if (window.CMARanking) {
+        clearInterval(rankTimer);
+        const ok = window.CMARanking.render(page, function () {
+          return navigationRevision === cmaNavigationRevision;
+        });
+        if (!ok) showNotFound();
+      } else if (rankTries >= 40) {
+        clearInterval(rankTimer);
+        showNotFound();
+      }
+    }, 150);
   }
 
   // PAGE NOT FOUND
