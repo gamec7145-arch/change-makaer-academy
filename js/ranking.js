@@ -42,26 +42,24 @@
   // ---------- styles ----------
   var css = document.createElement("style");
   css.textContent = [
-    ".rk-back{display:inline-flex;align-items:center;color:#C92A44;font-weight:800;text-decoration:none;margin-bottom:12px}",
-    ".rk-head h1{margin:0 0 6px;font-size:26px;font-weight:800;color:#1a2238;line-height:1.3}",
-    ".rk-head p{margin:0 0 16px;color:#6b7482;font-size:14.5px;line-height:1.6}",
+    ".rk-back{display:inline-flex;align-items:center;color:#C92A44;font-weight:800;font-size:15.5px;text-decoration:none;margin-bottom:14px}",
     ".rk-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}",
     ".rk-filters label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#1a2238}",
     ".rk-filters select{height:48px;border-radius:12px;border:1.5px solid #f3dcdf;background:#fff;font:inherit;font-size:15px;color:#1a2238;padding:0 12px;outline:0}",
     ".rk-filters select:focus{border-color:#C92A44}",
     ".rk-status{text-align:center;color:#6b7482;font-weight:700;padding:26px 10px;background:#fff;border:1px dashed #f1b0b6;border-radius:18px}",
     ".rk-podium{display:flex;gap:10px;align-items:flex-end;margin:0 0 20px}",
-    ".rk-podium-card{flex:1;display:block;text-decoration:none;color:#1a2238;background:#fff;border-radius:18px;padding:16px 8px 14px;text-align:center;box-shadow:0 14px 34px -16px rgba(64,56,140,.32),0 2px 6px rgba(64,56,140,.06)}",
+    ".rk-podium-card{flex:1;display:block;text-decoration:none;color:#1a2238;background:#fff;border:1px solid #F6E3E6;border-radius:20px;padding:16px 8px 14px;text-align:center;box-shadow:0 16px 34px -18px rgba(64,56,140,.35),0 2px 6px rgba(64,56,140,.06)}",
     ".rk-podium-card:active{transform:scale(.98)}",
-    ".rk-first{border-top:4px solid #F5B301;padding-top:22px;padding-bottom:20px}",
+    ".rk-first{border-top:4px solid #F5B301;padding-top:24px;padding-bottom:22px;box-shadow:0 20px 44px -18px rgba(245,179,1,.55),0 16px 34px -18px rgba(64,56,140,.35)}",
     ".rk-second{border-top:4px solid #CBD5E1}",
     ".rk-third{border-top:4px solid #D97706}",
     ".rk-rank{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#C92A44;color:#fff;font-size:14px;font-weight:800;margin-bottom:8px}",
-    ".rk-first .rk-rank{background:#F5B301;color:#1a2238}",
-    ".rk-ava{display:block;width:64px;height:64px;border-radius:50%;object-fit:cover;margin:0 auto 8px;background:#f6e9eb}",
-    ".rk-first .rk-ava{width:78px;height:78px}",
-    ".rk-ava-fallback{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;margin:0 auto 8px;background:#C92A44;color:#fff;font-size:26px;font-weight:800}",
-    ".rk-first .rk-ava-fallback{width:78px;height:78px;font-size:32px}",
+    ".rk-first .rk-rank{background:#F5B301;color:#1a2238;width:30px;height:30px;font-size:16px;box-shadow:0 4px 12px -2px rgba(245,179,1,.7)}",
+    ".rk-ava{display:block;width:64px;height:64px;border-radius:50%;object-fit:cover;margin:0 auto 8px;background:#f6e9eb;box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(0,0,0,.28)}",
+    ".rk-first .rk-ava{width:84px;height:84px}",
+    ".rk-ava-fallback{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;margin:0 auto 8px;background:linear-gradient(135deg,#E8405C,#A3122B);color:#fff;font-size:26px;font-weight:800;box-shadow:0 0 0 3px #fff,0 8px 18px -6px rgba(201,42,68,.5)}",
+    ".rk-first .rk-ava-fallback{width:84px;height:84px;font-size:34px}",
     ".rk-name{font-size:14.5px;font-weight:800;line-height:1.35;margin-bottom:2px;word-break:break-word}",
     ".rk-first .rk-name{font-size:16px}",
     ".rk-id{font-size:12px;color:#6b7482;margin-bottom:6px}",
@@ -276,10 +274,6 @@
     enableNav();
 
     root.append(back("?", "Back"));
-    var head = el("div", "rk-head");
-    head.append(el("h1", "", "Ranking"));
-    head.append(el("p", "", "Class আর Subject বেছে সেরাদের দেখো — point = পরীক্ষার percent ÷ 100। Point সমান হলে যে কম সময়ে শেষ করেছে সে আগে।"));
-    root.append(head);
 
     var filters = el("div", "rk-filters");
     var classLabel = el("label", "", "Select Class");

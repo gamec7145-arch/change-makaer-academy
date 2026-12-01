@@ -540,6 +540,7 @@ function updatePageHeaders(page) {
 
   const isAccount = page === "account";
   const isGuide = page === "guide" || (page && page.startsWith("guide-"));
+  const isRanking = page === "ranking";
 
   const isTeachers = (
     page === "teachers" ||
@@ -580,19 +581,19 @@ function updatePageHeaders(page) {
 
   if (pageBanner) {
     pageBanner.style.display =
-      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI) ? "none" : "";
+      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking) ? "none" : "";
   }
 
   if (pageIntro) {
     pageIntro.style.display =
-      (isCommunity || isTeachers || isGuide || isDemoAI) ? "none" : "";
+      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking) ? "none" : "";
   }
 
   document.body.classList.toggle("teachers-active", !!isTeachers);
   document.body.classList.toggle("nexa-active", !!isDemoAI);
 
   if (backLink) {
-    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI) ? "none" : "";
+    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking) ? "none" : "";
   }
 }
 
