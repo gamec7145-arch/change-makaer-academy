@@ -1045,7 +1045,7 @@
   // ---------- Dashboard (Users / Result History / Click History) ----------
   function openDashboard() {
     setWorkspace("Dashboard", "Users, result history ar click history — shob ekhane.");
-    const grid = el("div", "grid");
+    const grid = el("div", "rowlist");
     grid.append(
       subTile("dash-users", openDashboardUsers, "👥", "Users", "Kun mail diye sign up/login korse, info o community ID"),
       subTile("dash-results", openExamHistory, "≡", "Result History", "Ke kon exam dise, koto peyeche — ager Online Porikkha"),
@@ -1391,7 +1391,7 @@
   }
 
   function subTile(area, action, ico, label, sub) {
-    const b = el("button", "tile"); b.type = "button";
+    const b = el("button", "tile wide"); b.type = "button";
     // Direct handler (no data-area): workspace clicks bubble to TWO delegated
     // listeners, so a data-area tile here would open its workspace twice.
     b.addEventListener("click", () => { currentArea = area; markBottomNav(area); action(); });
@@ -1401,7 +1401,7 @@
   }
   function openManagement() {
     setWorkspace("Management", "Banner, teacher, notification, point ar permission — shob ekhane.");
-    const grid = el("div", "grid");
+    const grid = el("div", "rowlist");
     grid.append(
       subTile("banners", openBanners, "▧", "Banner Management", "Homepage banner upload, sorting, delete"),
       subTile("teachers", openTeachers, "♙", "Teachers", "Homepage ও Teachers page"),
@@ -1414,7 +1414,7 @@
   }
   function openVideoManagement() {
     setWorkspace("Video Management", "Homepage video, Game Changer o Free Class — shob video content ekhane.");
-    const grid = el("div", "grid");
+    const grid = el("div", "rowlist");
     grid.append(
       subTile("game-changer", openGameChanger, "◈", "Game Changer 2.0", "SSC, HSC and Admission content"),
       subTile("free-home", openFreeHomeManager, "▷", "Free Classes", "Homepage video cards and comments page"),
