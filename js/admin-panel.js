@@ -425,7 +425,7 @@
     const cfg = {
       area: admission ? "admission-exam" : "class-exams",
       table: admission ? "admission_mcq_posts" : "class_prep_mcq_posts",
-      title: admission ? "Admission • Exam Posts" : "Exam প্রস্তুতি • MCQ Posts",
+      title: admission ? "Admission • Exam Posts" : "Proshno Banano • MCQ Posts",
       description: admission ? "Admission group, subject, chapter এবং timed MCQ পরীক্ষা পরিচালনা করো।" : "Class 6–12-এর subject, chapter এবং timed MCQ পরীক্ষা পরিচালনা করো।",
       folder: "exam-thumbnails"
     };
@@ -837,7 +837,7 @@
 
   // Guide hierarchy: Guide post -> guide_items (Subjects) -> guide_chapters (Chapters + PDF)
   async function openGuides() {
-    openListManager({area:"guides",table:"guide_posts",title:"Guide Management",description:"Guide নাম ও Thumbnail তৈরি করো; এরপর Subject, Chapter এবং PDF যোগ করো।",orderBy:"sort_order",folder:"guide",fields:[{key:"title",label:"Select Name / Guide Title",required:true},{key:"description",label:"Description",type:"textarea"},{key:"image_url",label:"Guide Thumbnail",type:"file",accept:"image/*",required:true},{key:"sort_order",label:"Sort Order",type:"number",defaultValue:0}],fileKeys:["image_url"],beforeDelete:async post=>{const {data:subjects,error}=await db().from("guide_items").select("id,image_url,pdf_url").eq("post_id",post.id);if(error)throw error;for(const subject of (subjects||[])){const {data:chapters,error:ce}=await db().from("guide_chapters").select("image_url,pdf_url").eq("subject_id",subject.id);if(ce)throw ce;for(const ch of (chapters||[])){await removeFile(ch.image_url);await removeFile(ch.pdf_url);}const {error:de}=await db().from("guide_chapters").delete().eq("subject_id",subject.id);if(de)throw de;await removeFile(subject.image_url);await removeFile(subject.pdf_url);}const {error:di}=await db().from("guide_items").delete().eq("post_id",post.id);if(di)throw di;},childAction:{label:"Subjects",run:post=>openGuideSubjects(post)}});
+    openListManager({area:"guides",table:"guide_posts",title:"Lecture Sheet",description:"Guide নাম ও Thumbnail তৈরি করো; এরপর Subject, Chapter এবং PDF যোগ করো।",orderBy:"sort_order",folder:"guide",fields:[{key:"title",label:"Select Name / Guide Title",required:true},{key:"description",label:"Description",type:"textarea"},{key:"image_url",label:"Guide Thumbnail",type:"file",accept:"image/*",required:true},{key:"sort_order",label:"Sort Order",type:"number",defaultValue:0}],fileKeys:["image_url"],beforeDelete:async post=>{const {data:subjects,error}=await db().from("guide_items").select("id,image_url,pdf_url").eq("post_id",post.id);if(error)throw error;for(const subject of (subjects||[])){const {data:chapters,error:ce}=await db().from("guide_chapters").select("image_url,pdf_url").eq("subject_id",subject.id);if(ce)throw ce;for(const ch of (chapters||[])){await removeFile(ch.image_url);await removeFile(ch.pdf_url);}const {error:de}=await db().from("guide_chapters").delete().eq("subject_id",subject.id);if(de)throw de;await removeFile(subject.image_url);await removeFile(subject.pdf_url);}const {error:di}=await db().from("guide_items").delete().eq("post_id",post.id);if(di)throw di;},childAction:{label:"Subjects",run:post=>openGuideSubjects(post)}});
   }
   async function openGuideSubjects(post) {
     openListManager({area:"guide-subjects",table:"guide_items",title:"Guide • "+post.title+" • Subjects",description:"এই Guide-এর subject name ও thumbnail যোগ করো।",filter:{post_id:post.id},orderBy:"sort_order",folder:"guide-subjects",fields:[{key:"title",label:"Subject Name",required:true},{key:"description",label:"Description",type:"textarea"},{key:"image_url",label:"Subject Thumbnail",type:"file",accept:"image/*",required:true},{key:"sort_order",label:"Sort Order",type:"number",defaultValue:0}],fileKeys:["image_url"],beforeDelete:async subject=>{const {data:chapters,error}=await db().from("guide_chapters").select("image_url,pdf_url").eq("subject_id",subject.id);if(error)throw error;for(const ch of (chapters||[])){await removeFile(ch.image_url);await removeFile(ch.pdf_url);}const {error:de}=await db().from("guide_chapters").delete().eq("subject_id",subject.id);if(de)throw de;},childAction:{label:"Chapters",run:subject=>openGuideChapters(post,subject)},backLabel:"Guide List",onBack:openGuides});
@@ -898,7 +898,7 @@
   // ---------- Exam History ----------
   async function openExamHistory(state) {
     const view = state || { section: "", term: "", limit: 50 };
-    setWorkspace("Exam History", "কে কোন section থেকে পরীক্ষা দিয়েছে ও কত পেয়েছে। কার্ডের “Result Sheet” চাপলে সব উত্তর দেখা যাবে।");
+    setWorkspace("Online Porikkha", "কে কোন section থেকে পরীক্ষা দিয়েছে ও কত পেয়েছে। কার্ডের “Result Sheet” চাপলে সব উত্তর দেখা যাবে।");
     const host = $("workspace");
     const sections = ["Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Admission","Online Examination SSC","Online Examination HSC"];
     const select = selectControl(sections.map(s => [s, s]), view.section, false);
@@ -1030,9 +1030,396 @@
     await loadRoles();
   }
 
+  // ---------- Dashboard (button ache, feature ekhono bondho) ----------
+  function openDashboardSoon() {
+    setWorkspace("Dashboard", "Overview — shob hisab ek jaygay.");
+    const host = $("workspace");
+    const card = el("section", "qcard");
+    card.append(el("h3", "", "Dashboard ekhono chalu hoy nai"));
+    card.append(el("p", "", "Dashboard-er button ta ekhane rekhe deowa hoyeche, kintu feature ta ekhono bondho — Coming soon. Chalu hole ekhane dekhabe: moat student, aajker exam, fee collection, point redeem, ar notun notification — shob ek jaygay."));
+    card.append(makeButton("← Dashboard-e firo", "ghost", () => { currentArea = ""; showView("dashboard"); }));
+    host.append(card);
+  }
+
+  // ---------- Shared helpers (OMR + Coaching) ----------
+  const OMR_LETTERS = ["A", "B", "C", "D"];
+  function omrKeyFromQuestions(questions) {
+    return (questions || []).map(q => {
+      const a = Array.isArray(q.answer) ? q.answer : [q.answer];
+      const idx = a.map(Number).filter(n => Number.isFinite(n) && n >= 0 && n < 4)[0];
+      return idx == null ? "A" : OMR_LETTERS[idx];
+    });
+  }
+  function omrParseAnswers(text) {
+    return String(text || "").toUpperCase().replace(/[^ABCD]/g, "").split("");
+  }
+  function downloadCSV(filename, rows) {
+    const csv = rows.map(r => r.map(c => '"' + String(c == null ? "" : c).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  function printWindow(title, bodyHTML) {
+    const w = window.open("", "_blank");
+    if (!w) { notify("Popup block hoyeche — browser-e popup allow koro.", "err"); return; }
+    w.document.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + title + "</title><style>body{font-family:'Hind Siliguri',sans-serif;color:#0f172a;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #94a3b8;padding:6px 8px;font-size:14px}.b{display:inline-block;width:20px;height:20px;border:1.5px solid #334155;border-radius:50%;text-align:center;line-height:18px;font-size:11px;font-weight:700;margin-right:6px}</style></head><body>" + bodyHTML + "</body></html>");
+    w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+  }
+  function sqlMissingHint(error) {
+    const msg = error && error.message ? error.message : "";
+    return /does not exist|relation|42P01|PGRST205/i.test(msg) ? " — notun table ekhono Supabase-e run kora hoy nai." : "";
+  }
+
+  // ---------- OMR Checker ----------
+  async function openOMR() {
+    setWorkspace("OMR Checker", "OMR sheet print koro, answer key bosao, result entry diye auto mark koro — merit list o Excel (CSV) download.");
+    const host = $("workspace");
+    host.append(el("p", "hint", "Camera diye auto scan — porer update-e asbe. Ekhn answer likhe entry koro."));
+    const examSelect = selectControl([], "");
+    addField(host, "Exam select koro", examSelect, "Class 6–12 MCQ post theke exam nile answer key auto asbe.");
+    const keyCard = el("section", "qcard"); keyCard.append(el("h3", "", "Answer Key"));
+    const keyHost = el("div"); keyCard.append(keyHost);
+    const actions = el("div", "actions");
+    const printBtn = makeButton("OMR Sheet Print koro", "", () => printOMRSheet());
+    const entryCard = el("section", "qcard"); entryCard.append(el("h3", "", "Result Entry"));
+    const nameInput = textControl("", "Student-er nam");
+    const rollInput = textControl("", "Roll");
+    const ansInput = areaControl("", "Answer likho — jemon: B A C D A B ... (proshno onujayi A/B/C/D)");
+    entryCard.append(el("p", "hint", "Khali A, B, C, D letter likho — space/comma dileo cholbe."));
+    const entryActs = el("div", "actions");
+    entryActs.append(makeButton("Result joma dao", "", submitResult));
+    const listCard = el("section", "qcard"); listCard.append(el("h3", "", "Merit List"));
+    const listHost = el("div"); listCard.append(listHost);
+    const listActs = el("div", "actions");
+    listActs.append(makeButton("Excel Download (CSV)", "soft", downloadMeritCSV));
+    listCard.append(listActs);
+    host.append(keyCard, actions, entryCard, listCard);
+    actions.append(printBtn);
+    addField(entryCard, "Student-er nam", nameInput);
+    addField(entryCard, "Roll", rollInput);
+    addField(entryCard, "Answers", ansInput);
+    entryCard.append(entryActs);
+
+    let posts = [], currentPost = null, key = [], results = [];
+    async function loadPosts() {
+      try {
+        const { data, error } = await db().from("class_prep_mcq_posts").select("id,title,questions,marksPerQuestion").order("id", { ascending: false });
+        if (error) throw error;
+        posts = data || [];
+        examSelect.innerHTML = "";
+        const empty = el("option", "", "নির্বাচন করো"); empty.value = ""; examSelect.append(empty);
+        posts.forEach(p => { const o = el("option", "", (p.title || "MCQ Post") + " • " + ((p.questions || []).length) + " প্রশ্ন"); o.value = String(p.id); examSelect.append(o); });
+        if (!posts.length) keyHost.append(el("div", "empty", "Ekhono kono MCQ post nei — age Proshno Banano theke exam banao."));
+      } catch (error) { keyHost.append(el("div", "empty", "Exam load hoy nai: " + error.message)); }
+    }
+    function renderKey() {
+      keyHost.innerHTML = "";
+      if (!currentPost) { keyHost.append(el("div", "empty", "Age ekta exam select koro.")); return; }
+      const qs = currentPost.questions || [];
+      keyHost.append(el("p", "hint", qs.length + " ta proshno • proti proshne " + (Number(currentPost.marksPerQuestion) || 1) + " mark • sothik option bodlate chaile niche theke bodlao."));
+      qs.forEach((q, i) => {
+        const row = el("div", "optrow");
+        row.append(el("b", "", "Q" + (i + 1) + " "));
+        row.append(el("span", "tiny", String(q.question || "").slice(0, 60)));
+        const sel = selectControl(OMR_LETTERS.map(l => [l, l]), key[i], false);
+        sel.addEventListener("change", () => { key[i] = sel.value; });
+        row.append(sel);
+        keyHost.append(row);
+      });
+    }
+    async function loadResults() {
+      listHost.innerHTML = "";
+      if (!currentPost) { listHost.append(el("div", "empty", "Age ekta exam select koro.")); return; }
+      listHost.append(el("div", "loading", "লোড হচ্ছে…"));
+      try {
+        const { data, error } = await db().from("cma_omr_results").select("*").eq("exam_post_id", String(currentPost.id)).order("correct", { ascending: false }).order("created_at", { ascending: true });
+        if (error) throw error;
+        results = data || [];
+        listHost.innerHTML = "";
+        if (!results.length) { listHost.append(el("div", "empty", "Ekhono kono result entry hoy nai.")); return; }
+        results.forEach((r, i) => {
+          const item = el("article", "item");
+          const info = el("div", "info");
+          info.append(el("b", "", (i + 1) + ". " + (r.student_name || "Student") + (r.roll ? " (Roll " + r.roll + ")" : "")));
+          info.append(el("small", "", r.correct + " / " + r.total + " • " + r.percent + "% • " + new Date(r.created_at).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" })));
+          item.append(info);
+          const acts = el("div", "acts");
+          acts.append(makeButton("ডিলিট", "danger small", async () => {
+            if (!confirm("Ei result delete korbe?")) return;
+            const { error: de } = await db().from("cma_omr_results").delete().eq("id", r.id);
+            if (de) notify("Delete hoy nai: " + de.message, "err"); else { notify("Result delete hoyeche.", "ok"); await loadResults(); }
+          }));
+          item.append(acts); listHost.append(item);
+        });
+      } catch (error) { listHost.innerHTML = ""; listHost.append(el("div", "empty", "Result load hoy nai: " + error.message + sqlMissingHint(error))); }
+    }
+    function printOMRSheet() {
+      if (!currentPost) return notify("Age ekta exam select koro.", "err");
+      const qs = currentPost.questions || [];
+      let rows = "";
+      qs.forEach((q, i) => {
+        rows += "<tr><td><b>Q" + (i + 1) + "</b></td><td>" + ["A", "B", "C", "D"].map(l => "<span class='b'>" + l + "</span>").join("") + "</td></tr>";
+      });
+      const html = "<h2>Change Maker Academy — OMR Answer Sheet</h2><p><b>Exam:</b> " + (currentPost.title || "") + " &nbsp;•&nbsp; <b>Proshno:</b> " + qs.length + "</p><p>Nam: ______________________ &nbsp;&nbsp; Roll: __________ &nbsp;&nbsp; Tarikh: __________</p><table><tr><th style='width:70px'>Proshno</th><th>Sothik option-e gol chinho dao (A / B / C / D)</th></tr>" + rows + "</table><p>Shikkhok-er signature: ______________________</p>";
+      printWindow("OMR Sheet — " + (currentPost.title || ""), html);
+    }
+    async function submitResult() {
+      if (!currentPost) return notify("Age ekta exam select koro.", "err");
+      const name = nameInput.value.trim();
+      const answers = omrParseAnswers(ansInput.value);
+      if (!name) return notify("Student-er nam likho.", "err");
+      if (answers.length !== key.length) return notify("Answer " + answers.length + " ta holo, proshno " + key.length + " ta — miliye likho.", "err");
+      let correct = 0; answers.forEach((a, i) => { if (a === key[i]) correct++; });
+      try {
+        const { error } = await db().from("cma_omr_results").insert({
+          exam_post_id: String(currentPost.id), exam_title: currentPost.title || "",
+          student_name: name, roll: rollInput.value.trim() || null,
+          answers: answers.join(""), correct, total: key.length,
+          percent: key.length ? Math.round(correct * 100 / key.length) : 0,
+          created_by: currentUser ? currentUser.id : null
+        });
+        if (error) throw error;
+        notify(name + " — " + correct + "/" + key.length + " (" + Math.round(correct * 100 / key.length) + "%) save hoyeche.", "ok");
+        nameInput.value = ""; rollInput.value = ""; ansInput.value = "";
+        await loadResults();
+      } catch (error) { notify("Save hoy nai: " + error.message + sqlMissingHint(error), "err"); }
+    }
+    function downloadMeritCSV() {
+      if (!results.length) return notify("Download korar moto result nai.", "err");
+      const rows = [["Rank", "Nam", "Roll", "Sothik", "Moat", "Percent", "Tarikh"]];
+      results.forEach((r, i) => rows.push([i + 1, r.student_name, r.roll || "", r.correct, r.total, r.percent + "%", new Date(r.created_at).toLocaleString("bn-BD")]));
+      downloadCSV("omr-merit-" + String(currentPost.id) + ".csv", rows);
+      notify("Merit list Excel (CSV) download hocche.", "ok");
+    }
+    examSelect.addEventListener("change", () => {
+      currentPost = posts.find(p => String(p.id) === examSelect.value) || null;
+      key = currentPost ? omrKeyFromQuestions(currentPost.questions) : [];
+      renderKey(); loadResults();
+    });
+    await loadPosts();
+    renderKey(); loadResults();
+  }
+
+  // ---------- Coaching Management (Batch / Student / Fee — Hazira nai) ----------
+  async function openCoaching() {
+    setWorkspace("Coaching Management", "Batch, student, monthly fee o receipt — Hazira ekhane nai.");
+    const host = $("workspace");
+    const tabs = el("div", "actions");
+    const body = el("div");
+    host.append(tabs, body);
+    let tab = "batch", batches = [], batchId = "", students = [];
+
+    function renderTabs() {
+      tabs.innerHTML = "";
+      [["batch", "Batch"], ["student", "Student"], ["fee", "Fee o Receipt"]].forEach(([k, label]) => {
+        tabs.append(makeButton(label, tab === k ? "" : "ghost", () => { tab = k; renderTabs(); loadTab(); }));
+      });
+    }
+    function batchOptions() { return batches.map(b => [b.id, b.name + " • " + (b.class_name || "") + " • " + (b.subject || "")]); }
+    async function loadBatches() {
+      try {
+        const { data, error } = await db().from("cma_batches").select("*").order("created_at", { ascending: false });
+        if (error) throw error;
+        batches = data || [];
+        if (batchId && !batches.some(b => b.id === batchId)) batchId = "";
+        if (!batchId && batches.length) batchId = batches[0].id;
+      } catch (error) { notify("Batch load hoy nai: " + error.message + sqlMissingHint(error), "err"); batches = []; }
+    }
+    async function loadTab() {
+      body.innerHTML = "";
+      if (tab === "batch") return renderBatchTab();
+      if (tab === "student") return renderStudentTab();
+      return renderFeeTab();
+    }
+    function renderBatchTab() {
+      const card = el("section", "qcard");
+      card.append(el("h3", "", "Notun Batch"));
+      const nameI = textControl("", "Batch-er nam — jemon: SSC Batch A");
+      const classI = textControl("", "Class — jemon: 10");
+      const subjectI = textControl("", "Subject — jemon: Physics");
+      const feeI = textControl("", "Monthly fee (৳)", "number");
+      addField(card, "Batch-er nam", nameI);
+      addField(card, "Class", classI);
+      addField(card, "Subject", subjectI);
+      addField(card, "Monthly fee (৳)", feeI);
+      card.append(makeButton("Batch toiri koro", "", async () => {
+        const name = nameI.value.trim();
+        if (!name) return notify("Batch-er nam likho.", "err");
+        try {
+          const { error } = await db().from("cma_batches").insert({ name, class_name: classI.value.trim() || null, subject: subjectI.value.trim() || null, monthly_fee: Number(feeI.value) || 0, created_by: currentUser ? currentUser.id : null });
+          if (error) throw error;
+          notify("Batch toiri hoyeche.", "ok");
+          await loadBatches(); loadTab();
+        } catch (error) { notify("Batch hoy nai: " + error.message + sqlMissingHint(error), "err"); }
+      }));
+      body.append(card);
+      const list = el("div"); body.append(list);
+      if (!batches.length) { list.append(el("div", "empty", "Ekhono kono batch nei.")); return; }
+      batches.forEach(b => {
+        const item = el("article", "item");
+        const info = el("div", "info");
+        info.append(el("b", "", b.name));
+        info.append(el("small", "", (b.class_name ? "Class " + b.class_name + " • " : "") + (b.subject || "") + " • ৳" + (b.monthly_fee || 0) + "/month"));
+        item.append(info);
+        const acts = el("div", "acts");
+        acts.append(makeButton("ডিলিট", "danger small", async () => {
+          if (!confirm("Ei batch + tar shob student/fee delete hobe. Korbe?")) return;
+          const { error } = await db().from("cma_batches").delete().eq("id", b.id);
+          if (error) notify("Delete hoy nai: " + error.message, "err");
+          else { notify("Batch delete hoyeche.", "ok"); await loadBatches(); loadTab(); }
+        }));
+        item.append(acts); list.append(item);
+      });
+    }
+    async function renderStudentTab() {
+      await loadBatches();
+      if (!batches.length) { body.append(el("div", "empty", "Age Batch tab theke ekta batch banao.")); return; }
+      const batchSel = selectControl(batchOptions(), batchId, false);
+      batchSel.addEventListener("change", () => { batchId = batchSel.value; loadStudents(); });
+      addField(body, "Batch", batchSel);
+      const card = el("section", "qcard");
+      card.append(el("h3", "", "Notun Student"));
+      const nameI = textControl("", "Student-er nam");
+      const phoneI = textControl("", "Phone — jemon: 01XXXXXXXXX", "tel");
+      const rollI = textControl("", "Roll");
+      addField(card, "Nam", nameI);
+      addField(card, "Phone", phoneI);
+      addField(card, "Roll", rollI);
+      card.append(makeButton("Student jog koro", "", async () => {
+        const name = nameI.value.trim();
+        if (!name) return notify("Student-er nam likho.", "err");
+        try {
+          const { error } = await db().from("cma_batch_students").insert({ batch_id: batchId, name, phone: phoneI.value.trim() || null, roll: rollI.value.trim() || null, created_by: currentUser ? currentUser.id : null });
+          if (error) throw error;
+          notify("Student jog hoyeche.", "ok");
+          nameI.value = ""; phoneI.value = ""; rollI.value = "";
+          loadStudents();
+        } catch (error) { notify("Student jog hoy nai: " + error.message + sqlMissingHint(error), "err"); }
+      }));
+      body.append(card);
+      const list = el("div"); body.append(list);
+      async function loadStudents() {
+        list.innerHTML = ""; list.append(el("div", "loading", "লোড হচ্ছে…"));
+        try {
+          const { data, error } = await db().from("cma_batch_students").select("*").eq("batch_id", batchId).order("created_at", { ascending: true });
+          if (error) throw error;
+          students = data || [];
+          list.innerHTML = "";
+          if (!students.length) { list.append(el("div", "empty", "Ei batch-e ekhono kono student nei.")); return; }
+          students.forEach(s => {
+            const item = el("article", "item");
+            const info = el("div", "info");
+            info.append(el("b", "", s.name + (s.roll ? " (Roll " + s.roll + ")" : "")));
+            info.append(el("small", "", s.phone || "Phone deowa nai"));
+            item.append(info);
+            const acts = el("div", "acts");
+            acts.append(makeButton("ডিলিট", "danger small", async () => {
+              if (!confirm(s.name + "-ke delete korbe?")) return;
+              const { error: de } = await db().from("cma_batch_students").delete().eq("id", s.id);
+              if (de) notify("Delete hoy nai: " + de.message, "err"); else { notify("Student delete hoyeche.", "ok"); loadStudents(); }
+            }));
+            item.append(acts); list.append(item);
+          });
+        } catch (error) { list.innerHTML = ""; list.append(el("div", "empty", "Student load hoy nai: " + error.message + sqlMissingHint(error))); }
+      }
+      await loadStudents();
+    }
+    async function renderFeeTab() {
+      await loadBatches();
+      if (!batches.length) { body.append(el("div", "empty", "Age Batch tab theke ekta batch banao.")); return; }
+      const batchSel = selectControl(batchOptions(), batchId, false);
+      addField(body, "Batch", batchSel);
+      const studentSel = selectControl([], "");
+      addField(body, "Student", studentSel);
+      const card = el("section", "qcard");
+      card.append(el("h3", "", "Fee Joma"));
+      const monthI = textControl(new Date().toISOString().slice(0, 7), "YYYY-MM", "month");
+      const amountI = textControl("", "Amount (৳)", "number");
+      const methodSel = selectControl([["bkash", "bKash"], ["nagad", "Nagad"], ["cash", "Cash"]], "bkash", false);
+      addField(card, "Month", monthI);
+      addField(card, "Amount (৳)", amountI);
+      addField(card, "Method", methodSel);
+      card.append(makeButton("Fee joma dao + Receipt banao", "", async () => {
+        const sid = studentSel.value;
+        const amount = Number(amountI.value);
+        if (!sid) return notify("Student select koro.", "err");
+        if (!amount || amount <= 0) return notify("Sothik amount likho.", "err");
+        const st = students.find(s => String(s.id) === sid);
+        const receiptNo = "CMA-" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "-" + String(Date.now()).slice(-4);
+        try {
+          const { error } = await db().from("cma_fee_payments").insert({
+            batch_id: batchId, student_id: sid, student_name: st ? st.name : "",
+            month: monthI.value || new Date().toISOString().slice(0, 7),
+            amount, method: methodSel.value, receipt_no: receiptNo,
+            created_by: currentUser ? currentUser.id : null
+          });
+          if (error) throw error;
+          notify("Fee joma hoyeche — Receipt: " + receiptNo, "ok");
+          amountI.value = "";
+          loadPayments();
+        } catch (error) { notify("Fee joma hoy nai: " + error.message + sqlMissingHint(error), "err"); }
+      }));
+      body.append(card);
+      const list = el("div"); body.append(list);
+      const totalLine = el("p", "hint", "");
+      body.append(totalLine);
+      async function loadStudentsForFee() {
+        try {
+          const { data, error } = await db().from("cma_batch_students").select("*").eq("batch_id", batchId).order("name", { ascending: true });
+          if (error) throw error;
+          students = data || [];
+          studentSel.innerHTML = "";
+          const empty = el("option", "", "নির্বাচন করো"); empty.value = ""; studentSel.append(empty);
+          students.forEach(s => { const o = el("option", "", s.name + (s.roll ? " (Roll " + s.roll + ")" : "")); o.value = String(s.id); studentSel.append(o); });
+        } catch (error) { notify("Student load hoy nai: " + error.message, "err"); }
+      }
+      async function loadPayments() {
+        list.innerHTML = ""; list.append(el("div", "loading", "লোড হচ্ছে…"));
+        try {
+          const { data, error } = await db().from("cma_fee_payments").select("*").eq("batch_id", batchId).order("created_at", { ascending: false }).limit(50);
+          if (error) throw error;
+          const rows = data || [];
+          const total = rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+          totalLine.textContent = "Ei batch-e moat joma (last 50): ৳" + total;
+          list.innerHTML = "";
+          if (!rows.length) { list.append(el("div", "empty", "Ekhono kono fee joma hoy nai.")); return; }
+          rows.forEach(p => {
+            const item = el("article", "item");
+            const info = el("div", "info");
+            info.append(el("b", "", (p.student_name || "Student") + " — ৳" + p.amount));
+            info.append(el("small", "", (p.month || "") + " • " + (p.method || "") + " • Receipt: " + p.receipt_no + " • " + new Date(p.created_at).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" })));
+            item.append(info);
+            const acts = el("div", "acts");
+            acts.append(makeButton("Receipt", "soft small", () => {
+              const b = batches.find(x => x.id === batchId);
+              printWindow("Receipt " + p.receipt_no,
+                "<h2>Change Maker Academy — Fee Receipt</h2><p><b>Receipt No:</b> " + p.receipt_no + "<br><b>Batch:</b> " + (b ? b.name : "") + "<br><b>Student:</b> " + (p.student_name || "") + "<br><b>Month:</b> " + (p.month || "") + "<br><b>Method:</b> " + (p.method || "") + "</p><h3>Amount: ৳" + p.amount + "</h3><p>Tarikh: " + new Date(p.created_at).toLocaleString("bn-BD") + "</p><p>Signature: ______________________</p>");
+            }));
+            acts.append(makeButton("ডিলিট", "danger small", async () => {
+              if (!confirm("Ei fee record delete korbe?")) return;
+              const { error: de } = await db().from("cma_fee_payments").delete().eq("id", p.id);
+              if (de) notify("Delete hoy nai: " + de.message, "err"); else { notify("Fee record delete hoyeche.", "ok"); loadPayments(); }
+            }));
+            item.append(acts); list.append(item);
+          });
+        } catch (error) { list.innerHTML = ""; list.append(el("div", "empty", "Fee load hoy nai: " + error.message + sqlMissingHint(error))); }
+      }
+      batchSel.addEventListener("change", async () => { batchId = batchSel.value; await loadStudentsForFee(); loadPayments(); });
+      await loadStudentsForFee();
+      await loadPayments();
+    }
+    renderTabs();
+    await loadBatches();
+    await loadTab();
+  }
+
   $("workspace").addEventListener("click", event => {
     const tile=event.target.closest("[data-area]"); if(!tile)return;
     const key=tile.dataset.area; currentArea=key;
+    if(key==="dashboard")openDashboardSoon();
+    if(key==="omr")openOMR();
+    if(key==="coaching")openCoaching();
     if(key==="banners")openBanners();
     if(key==="class-exams")openMCQManager("class");
     if(key==="game-changer")openGameChanger();
@@ -1048,6 +1435,9 @@
   document.addEventListener("click", event => {
     const tile=event.target.closest("[data-area]"); if(!tile)return;
     const key=tile.dataset.area; currentArea=key;
+    if(key==="dashboard")openDashboardSoon();
+    if(key==="omr")openOMR();
+    if(key==="coaching")openCoaching();
     if(key==="banners")openBanners();
     if(key==="class-exams")openMCQManager("class");
     if(key==="game-changer")openGameChanger();
