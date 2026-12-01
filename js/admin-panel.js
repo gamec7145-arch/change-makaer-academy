@@ -898,7 +898,7 @@
   // ---------- Exam History ----------
   async function openExamHistory(state) {
     const view = state || { section: "", term: "", limit: 50 };
-    setWorkspace("Online Porikkha", "কে কোন section থেকে পরীক্ষা দিয়েছে ও কত পেয়েছে। কার্ডের “Result Sheet” চাপলে সব উত্তর দেখা যাবে।");
+    setWorkspace("Result History", "কে কোন section থেকে পরীক্ষা দিয়েছে ও কত পেয়েছে। কার্ডের “Result Sheet” চাপলে সব উত্তর দেখা যাবে।");
     const host = $("workspace");
     const sections = ["Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Admission","Online Examination SSC","Online Examination HSC"];
     const select = selectControl(sections.map(s => [s, s]), view.section, false);
@@ -948,7 +948,7 @@
     setWorkspace("Result Sheet", r.section + " • " + r.exam_title);
     goUp = () => openExamHistory(view);
     const host = $("workspace");
-    host.append(makeButton("← Exam History", "ghost", goUp));
+    host.append(makeButton("← Result History", "ghost", goUp));
     const summary = el("section", "qcard");
     [["নাম", nameOf(profile)], ["Member ID", memberLink(r.user_id)], ["Section", r.section], ["Exam", r.exam_title],
      ["Score", r.correct + " / " + r.total + " (" + Math.round(r.correct * 100 / r.total) + "%)"],
@@ -1031,14 +1031,142 @@
   }
 
   // ---------- Dashboard (button ache, feature ekhono bondho) ----------
-  function openDashboardSoon() {
-    setWorkspace("Dashboard", "Overview — shob hisab ek jaygay.");
+  function openDashboard() {
+    setWorkspace("Dashboard", "Users, result history ar click history — shob ekhane.");
+    const grid = el("div", "grid");
+    grid.append(
+      subTile("dash-users", openDashboardUsers, "👥", "Users", "Kun mail diye sign up/login korse, info o community ID"),
+      subTile("dash-results", openExamHistory, "≡", "Result History", "Ke kon exam dise, koto peyeche — ager Online Porikkha"),
+      subTile("dash-clicks", openClickHistory, "📊", "Click History", "Ke kun section-e click korse — graph")
+    );
+    $("workspace").append(grid);
+  }
+
+  // ---------- Dashboard > Users ----------
+  async function openDashboardUsers() {
+    setWorkspace("Users", "Kun mail diye sign up/login korse, tader info o community ID. ID-te chaple community profile khulbe.");
     const host = $("workspace");
-    const card = el("section", "qcard");
-    card.append(el("h3", "", "Dashboard ekhono chalu hoy nai"));
-    card.append(el("p", "", "Dashboard-er button ta ekhane rekhe deowa hoyeche, kintu feature ta ekhono bondho — Coming soon. Chalu hole ekhane dekhabe: moat student, aajker exam, fee collection, point redeem, ar notun notification — shob ek jaygay."));
-    card.append(makeButton("← Dashboard-e firo", "ghost", () => { currentArea = ""; showView("dashboard"); }));
-    host.append(card);
+    const search = searchBar("নাম, mail ba Member ID", () => render(search.input.value.trim().toLowerCase()));
+    host.append(search.form);
+    const list = el("div"); host.append(list);
+    list.append(el("div", "loading", "লোড হচ্ছে…"));
+    let all = [];
+    const fmt = d => d ? new Date(d).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }) : "—";
+    function render(term) {
+      list.innerHTML = "";
+      const rows = !term ? all : all.filter(u =>
+        (u.name || "").toLowerCase().includes(term) ||
+        (u.email || "").toLowerCase().includes(term) ||
+        (u.id || "").toLowerCase().includes(term) ||
+        memberId(u.id).toLowerCase().includes(term));
+      if (!rows.length) { list.append(el("div", "empty", term ? "Kono user mileni." : "Kono user pawa jayni.")); return; }
+      rows.forEach(u => {
+        const lines = ["Mail: " + (u.email || "—")];
+        if (u.institution) lines.push("প্রতিষ্ঠান: " + u.institution);
+        lines.push("Exam: " + (u.exams || 0) + " ta" + (u.lastExam ? " • shesh: " + fmt(u.lastExam) : ""));
+        if (u.created_at) lines.push("Sign up: " + fmt(u.created_at) + (u.last_sign_in_at ? " • Last login: " + fmt(u.last_sign_in_at) : ""));
+        list.append(userRow(u.profile, u.id, lines));
+      });
+    }
+    try {
+      // 1) Mail + sign up/login: Auth Admin API (list-users Edge Function).
+      // Function deploy na thakle shudhu profile info dekhabe.
+      let emailById = {};
+      try {
+        const session = await db().auth.getSession();
+        const token = session && session.data && session.data.session ? session.data.session.access_token : "";
+        if (token) {
+          const r = await fetch("https://egldvxcwtdpqbjreojsq.supabase.co/functions/v1/list-users", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+            body: JSON.stringify({ per_page: 200 }),
+          });
+          if (r.ok) {
+            const j = await r.json();
+            (j.users || []).forEach(u => { emailById[u.id] = u; });
+          }
+        }
+      } catch (e) {}
+      // 2) Community profile: nam, institution, avatar.
+      const { data: profs, error: perr } = await db().from("cma_community_profiles").select("user_id,full_name,avatar_url,institution").order("full_name", { ascending: true }).limit(500);
+      if (perr) throw perr;
+      const profById = {}; (profs || []).forEach(p => { profById[p.user_id] = p; });
+      // 3) Exam activity: koyta exam dise, shesh kobe.
+      const { data: ex } = await db().from("cma_exam_results").select("user_id,created_at").order("created_at", { ascending: false }).limit(2000);
+      const examCount = {}, lastExam = {};
+      (ex || []).forEach(r => { examCount[r.user_id] = (examCount[r.user_id] || 0) + 1; if (!lastExam[r.user_id]) lastExam[r.user_id] = r.created_at; });
+      const ids = [...new Set([...Object.keys(emailById), ...(profs || []).map(p => p.user_id), ...Object.keys(examCount)])];
+      all = ids.map(id => ({
+        id,
+        profile: profById[id] || null,
+        name: profById[id] ? profById[id].full_name : "",
+        email: emailById[id] ? emailById[id].email : null,
+        institution: profById[id] ? profById[id].institution : null,
+        created_at: emailById[id] ? emailById[id].created_at : null,
+        last_sign_in_at: emailById[id] ? emailById[id].last_sign_in_at : null,
+        exams: examCount[id] || 0,
+        lastExam: lastExam[id] || null,
+      }));
+      all.sort((a, b) => {
+        if (a.created_at && b.created_at) return new Date(b.created_at) - new Date(a.created_at);
+        return (a.name || "").localeCompare(b.name || "");
+      });
+      if (!Object.keys(emailById).length) {
+        const note = el("div", "notice info", "Mail dekhte list-users function deploy kora lage — ekhono deploy hoy nai, tai sudhu profile info dekhacche.");
+        host.insertBefore(note, list);
+      }
+      render("");
+    } catch (error) {
+      list.innerHTML = "";
+      list.append(el("div", "empty", "User list load hoy nai: " + error.message));
+    }
+  }
+
+  // ---------- Dashboard > Click History ----------
+  async function openClickHistory() {
+    setWorkspace("Click History", "Ke kun section-e click korse — graph. Tracking chalu howar por theke data jombe.");
+    const host = $("workspace");
+    const tabs = el("div", "actions");
+    const wrap = el("div");
+    host.append(tabs, wrap);
+    async function load(daysN) {
+      wrap.innerHTML = "";
+      wrap.append(el("div", "loading", "লোড হচ্ছে…"));
+      try {
+        const since = new Date(Date.now() - daysN * 864e5).toISOString();
+        const { data, error } = await db().from("cma_click_events").select("section,label,user_email,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(2000);
+        if (error) throw error;
+        const rows = data || [];
+        const counts = {};
+        rows.forEach(r => { counts[r.section] = (counts[r.section] || 0) + 1; });
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const max = sorted.length ? sorted[0][1] : 0;
+        wrap.innerHTML = "";
+        wrap.append(el("p", "tiny", "Moat " + rows.length + " click • " + daysN + " din"));
+        if (!rows.length) { wrap.append(el("div", "empty", "Ei somoy-e kono click data nai — tracking chalu howar por theke jombe.")); return; }
+        sorted.forEach(([sec, n]) => {
+          const row = el("div", "item");
+          const info = el("div", "info");
+          info.append(el("b", "", sec));
+          const bar = el("div"); bar.style.cssText = "height:10px;background:#E8EFFF;border-radius:999px;margin-top:6px;overflow:hidden";
+          const fill = el("div"); fill.style.cssText = "height:100%;background:#1D4ED8;border-radius:999px;width:" + Math.max(2, Math.round(n * 100 / max)) + "%";
+          bar.append(fill); info.append(bar);
+          row.append(info, el("b", "", String(n))); wrap.append(row);
+        });
+        wrap.append(el("div", "divider"), el("h3", "", "Shesh click gulo"));
+        rows.slice(0, 50).forEach(r => {
+          wrap.append(el("p", "tiny", (r.user_email || "Guest") + " • " + r.section + (r.label ? " — " + r.label : "") + " • " + new Date(r.created_at).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" })));
+        });
+      } catch (error) {
+        wrap.innerHTML = "";
+        wrap.append(el("div", "empty", "Click data load hoy nai: " + error.message + (/does not exist|42P01|PGRST205/i.test(error.message || "") ? " — supabase/click-history-setup.sql Supabase-e run kora hoy nai." : "")));
+      }
+    }
+    tabs.append(
+      makeButton("7 din", "soft", () => load(7)),
+      makeButton("30 din", "ghost", () => load(30))
+    );
+    await load(7);
   }
 
   // ---------- Management + Video Management (nav sections) ----------
@@ -1310,7 +1438,7 @@
     markBottomNav(key);
     if(key==="go-home"){currentArea="";showView("dashboard");notify("");}
     if(key==="go-video")openVideoManagement();
-    if(key==="dashboard")openDashboardSoon();
+    if(key==="dashboard")openDashboard();
     if(key==="management")openManagement();
     if(key==="oe")openMCQManager("class");
     if(key==="coaching")openCoaching();
@@ -1321,7 +1449,6 @@
     if(key==="teachers")openTeachers();
     if(key==="stories")openStories();
     if(key==="guides")openGuides();
-    if(key==="exam-history")openExamHistory();
     if(key==="permissions")openPermissions();
     if(key==="notifications")openNotifications();
     if(key==="point-exchange")openPointExchange();
@@ -1332,7 +1459,7 @@
     markBottomNav(key);
     if(key==="go-home"){currentArea="";showView("dashboard");notify("");}
     if(key==="go-video")openVideoManagement();
-    if(key==="dashboard")openDashboardSoon();
+    if(key==="dashboard")openDashboard();
     if(key==="management")openManagement();
     if(key==="oe")openMCQManager("class");
     if(key==="coaching")openCoaching();
@@ -1343,7 +1470,6 @@
     if(key==="teachers")openTeachers();
     if(key==="stories")openStories();
     if(key==="guides")openGuides();
-    if(key==="exam-history")openExamHistory();
     if(key==="permissions")openPermissions();
     if(key==="notifications")openNotifications();
     if(key==="point-exchange")openPointExchange();

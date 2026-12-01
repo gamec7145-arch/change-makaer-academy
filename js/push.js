@@ -33,6 +33,17 @@
     pts.defer = true;
     document.head.appendChild(pts);
   } catch (e) {}
+
+  // Click History tracker: kon user kun section-e click korlo, sheta
+  // Supabase cma_click_events-e joma hoy — Admin Panel-er Dashboard >
+  // Click History-te graph dekha jay. Table na thakle chupchap kichu
+  // kore na (insert fail holeo site cholbe).
+  try {
+    var ct = document.createElement("script");
+    ct.src = "js/click-track.js";
+    ct.defer = true;
+    document.head.appendChild(ct);
+  } catch (e) {}
   var C = window.Capacitor;
   // Web: web-push loader (ager motoi)
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) {
