@@ -1065,7 +1065,6 @@
       rows.forEach(u => {
         const lines = ["Mail: " + (u.email || "—")];
         if (u.institution) lines.push("প্রতিষ্ঠান: " + u.institution);
-        lines.push("Exam: " + (u.exams || 0) + " ta" + (u.lastExam ? " • shesh: " + fmt(u.lastExam) : ""));
         if (u.created_at) lines.push("Sign up: " + fmt(u.created_at) + (u.last_sign_in_at ? " • Last login: " + fmt(u.last_sign_in_at) : ""));
         list.append(userRow(u.profile, u.id, lines));
       });
@@ -1117,7 +1116,7 @@
         return (a.name || "").localeCompare(b.name || "");
       });
       // Kotha theke koto data ashlo — khali dekhale karon-ta ekhanei bojha jabe.
-      const statusLine = el("p", "tiny", "Auth theke: " + Object.keys(emailById).length + " jon • Community profile: " + (profs || []).length + " ta • Exam record: " + (ex || []).length + " ta");
+      const statusLine = el("p", "tiny", "Auth theke: " + Object.keys(emailById).length + " jon • Community profile: " + (profs || []).length + " ta");
       host.insertBefore(statusLine, list);
       if (authStatus !== "OK") {
         const note = el("div", "notice info", "Mail asheni — " + authStatus + ".");
