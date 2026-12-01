@@ -427,6 +427,10 @@ function stopActiveVideo() {
  }
 
  if (activeVideoFrame) {
+  // Point watch tracking cholle poll thamate hobe
+  if (activeVideoFrame._cmaWatchStop) {
+   try { activeVideoFrame._cmaWatchStop(); } catch (e) {}
+  }
   activeVideoFrame.src = "about:blank";
   activeVideoFrame.remove();
   activeVideoFrame = null;
@@ -441,7 +445,7 @@ function stopActiveVideo() {
 }
 
 
-function playUniversalVideo(videoId, slot, title) {
+function playUniversalVideo(videoId, slot, title, videoKey) {
 
  if (!videoId || !slot) return;
 
@@ -454,7 +458,8 @@ function playUniversalVideo(videoId, slot, title) {
  iframe.src =
   "https://www.youtube-nocookie.com/embed/" +
   encodeURIComponent(videoId) +
-  "?autoplay=1&playsinline=1&rel=0";
+  "?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=" +
+  encodeURIComponent(window.location.origin);
 
  iframe.title = title || "Academy video lesson";
 
@@ -472,6 +477,13 @@ function playUniversalVideo(videoId, slot, title) {
 
  activeVideoFrame = iframe;
  activeVideoSlot = slot;
+
+ // Point watch gift — CMAPoints load howar ageo kaj korbe (promise)
+ if (videoKey && window.CMAPointsReady) {
+  window.CMAPointsReady.then(function (CP) {
+   if (CP && activeVideoFrame === iframe) CP.attachVideoWatch(iframe, videoKey, 100);
+  });
+ }
 
  if ("IntersectionObserver" in window) {
 

@@ -422,15 +422,23 @@
       const name = meta.full_name || meta.name || (user.email || "User").split("@")[0];
       const ta = document.createElement("textarea"); ta.placeholder = "Write a comment…"; ta.maxLength = 1000;
       const bt = el("button", "post", "Post"); bt.type = "button";
+      const hint = el("small", "", "Comment korle 20 point");
+      hint.style.cssText = "display:block;color:#16996B;font-weight:700;font-size:12px;margin-bottom:6px";
+      form.appendChild(hint);
       bt.addEventListener("click", async () => {
         const text = ta.value.trim(); if (!text) return;
         bt.disabled = true;
-        const { error } = await sb().from(T.comments).insert({
+        const { data: ins, error } = await sb().from(T.comments).insert({
           class_id: classId, user_id: user.id, user_name: name, avatar_url: meta.avatar_url || meta.picture || null, content: text
-        });
+        }).select("id").single();
         bt.disabled = false;
         if (error) { alert("কমেন্ট করা যায়নি। আবার চেষ্টা করো।"); console.error(error); return; }
-        ta.value = ""; refresh();
+        ta.value = "";
+        // Comment-e 20 point — silent (fail hole kichu dekhabe na)
+        if (ins && ins.id && window.CMAPoints) {
+          try { await window.CMAPoints.claim("video_comment", String(ins.id), 20); } catch (e) { console.warn("video comment point:", e); }
+        }
+        refresh();
       });
       form.append(ta, bt);
     }

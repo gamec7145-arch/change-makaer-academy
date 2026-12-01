@@ -2287,3 +2287,45 @@ html body #innerPage:has(.cma-fv-grid) .page-intro{margin-bottom:14px!important;
 .cma-fv-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left;
   padding:10px 6px 2px;font-size:14.5px;font-weight:800;line-height:1.35;min-height:calc(2.7em + 12px)}
 .cma-fv-meta{display:block;margin-top:auto;padding:4px 6px 8px;font-size:11.5px;font-weight:700;color:#d6304a;letter-spacing:.2px}
+
+/* ============================================================
+   CMA POINT SYSTEM — gift box, redeem box, video comments
+   ============================================================ */
+.cma-result-top{position:relative}
+.cma-point-gift{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#F6C453,#E8A100);color:#5B3A00;border:0;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 10px 22px -10px rgba(232,161,0,.8)}
+.cma-point-gift:disabled{opacity:.6;cursor:wait}
+.cma-point-gift.claimed{background:linear-gradient(135deg,#22B573,#16996B);color:#fff}
+.cma-point-gift .cma-gift-ico{animation:cma-gift-bounce 1.6s ease-in-out infinite}
+@keyframes cma-gift-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.cma-exam-gift{position:absolute;top:10px;right:10px}
+.cma-video-gift-wrap{display:flex;justify-content:center;margin:12px 0 4px}
+.cma-video-gift{position:static}
+.cma-point-redeem{margin-top:18px;padding:16px;border:1.5px solid #F6DEDD;border-radius:18px;background:#FFF9F9}
+.cma-point-redeem h3{margin:0 0 6px;font-size:17px;font-weight:800;color:#1C2236}
+.cma-point-balance{font-size:15px;font-weight:800;color:#1C2236;margin:0 0 2px}
+.cma-point-note{font-size:12px;color:#69728A;margin:0 0 6px}
+.cma-point-methods{display:flex;gap:10px;margin:12px 0}
+.cma-point-method{flex:1;padding:12px;border:1.5px solid #E8DEDD;border-radius:12px;background:#fff;font:inherit;font-weight:800;color:#1C2236;cursor:pointer}
+.cma-point-method.selected{border-color:#C92A44;background:#FFF2F1;color:#C92A44}
+.cma-point-msg{font-size:13px;font-weight:700;margin:10px 0 0;min-height:18px}
+.cma-point-history{margin-top:14px}
+.cma-point-history h4{margin:0 0 8px;font-size:14px;font-weight:800;color:#1C2236}
+.cma-point-history-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid #F6DEDD;font-size:13px;font-weight:700;color:#1C2236}
+.cma-point-history-row small{display:block;font-weight:400;color:#69728A;margin-top:2px}
+.cma-point-empty{font-size:13px;color:#69728A}
+.cma-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}
+.cma-badge.pending{background:#FFF4CC;color:#8A6D00}
+.cma-badge.approved{background:#D9F5E5;color:#12684E}
+.cma-badge.cancelled{background:#FFE3E5;color:#A8242B}
+.exam-video-comments{margin-top:14px}
+.cma-video-comments-title{font-size:15px;font-weight:800;color:#1C2236;margin-bottom:2px}
+.cma-comment-hint{font-size:12px;color:#16996B;font-weight:700;margin-bottom:8px}
+.cma-video-comments-form textarea{width:100%;min-height:64px;padding:10px 12px;border:1.5px solid #E8DEDD;border-radius:12px;font:inherit;font-size:14px;resize:vertical}
+.cma-video-comments-post{margin-top:8px;padding:9px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#EF4A52,#C92A44);color:#fff;font-weight:800;cursor:pointer}
+.cma-video-comments-post:disabled{opacity:.6;cursor:wait}
+.cma-video-comments-list{margin-top:12px}
+.cma-video-comment{padding:10px 0;border-top:1px solid #F1E8E7}
+.cma-video-comment b{font-size:13px;color:#1C2236}
+.cma-video-comment small{color:#69728A;font-size:11px;margin-left:8px}
+.cma-video-comment p{margin:4px 0 0;font-size:14px;line-height:1.5;color:#1C2236;overflow-wrap:anywhere}
+.cma-video-comments-empty{font-size:13px;color:#69728A;padding:6px 0}

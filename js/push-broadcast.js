@@ -109,6 +109,11 @@
     var title = String(opts.title || "").trim();
     var body = String(opts.body || "").trim();
     var page = String(opts.page || "?").trim() || "?";
+    // opts.user_id thakle shudhu oi user-er phone-e jabe (Edge Function
+    // age thekei support kore). opts.notify_admins true hole shob
+    // admin-er phone-e jabe (redeem request ashle admin der janate).
+    var userId = opts.user_id ? String(opts.user_id) : null;
+    var notifyAdmins = !!opts.notify_admins;
     if (!title || !body) return saveLast({ ok: false, reason: "empty" });
     var client = db();
     if (!client) return saveLast({ ok: false, reason: "no-supabase" });
@@ -131,7 +136,11 @@
           "Content-Type": "application/json",
           ...(token ? { Authorization: "Bearer " + token } : {})
         },
-        body: JSON.stringify({ title: title, body: body, page: page, broadcast_id: broadcastId }),
+        body: JSON.stringify(Object.assign(
+          { title: title, body: body, page: page, broadcast_id: broadcastId },
+          userId ? { user_id: userId } : {},
+          notifyAdmins ? { notify_admins: true } : {}
+        )),
         signal: AbortSignal.timeout(15000)
       });
       var data = null;

@@ -401,13 +401,15 @@
                     }
                 }
 
-                const { error } = await db
+                const { data: newPost, error } = await db
                     .from("cma_community_posts")
                     .insert({
                         user_id: user.id,
                         content: content,
                         image_url: imageUrl
-                    });
+                    })
+                    .select("id")
+                    .single();
 
                 if (error) throw error;
 
@@ -422,7 +424,15 @@
                     await window.CMACommunityProfile.refreshPosts();
                 }
 
-                notify("Post published successfully.", "success");
+                // Post-e 10 point — silent (fail hole kichu dekhabe na)
+                var claimedPts = false;
+                if (newPost && newPost.id && window.CMAPoints) {
+                    try {
+                        var cr = await window.CMAPoints.claim("post", String(newPost.id), 10);
+                        claimedPts = !!(cr && cr.ok);
+                    } catch (e) { console.warn("post point:", e); }
+                }
+                notify(claimedPts ? "Post published successfully. +10 point!" : "Post published successfully.", "success");
                 return true;
 
             } catch (error) {

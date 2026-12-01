@@ -636,7 +636,7 @@
       const pl = el("div", "fc-player");
       const video = window.CMAVideo.parse(v.youtube_url);
       if (video) {
-        pl.appendChild(window.CMAVideo.player(video, v.title));
+        pl.appendChild(window.CMAVideo.player(video, v.title, false, { key: "free:" + v.id, points: 100 }));
       } else {
         pl.className += " fc-soon";
         const ic = el("div"); ic.innerHTML = CLOCK_SVG; pl.appendChild(ic);
@@ -691,15 +691,23 @@
       const name = meta.full_name || meta.name || (user.email || "User").split("@")[0];
       const ta = document.createElement("textarea"); ta.placeholder = "Write a comment…"; ta.maxLength = 1000;
       const bt = el("button", "post", "Post"); bt.type = "button";
+      const hint = el("small", "", "Comment korle 20 point");
+      hint.style.cssText = "display:block;color:#16996B;font-weight:700;font-size:12px;margin-bottom:6px";
+      form.appendChild(hint);
       bt.addEventListener("click", async () => {
         const text = ta.value.trim(); if (!text) return;
         bt.disabled = true;
-        const { error } = await sb().from("free_comments").insert({
+        const { data: ins, error } = await sb().from("free_comments").insert({
           video_id: videoId, user_id: user.id, user_name: name, avatar_url: meta.avatar_url || meta.picture || null, content: text
-        });
+        }).select("id").single();
         bt.disabled = false;
         if (error) { alert("কমেন্ট করা যায়নি। আবার চেষ্টা করো।"); console.error(error); return; }
-        ta.value = ""; refresh();
+        ta.value = "";
+        // Comment-e 20 point — silent (fail hole kichu dekhabe na)
+        if (ins && ins.id && window.CMAPoints) {
+          try { await window.CMAPoints.claim("video_comment", String(ins.id), 20); } catch (e) { console.warn("video comment point:", e); }
+        }
+        refresh();
       });
       form.append(ta, bt);
     }

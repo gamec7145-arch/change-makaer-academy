@@ -1182,6 +1182,53 @@ function renderOnlineExamStart(postId) {
   top.appendChild(node("div", "cma-result-verdict", verdict[0]));
   resultCard.appendChild(top);
 
+  // ---------- POINT GIFT BOX (exam) ----------
+  // Result card er dan pasher kunay gift — click korle mark onujayi
+  // point claim hobe (right * marksPerQuestion). Ek exam ekbar-i.
+  var examPoints = right * Number(post.marksPerQuestion || 1);
+  if (right > 0 && examPoints > 0 && window.CMAPointsReady) {
+    window.CMAPointsReady.then(function (CP) {
+      if (!CP) return;
+      CP.isClaimed("exam", String(post.id)).then(function (claimed) {
+        if (claimed) return;
+        var giftBtn = CP.giftButton("Gift খুলো");
+        giftBtn.classList.add("cma-exam-gift");
+        top.appendChild(giftBtn);
+        giftBtn.addEventListener("click", async function () {
+          if (giftBtn.disabled) return;
+          var me = await CP.getUser();
+          if (!me) {
+            if (window.cmaRequireStudentLogin) await window.cmaRequireStudentLogin();
+            return;
+          }
+          giftBtn.disabled = true;
+          CP.giftLabel(giftBtn, "Claim hocche...");
+          await CP.waitForExamResult(String(post.id));
+          var res = await CP.claim("exam", String(post.id), examPoints);
+          if (res && res.ok) {
+            CP.giftLabel(giftBtn, "+" + CP.fmt(examPoints) + " Point!");
+            giftBtn.classList.add("claimed");
+          } else if (res && res.already_claimed) {
+            giftBtn.remove();
+          } else {
+            giftBtn.disabled = false;
+            CP.giftLabel(giftBtn, "আবার চেষ্টা করো");
+            if (res && res.error === "exam-result-pawa-jayni") {
+              setTimeout(async function () {
+                var retry = await CP.claim("exam", String(post.id), examPoints);
+                if (retry && retry.ok) {
+                  CP.giftLabel(giftBtn, "+" + CP.fmt(examPoints) + " Point!");
+                  giftBtn.classList.add("claimed");
+                  giftBtn.disabled = true;
+                }
+              }, 2000);
+            }
+          }
+        });
+      });
+    });
+  }
+
   // stats
   const stats = node("div", "cma-result-stats");
   function stat(label, value, cls) {

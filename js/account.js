@@ -455,6 +455,28 @@
 
         <div class="cma-push-status" id="cmaPushStatus">Notification: bell chap diye ON/OFF koro.</div>
 
+        <div class="cma-point-redeem" id="cmaPointRedeem">
+          <h3>Point Redeem</h3>
+          <p class="cma-point-balance" id="cmaPointBalance">Tomar point: …</p>
+          <p class="cma-point-note">500 point minimum • 10 point = ৳1</p>
+          <label>Point likho
+            <input id="cmaRedeemPoints" type="number" min="500" step="10" value="500">
+          </label>
+          <label>Taka pabe
+            <input id="cmaRedeemTaka" type="text" readonly value="৳50">
+          </label>
+          <div class="cma-point-methods" id="cmaRedeemMethods">
+            <button type="button" class="cma-point-method" data-method="bkash">bKash</button>
+            <button type="button" class="cma-point-method" data-method="nagad">Nagad</button>
+          </div>
+          <label>Confirm your number
+            <input id="cmaRedeemNumber" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" maxlength="11">
+          </label>
+          <button class="cma-account-btn" id="cmaRedeemSubmit" type="button">Redeem Request Pathao</button>
+          <p class="cma-point-msg" id="cmaRedeemMsg" role="status"></p>
+          <div class="cma-point-history" id="cmaRedeemHistory"></div>
+        </div>
+
         <button class="cma-account-btn" id="cmaLogoutBtn">
           Logout
         </button>
@@ -467,6 +489,133 @@
       "click",
       handleLogout
     );
+
+    bindPointRedeem(user);
+  }
+
+  // ---------- POINT REDEEM ----------
+  // My Account card er niche — balance, 500 minimum, 10 point = ৳1,
+  // bKash/Nagad beche number diye request. Request gele Admin Panel >
+  // Point Exchange-e jabe, approve/cancel hole notification ashe.
+  async function bindPointRedeem(user) {
+    var box = document.getElementById("cmaPointRedeem");
+    if (!box) return;
+    var balEl = document.getElementById("cmaPointBalance");
+    var ptsInput = document.getElementById("cmaRedeemPoints");
+    var takaInput = document.getElementById("cmaRedeemTaka");
+    var numInput = document.getElementById("cmaRedeemNumber");
+    var methodsBox = document.getElementById("cmaRedeemMethods");
+    var submitBtn = document.getElementById("cmaRedeemSubmit");
+    var msgEl = document.getElementById("cmaRedeemMsg");
+    var histEl = document.getElementById("cmaRedeemHistory");
+    var method = "";
+    var balance = 0;
+
+    function showMsg(text, ok) {
+      if (!msgEl) return;
+      msgEl.textContent = text;
+      msgEl.style.color = ok ? "#16996B" : "#D63044";
+    }
+    function takaFor(pts) { return Math.floor((Number(pts) || 0) / 10); }
+    function refreshTaka() {
+      if (takaInput) takaInput.value = "৳" + (window.CMAPoints ? CMAPoints.fmt(takaFor(ptsInput.value)) : takaFor(ptsInput.value));
+    }
+    function badge(status) {
+      var map = { pending: ["Pending", "cma-badge pending"], approved: ["Approved", "cma-badge approved"], cancelled: ["Cancelled", "cma-badge cancelled"] };
+      return map[status] || [status, "cma-badge pending"];
+    }
+    async function loadBalance() {
+      if (!window.CMAPoints) return;
+      balance = await CMAPoints.getBalance();
+      if (balEl) balEl.textContent = "Tomar point: " + CMAPoints.fmt(balance);
+    }
+    async function loadHistory() {
+      if (!window.CMAPoints || !histEl) return;
+      var rows = await CMAPoints.getMyRedeems();
+      histEl.innerHTML = "";
+      var h = document.createElement("h4");
+      h.textContent = "Amar request";
+      histEl.appendChild(h);
+      if (!rows.length) {
+        var em = document.createElement("p");
+        em.className = "cma-point-empty";
+        em.textContent = "Ekhono kono redeem request nai.";
+        histEl.appendChild(em);
+        return;
+      }
+      rows.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "cma-point-history-row";
+        var left = document.createElement("div");
+        left.textContent = CMAPoints.fmt(r.points) + " point • ৳" + CMAPoints.fmt(r.taka) + " • " + (r.method === "bkash" ? "bKash" : "Nagad") + " • " + (r.number || "");
+        var sub = document.createElement("small");
+        sub.textContent = r.created_at ? new Date(r.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+        left.appendChild(sub);
+        var b = badge(r.status);
+        var bd = document.createElement("span");
+        bd.className = b[1];
+        bd.textContent = b[0];
+        row.append(left, bd);
+        histEl.appendChild(row);
+      });
+    }
+
+    if (ptsInput) ptsInput.addEventListener("input", refreshTaka);
+    if (methodsBox) methodsBox.addEventListener("click", function (e) {
+      var btn = e.target.closest(".cma-point-method");
+      if (!btn) return;
+      method = btn.dataset.method || "";
+      methodsBox.querySelectorAll(".cma-point-method").forEach(function (m) {
+        m.classList.toggle("selected", m === btn);
+      });
+    });
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.addEventListener("click", async function () {
+        var CP = window.CMAPoints;
+        if (!CP) { showMsg("Point system load hocche — ektu pore abar chap dao.", false); return; }
+        var pts = Math.floor(Number(ptsInput.value) || 0);
+        var num = (numInput.value || "").trim();
+        if (pts < 500) { showMsg("500 point-er kom redeem kora jabe na.", false); return; }
+        if (pts > balance) { showMsg("Tomar balance-e eto point nai.", false); return; }
+        if (!method) { showMsg("bKash ba Nagad beche nao.", false); return; }
+        if (!/^01[3-9]\d{8}$/.test(num)) { showMsg("Sothik 11 digit-er number dao (01 diye shuru).", false); return; }
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Pathano hocche...";
+        var res = await CP.requestRedeem(pts, takaFor(pts), method, num);
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Redeem Request Pathao";
+        if (res && res.ok) {
+          showMsg("Request geche! Admin approve korle ৳" + CP.fmt(takaFor(pts)) + " tomar number-e jabe.", true);
+          ptsInput.value = "500";
+          numInput.value = "";
+          method = "";
+          methodsBox.querySelectorAll(".cma-point-method").forEach(function (m) { m.classList.remove("selected"); });
+          refreshTaka();
+          await loadBalance();
+          await loadHistory();
+        } else {
+          showMsg(CP.redeemErrorText(res && res.error), false);
+        }
+      });
+    }
+
+    // CMAPoints load howa porjonto submit bondho thakbe
+    if (window.CMAPoints) {
+      submitBtn.disabled = false;
+      refreshTaka();
+      loadBalance();
+      loadHistory();
+    } else if (window.CMAPointsReady) {
+      window.CMAPointsReady.then(function (CP) {
+        if (!CP) { if (balEl) balEl.textContent = "Point system load hoy nai — page reload dao."; return; }
+        submitBtn.disabled = false;
+        refreshTaka();
+        loadBalance();
+        loadHistory();
+      });
+    }
   }
 
   async function handleLogout() {

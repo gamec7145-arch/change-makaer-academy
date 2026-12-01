@@ -329,14 +329,16 @@
                 }
             }
 
-            const { error } = await db
+            const { data: newPost, error } = await db
                 .from("cma_community_posts")
                 .insert({
                     user_id: currentUser.id,
                     content: content,
                     image_url: imageUrl,
                     post_scope: "creator_panel"
-                });
+                })
+                .select("id")
+                .single();
 
             if (error) throw error;
 
@@ -355,7 +357,14 @@
 
             if (fileInput) fileInput.value = "";
 
-            notice("Creator post published successfully.", "success");
+            var claimedPts = false;
+            if (newPost && newPost.id && window.CMAPoints) {
+                try {
+                    var cr = await window.CMAPoints.claim("post", String(newPost.id), 10);
+                    claimedPts = !!(cr && cr.ok);
+                } catch (e) { console.warn("creator post point:", e); }
+            }
+            notice(claimedPts ? "Creator post published successfully. +10 point!" : "Creator post published successfully.", "success");
 
             await loadCreatorPosts(root);
 

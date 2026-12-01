@@ -716,6 +716,117 @@
       send.disabled=false;
     });
   }
+  // ---------- Point Exchange: redeem request approve / cancel ----------
+  async function openPointExchange() {
+    setWorkspace("Point Exchange", "Student ra point redeem chaile ekhane request ashe — taka pathiye Approve, ba Cancel koro (cancel korle point ferot jabe).");
+    const host = $("workspace");
+    let filter = "all";
+    async function load() {
+      host.innerHTML = "";
+      const filters = el("div", "subnav");
+      [["all", "Shob"], ["pending", "Pending"], ["approved", "Approved"], ["cancelled", "Cancelled"]].forEach(function (f) {
+        const b = el("button", "btn small" + (filter === f[0] ? "" : " ghost"), f[1]);
+        b.type = "button";
+        b.addEventListener("click", function () { filter = f[0]; load(); });
+        filters.appendChild(b);
+      });
+      host.appendChild(filters);
+      const list = el("div");
+      host.appendChild(list);
+      list.append(el("div", "loading", "Request load hocche…"));
+      try {
+        let q = db().from("cma_point_redeems").select("*").order("created_at", { ascending: false }).limit(50);
+        if (filter !== "all") q = q.eq("status", filter);
+        const { data, error } = await q;
+        if (error) throw error;
+        list.innerHTML = "";
+        if (!data || !data.length) {
+          list.append(el("div", "empty", "Kono redeem request nai."));
+          return;
+        }
+        for (const r of data) {
+          const card = el("div", "panel");
+          card.style.boxShadow = "none";
+          let balTxt = "";
+          try {
+            if (window.CMAPoints) {
+              const bal = await window.CMAPoints.getUserBalance(r.user_id);
+              balTxt = " • Balance: " + bal + " point";
+            }
+          } catch (e) {}
+          const title = el("div", "", (r.user_name || "Student") + " • " + (r.user_email || ""));
+          title.style.fontWeight = "800";
+          const badgeColor = r.status === "approved" ? "#12684e" : r.status === "cancelled" ? "#a8242b" : "#8a6d00";
+          const badgeText = r.status === "approved" ? "Approved" : r.status === "cancelled" ? "Cancelled" : "Pending";
+          const meta = el("div", "tiny", r.points + " point  •  ৳" + r.taka + "  •  " + (r.method === "bkash" ? "bKash" : "Nagad") + "  •  " + r.number + "  •  " + new Date(r.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + balTxt + "  •  ");
+          const st = el("span", "", badgeText);
+          st.style.color = badgeColor;
+          st.style.fontWeight = "800";
+          meta.appendChild(st);
+          card.append(title, meta);
+          if (r.status === "pending") {
+            const acts = el("div", "actions");
+            const okBtn = el("button", "btn", "Approve");
+            okBtn.type = "button";
+            const noBtn = el("button", "btn danger", "Cancel");
+            noBtn.type = "button";
+            okBtn.addEventListener("click", async function () {
+              if (!confirm("৳" + r.taka + " " + (r.method === "bkash" ? "bKash" : "Nagad") + " (" + r.number + ") — taka pathiye diyecho to?")) return;
+              okBtn.disabled = true; noBtn.disabled = true;
+              try {
+                const res = await db().rpc("decide_redeem", { p_redeem_id: r.id, p_approve: true });
+                if (res.error) throw res.error;
+                if (!res.data || !res.data.ok) throw new Error((res.data && res.data.error) || "Approve kora jayni");
+                if (window.CMAPushBroadcast) {
+                  await window.CMAPushBroadcast.send({
+                    title: "Point Redeem Approved",
+                    body: "Tomar " + r.points + " point redeem approve hoise — ৳" + r.taka + " tomar " + (r.method === "bkash" ? "bKash" : "Nagad") + " number-e pathano hocche.",
+                    page: "?page=account",
+                    user_id: r.user_id
+                  });
+                }
+                notify("Approve hoyeche — user ke notification pathano hoyeche.", "ok");
+                load();
+              } catch (e) {
+                notify("Approve kora jayni: " + (e.message || e), "err");
+                okBtn.disabled = false; noBtn.disabled = false;
+              }
+            });
+            noBtn.addEventListener("click", async function () {
+              if (!confirm("Ei redeem request cancel korbe? Point user-er balance-e ferot jabe.")) return;
+              okBtn.disabled = true; noBtn.disabled = true;
+              try {
+                const res = await db().rpc("decide_redeem", { p_redeem_id: r.id, p_approve: false });
+                if (res.error) throw res.error;
+                if (!res.data || !res.data.ok) throw new Error((res.data && res.data.error) || "Cancel kora jayni");
+                if (window.CMAPushBroadcast) {
+                  await window.CMAPushBroadcast.send({
+                    title: "Point Redeem Cancelled",
+                    body: "Tomar " + r.points + " point-er redeem request cancel hoise — point tomar balance-e ferot geche.",
+                    page: "?page=account",
+                    user_id: r.user_id
+                  });
+                }
+                notify("Cancel hoyeche — point ferot geche, user ke notification pathano hoyeche.", "ok");
+                load();
+              } catch (e) {
+                notify("Cancel kora jayni: " + (e.message || e), "err");
+                okBtn.disabled = false; noBtn.disabled = false;
+              }
+            });
+            acts.append(okBtn, noBtn);
+            card.appendChild(acts);
+          }
+          list.appendChild(card);
+        }
+      } catch (error) {
+        list.innerHTML = "";
+        list.append(el("div", "empty", "Request load kora jayni: " + error.message + setupHint(error)));
+      }
+    }
+    await load();
+  }
+
   async function openTeachers() {
     openListManager({area:"teachers",table:"cma_teachers",title:"Teacher Management",description:"Photo, Name, Subject ও Community User ID দাও — Teacher নিজে থেকেই Homepage ও Teachers page দুই জায়গায় চলে যাবে।",orderBy:"sort_order",folder:"teachers",active:false,fields:[{key:"photo_url",label:"Teacher Photo",type:"file",accept:"image/*",required:true},{key:"name",label:"Teacher Name",required:true},{key:"subject",label:"Subject",required:true},{key:"community_user_id",label:"Community User ID",placeholder:"না থাকলে ফাঁকা রাখো",validate:v=>!v||/^[0-9a-f]{8}$/i.test(v)||UUID.test(v)?"":"Community User ID সঠিক নয়। Profile-এর ৮ অক্ষরের Member ID দাও, অথবা ফাঁকা রাখো।",resolve:async v=>{if(!v||UUID.test(v))return v;const found=await findProfiles(v);if(found.length!==1)throw new Error("এই Member ID-এর কোনো user পাওয়া যায়নি।");return found[0].user_id;}},{key:"sort_order",type:"number",label:"Sort Order (ছোট সংখ্যা আগে দেখাবে; ফাঁকা/০ দিলে সবার শেষে বসবে)",placeholder:"যেমন: 1"}],transform:(p,record)=>Object.assign({show_on_homepage:true,show_on_teachers_page:true,is_active:true,community_user_id:p.community_user_id||null},{}),fileKeys:["photo_url"],itemTitle:r=>r.name,itemSub:r=>r.subject||""});
   }
@@ -932,6 +1043,7 @@
     if(key==="exam-history")openExamHistory();
     if(key==="permissions")openPermissions();
     if(key==="notifications")openNotifications();
+    if(key==="point-exchange")openPointExchange();
   });
   document.addEventListener("click", event => {
     const tile=event.target.closest("[data-area]"); if(!tile)return;
@@ -946,6 +1058,7 @@
     if(key==="exam-history")openExamHistory();
     if(key==="permissions")openPermissions();
     if(key==="notifications")openNotifications();
+    if(key==="point-exchange")openPointExchange();
   });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

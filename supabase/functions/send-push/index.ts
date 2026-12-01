@@ -3,6 +3,13 @@
 // POST /functions/v1/send-push
 //
 //   { title, body, page?, broadcast_id?, user_id? }
+//   user_id: shudhu oi user-er phone-e jabe.
+//   notify_admins: true hole shob admin-er (cma_admin_users) phone-e jabe.
+//   Database Webhook (cma_point_redeems INSERT) theke ashle title/body
+//   record theke banano hoy, ar shob admin-e jay. Webhook setup:
+//   Database → Webhooks → cma_point_redeems INSERT →
+//   POST https://egldvxcwtdpqbjreojsq.supabase.co/functions/v1/send-push
+//   header: x-push-secret: <PUSH_WEBHOOK_SECRET>
 //
 // Auth — dutor ektar ekta lagbe:
 //   1) Admin: Authorization: Bearer <Supabase access token>
@@ -354,13 +361,47 @@ Deno.serve(async (req: Request): Promise<Response> => {
   let input: Record<string, unknown> = {};
   try { input = await req.json(); } catch { return json(400, { error: "Invalid JSON" }); }
   const record = (input.record ?? {}) as Record<string, unknown>;
-  const title = String(input.title ?? record.title ?? "").trim();
-  const bodyText = String(input.body ?? record.body ?? "").trim();
-  const page = String(input.page ?? record.page ?? "?").trim() || "?";
+  // Redeem webhook: Database Webhook (cma_point_redeems INSERT) theke
+  // ashle title/body record theke banano hoy, ar notification jay
+  // shob admin-er kache (redeem kora user-er kache na).
+  const isRedeemWebhook = input.type === "INSERT" && input.table === "cma_point_redeems";
+  const notifyAdmins = input.notify_admins === true || isRedeemWebhook;
+  let title = String(input.title ?? record.title ?? "").trim();
+  let bodyText = String(input.body ?? record.body ?? "").trim();
+  let page = String(input.page ?? record.page ?? "?").trim() || "?";
+  if (isRedeemWebhook) {
+    const nm = String(record.user_name || record.user_email || "Ekjon student");
+    const pts = String(record.points ?? "?");
+    const tk = String(record.taka ?? "?");
+    const md = String(record.method || "");
+    const num = String(record.number || "");
+    title = "Notun Point Redeem";
+    bodyText = `${nm} ${pts} point (৳${tk}) redeem chaiche — ${md} ${num}`;
+    page = "admin-panel.html";
+  }
   const broadcastId = String(
     input.broadcast_id ?? record.id ?? "",
   ).trim() || null;
-  const targetUser = String(input.user_id ?? record.user_id ?? "").trim() || null;
+  // Direct call-e shudhu input.user_id target hoy — webhook er
+  // record.user_id (redeem kora user) target na, sheta admin der kache jabe.
+  const directUser = String(input.user_id ?? "").trim() || null;
+  let targetUsers: string[] | null = null; // null = shobai
+  if (notifyAdmins) {
+    try {
+      const ar = await sb(`cma_admin_users?select=user_id&limit=100`);
+      if (ar.ok) {
+        const rows = await ar.json();
+        targetUsers = (Array.isArray(rows) ? rows : [])
+          .map((x) => String((x as { user_id?: unknown }).user_id ?? ""))
+          .filter(Boolean);
+      }
+    } catch { /* niche guard */ }
+    if (!targetUsers || targetUsers.length === 0) {
+      return json(500, { error: "Admin list pawa jayni — notify_admins pathano jayni" });
+    }
+  } else if (directUser) {
+    targetUsers = [directUser];
+  }
   if (!title || !bodyText) return json(400, { error: "title + body lagbe" });
 
   // ---------- dedupe: ek broadcast ekbar-i ----------
@@ -377,8 +418,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   // ---------- subscriptions ----------
-  const subQuery = targetUser
-    ? `push_subscriptions?select=endpoint,p256dh,auth&user_id=eq.${encodeURIComponent(targetUser)}&limit=1000`
+  const subQuery = targetUsers
+    ? `push_subscriptions?select=endpoint,p256dh,auth&user_id=in.(${targetUsers.map((u) => encodeURIComponent(u)).join(",")})&limit=1000`
     : `push_subscriptions?select=endpoint,p256dh,auth&limit=1000`;
   const subsRes = await sb(subQuery);
   if (!subsRes.ok) {
@@ -422,8 +463,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   let fcmNote = "Kono APK device token nei.";
   const fcmDead: string[] = [];
   try {
-    const tokenQuery = targetUser
-      ? `device_tokens?select=token&user_id=eq.${encodeURIComponent(targetUser)}&limit=1000`
+    const tokenQuery = targetUsers
+      ? `device_tokens?select=token&user_id=in.(${targetUsers.map((u) => encodeURIComponent(u)).join(",")})&limit=1000`
       : `device_tokens?select=token&limit=1000`;
     const tokRes = await sb(tokenQuery);
     if (tokRes.ok) {

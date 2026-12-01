@@ -1538,14 +1538,16 @@
             }
 
             try {
-                const { error } = await db
+                const { data: newComment, error } = await db
                     .from("cma_community_comments")
                     .insert({
                         post_id: postId,
                         user_id: user.id,
                         parent_id: this.activeReplyId || null,
                         content
-                    });
+                    })
+                    .select("id")
+                    .single();
 
                 if (error) throw error;
 
@@ -1565,7 +1567,14 @@
                 await this.loadComments(postId);
                 await this.loadRandomComment(postId);
 
-                Core.showNotice("Comment posted successfully!");
+                var claimedPts = false;
+                if (newComment && newComment.id && window.CMAPoints) {
+                    try {
+                        var cr = await window.CMAPoints.claim("comment", String(newComment.id), 10);
+                        claimedPts = !!(cr && cr.ok);
+                    } catch (e) { console.warn("comment point:", e); }
+                }
+                Core.showNotice(claimedPts ? "Comment posted successfully! +10 point" : "Comment posted successfully!");
 
             } catch (error) {
                 console.error("Comment sending error:", error);

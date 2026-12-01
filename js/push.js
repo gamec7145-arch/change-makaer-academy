@@ -23,6 +23,16 @@
     pi.defer = true;
     document.head.appendChild(pi);
   } catch (e) {}
+
+  // Point system loader: index.html 13MB howay oita edit kora jay na,
+  // tai js/points.js (window.CMAPoints) ekhan thekei load hoy —
+  // web + APK duita tei, karon ei file ta shob page ei load hoy.
+  try {
+    var pts = document.createElement("script");
+    pts.src = "js/points.js";
+    pts.defer = true;
+    document.head.appendChild(pts);
+  } catch (e) {}
   var C = window.Capacitor;
   // Web: web-push loader (ager motoi)
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) {

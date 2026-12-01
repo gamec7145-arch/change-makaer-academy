@@ -26,7 +26,7 @@
   function youtube(id, list) {
     return {
       type: "youtube",
-      embed: "https://www.youtube-nocookie.com/embed/" + (id || "videoseries") + "?rel=0&playsinline=1" + (id ? "" : "&list=" + encodeURIComponent(list)),
+      embed: "https://www.youtube-nocookie.com/embed/" + (id || "videoseries") + "?rel=0&playsinline=1&enablejsapi=1&origin=" + encodeURIComponent(window.location.origin) + (id ? "" : "&list=" + encodeURIComponent(list)),
       thumb: id ? "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" : "",
       url: id ? "https://www.youtube.com/watch?v=" + id : "https://www.youtube.com/playlist?list=" + encodeURIComponent(list)
     };
@@ -73,11 +73,12 @@
   }
 
   // Player element banay (iframe ba <video>)
-  function player(video, title, autoplay) {
+  function player(video, title, autoplay, watch) {
     if (video.type === "file") {
       const v = document.createElement("video");
       v.src = video.embed; v.controls = true; v.playsInline = true; v.autoplay = !!autoplay;
       v.style.cssText = "position:absolute;inset:0;width:100%;height:100%;background:#000";
+      bindWatch(v, watch);
       return v;
     }
     const f = document.createElement("iframe");
@@ -86,7 +87,29 @@
     f.allowFullscreen = true;
     f.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen");
     f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    bindWatch(f, watch);
     return f;
+  }
+
+  // Watch gift (100 point): video shesh hole gift box — shudhu
+  // jokhon caller watch {key, points} dey (free class video).
+  // CMAPoints load howar ageo kaj korbe (promise-e wait kore).
+  function bindWatch(el, watch) {
+    if (!watch || !watch.key) return;
+    var tries = 0;
+    (function tryBind() {
+      if (!el.isConnected) {
+        if (tries++ < 20) setTimeout(tryBind, 100);
+        return;
+      }
+      if (window.CMAPoints) {
+        window.CMAPoints.attachVideoWatch(el, watch.key, watch.points || 100);
+      } else if (window.CMAPointsReady) {
+        window.CMAPointsReady.then(function (CP) {
+          if (CP && el.isConnected) CP.attachVideoWatch(el, watch.key, watch.points || 100);
+        });
+      }
+    })();
   }
 
   window.CMAVideo = { parse: parse, player: player };

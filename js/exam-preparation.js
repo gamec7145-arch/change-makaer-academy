@@ -43,7 +43,7 @@ function renderExamLevels(){
 // UNIVERSAL VIDEO POST RENDERER
 // ==================================================
 
-function renderVideoPosts(videos,headingText){
+function renderVideoPosts(videos,headingText,courseId){
 
  if(!Array.isArray(videos)||!videos.length){
   pageContent.appendChild(
@@ -72,6 +72,7 @@ function renderVideoPosts(videos,headingText){
   if(!videoId)return;
 
   const videoTitle=videoData.title||("Lesson "+(index+1));
+  const videoKey=(courseId?courseId+":":"")+videoId;
 
   const card=document.createElement("article");
   card.className="exam-video-card";
@@ -101,7 +102,7 @@ function renderVideoPosts(videos,headingText){
   frameSlot.className="exam-video-frame";
 
   thumbButton.addEventListener("click",()=>{
-   playUniversalVideo(videoId,frameSlot,videoTitle);
+   playUniversalVideo(videoId,frameSlot,videoTitle,videoKey);
 
    frameSlot.scrollIntoView({
     behavior:"smooth",
@@ -110,6 +111,15 @@ function renderVideoPosts(videos,headingText){
   });
 
   card.append(thumbButton,title,frameSlot);
+  // Exam video comments (20 point) — player-er niche
+  const commentsHost=document.createElement("div");
+  commentsHost.className="exam-video-comments";
+  card.appendChild(commentsHost);
+  if(window.CMAPointsReady){
+   window.CMAPointsReady.then(function(CP){
+    if(CP)CP.renderVideoComments(commentsHost,videoKey);
+   });
+  }
   list.appendChild(card);
 
  });
@@ -387,7 +397,7 @@ function renderExamDetails(
  pageContent.appendChild(box);
 
  if(videos.length){
-  renderVideoPosts(videos,"Course Videos");
+  renderVideoPosts(videos,"Course Videos",course.id);
  }else{
   box.appendChild(
    makeEmpty("Course videos will be added here soon.")
