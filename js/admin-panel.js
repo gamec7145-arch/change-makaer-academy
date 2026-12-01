@@ -168,7 +168,9 @@
     currentUser = user;
     currentRole = "admin";
 
-    $("adminIdentity").textContent =
+    // Hero sorano hoyeche (2026-12-02) — element na thakleo login cholbe.
+    const identityEl = $("adminIdentity");
+    if (identityEl) identityEl.textContent =
       (user.email || data.email || "Admin") + " • Admin";
 
     showView("dashboard");
@@ -1072,10 +1074,12 @@
       // 1) Mail + sign up/login: Auth Admin API (list-users Edge Function).
       // Function deploy na thakle shudhu profile info dekhabe.
       let emailById = {};
+      let authStatus = "call hoy nai";
       try {
         const session = await db().auth.getSession();
         const token = session && session.data && session.data.session ? session.data.session.access_token : "";
-        if (token) {
+        if (!token) authStatus = "Login session pawa jayni — abar login koro";
+        else {
           const r = await fetch("https://egldvxcwtdpqbjreojsq.supabase.co/functions/v1/list-users", {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
@@ -1084,9 +1088,10 @@
           if (r.ok) {
             const j = await r.json();
             (j.users || []).forEach(u => { emailById[u.id] = u; });
-          }
+            authStatus = "OK";
+          } else authStatus = "list-users HTTP " + r.status + " — function deploy check koro";
         }
-      } catch (e) {}
+      } catch (e) { authStatus = "list-users error: " + (e.message || e); }
       // 2) Community profile: nam, institution, avatar.
       const { data: profs, error: perr } = await db().from("cma_community_profiles").select("user_id,full_name,avatar_url,institution").order("full_name", { ascending: true }).limit(500);
       if (perr) throw perr;
@@ -1111,8 +1116,11 @@
         if (a.created_at && b.created_at) return new Date(b.created_at) - new Date(a.created_at);
         return (a.name || "").localeCompare(b.name || "");
       });
-      if (!Object.keys(emailById).length) {
-        const note = el("div", "notice info", "Mail dekhte list-users function deploy kora lage — ekhono deploy hoy nai, tai sudhu profile info dekhacche.");
+      // Kotha theke koto data ashlo — khali dekhale karon-ta ekhanei bojha jabe.
+      const statusLine = el("p", "tiny", "Auth theke: " + Object.keys(emailById).length + " jon • Community profile: " + (profs || []).length + " ta • Exam record: " + (ex || []).length + " ta");
+      host.insertBefore(statusLine, list);
+      if (authStatus !== "OK") {
+        const note = el("div", "notice info", "Mail asheni — " + authStatus + ".");
         host.insertBefore(note, list);
       }
       render("");
@@ -1122,85 +1130,203 @@
     }
   }
 
-  // ---------- Dashboard > Click History ----------
+  // ---------- Dashboard > Click History (topic drill-down) ----------
   async function openClickHistory() {
-    setWorkspace("Click History", "Ke kun section-e click korse — graph. Tracking chalu howar por theke data jombe.");
+    setWorkspace("Click History", "Topic choose koro — tarpor vitore giye dekho ke koto click korse.");
     const host = $("workspace");
-    const tabs = el("div", "actions");
-    const wrap = el("div");
-    host.append(tabs, wrap);
-    async function load(daysN) {
-      wrap.innerHTML = "";
-      wrap.append(el("div", "loading", "লোড হচ্ছে…"));
+    const barWrap = el("div", "field");
+    const barLabel = el("label", "", "Topic choose koro");
+    const select = el("select");
+    [["overview", "Overview — shob section"], ["free", "Free Classes"], ["exam", "Online Exam"], ["game", "Game Changer 2.0"], ["community", "Community"]].forEach(([v, t]) => {
+      const o = el("option", "", t); o.value = v; select.append(o);
+    });
+    barWrap.append(barLabel, select);
+    const body = el("div");
+    host.append(barWrap, body);
+    select.addEventListener("change", () => load(select.value));
+
+    const since30 = new Date(Date.now() - 30 * 864e5).toISOString();
+    const fmtN = n => Number(n || 0).toLocaleString("en-US");
+    const clickErr = error => /does not exist|42P01|PGRST205/i.test(error.message || "") ? " — supabase/click-history-setup.sql Supabase-e run kora hoy nai." : "";
+
+    function chipGroup(items, getActive, onPick) {
+      const wrap = el("div", "actions");
+      function draw() {
+        wrap.innerHTML = "";
+        items.forEach(([v, t]) => wrap.append(makeButton(t, v === getActive() ? "soft" : "ghost", () => { onPick(v); draw(); })));
+      }
+      draw();
+      return wrap;
+    }
+    function itemRow(title, sub, count) {
+      const row = el("div", "item");
+      const info = el("div", "info");
+      info.append(el("b", "", title));
+      if (sub) info.append(el("small", "", sub));
+      row.append(info, el("b", "", fmtN(count) + " click"));
+      return row;
+    }
+    async function clickRows() {
+      const { data, error } = await db().from("cma_click_events").select("section,item,label,created_at").gte("created_at", since30).order("created_at", { ascending: false }).limit(2000);
+      if (error) throw error;
+      return data || [];
+    }
+
+    async function load(topic) {
+      body.innerHTML = "";
+      body.append(el("div", "loading", "লোড হচ্ছে…"));
       try {
-        const since = new Date(Date.now() - daysN * 864e5).toISOString();
-        const { data, error } = await db().from("cma_click_events").select("section,label,user_email,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(2000);
-        if (error) throw error;
-        const rows = data || [];
-        const counts = {};
-        rows.forEach(r => { counts[r.section] = (counts[r.section] || 0) + 1; });
-        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-        const max = sorted.length ? sorted[0][1] : 0;
-        wrap.innerHTML = "";
-        wrap.append(el("p", "tiny", "Moat " + rows.length + " click • " + daysN + " din"));
-        if (!rows.length) { wrap.append(el("div", "empty", "Ei somoy-e kono click data nai — tracking chalu howar por theke jombe.")); return; }
-        sorted.forEach(([sec, n]) => {
-          const row = el("div", "item");
-          const info = el("div", "info");
-          info.append(el("b", "", sec));
-          const bar = el("div"); bar.style.cssText = "height:10px;background:#E8EFFF;border-radius:999px;margin-top:6px;overflow:hidden";
-          const fill = el("div"); fill.style.cssText = "height:100%;background:#1D4ED8;border-radius:999px;width:" + Math.max(2, Math.round(n * 100 / max)) + "%";
-          bar.append(fill); info.append(bar);
-          row.append(info, el("b", "", String(n))); wrap.append(row);
-        });
-        wrap.append(el("div", "divider"), el("h3", "", "Shesh click gulo"));
-        rows.slice(0, 50).forEach(r => {
-          wrap.append(el("p", "tiny", (r.user_email || "Guest") + " • " + r.section + (r.label ? " — " + r.label : "") + " • " + new Date(r.created_at).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" })));
-        });
+        if (topic === "overview") await showOverview();
+        else if (topic === "free") await showFree();
+        else if (topic === "exam") await showExam();
+        else if (topic === "game") await showGame();
+        else if (topic === "community") await showCommunity();
       } catch (error) {
-        wrap.innerHTML = "";
-        wrap.append(el("div", "empty", "Click data load hoy nai: " + error.message + (/does not exist|42P01|PGRST205/i.test(error.message || "") ? " — supabase/click-history-setup.sql Supabase-e run kora hoy nai." : "")));
+        body.innerHTML = "";
+        body.append(el("div", "empty", "Load hoy nai: " + error.message + clickErr(error)));
       }
     }
-    tabs.append(
-      makeButton("7 din", "soft", () => load(7)),
-      makeButton("30 din", "ghost", () => load(30))
-    );
-    await load(7);
-  }
 
-  // ---------- Management + Video Management (nav sections) ----------
-  function subTile(area, action, ico, label, sub) {
-    const b = el("button", "tile"); b.type = "button";
-    // Direct handler (no data-area): workspace clicks bubble to TWO delegated
-    // listeners, so a data-area tile here would open its workspace twice.
-    b.addEventListener("click", () => { currentArea = area; markBottomNav(area); action(); });
-    const tx = el("span"); tx.append(el("b", "", label), el("small", "", sub));
-    b.append(el("span", "ico", ico), tx);
-    return b;
-  }
-  function openManagement() {
-    setWorkspace("Management", "Banner, teacher, notification, point ar permission — shob ekhane.");
-    const grid = el("div", "grid");
-    grid.append(
-      subTile("banners", openBanners, "▧", "Banner Management", "Homepage banner upload, sorting, delete"),
-      subTile("teachers", openTeachers, "♙", "Teachers", "Homepage ও Teachers page"),
-      subTile("notifications", openNotifications, "", "Notifications", "Phone e push notification pathao"),
-      subTile("point-exchange", openPointExchange, "৳", "Point Exchange", "Point redeem request approve / cancel koro"),
-      subTile("permissions", openPermissions, "✓", "Permission", "Admin ও Creator যোগ করো"),
-      subTile("coaching", openCoaching, "🏫", "Coaching Management", "Batch, student, monthly fee o receipt")
-    );
-    $("workspace").append(grid);
-  }
-  function openVideoManagement() {
-    setWorkspace("Video Management", "Homepage video, Game Changer o Free Class — shob video content ekhane.");
-    const grid = el("div", "grid");
-    grid.append(
-      subTile("game-changer", openGameChanger, "◈", "Game Changer 2.0", "SSC, HSC and Admission content"),
-      subTile("free-home", openFreeHomeManager, "▷", "Free Classes", "Homepage video cards and comments page"),
-      subTile("stories", openStories, "▣", "শিক্ষার্থীরা যা বলছে", "Homepage testimonial videos")
-    );
-    $("workspace").append(grid);
+    async function showOverview() {
+      const rows = await clickRows();
+      const counts = {};
+      rows.forEach(r => { counts[r.section] = (counts[r.section] || 0) + 1; });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const max = sorted.length ? sorted[0][1] : 0;
+      body.innerHTML = "";
+      body.append(el("p", "tiny", "Moat " + fmtN(rows.length) + " click • goto 30 din"));
+      if (!rows.length) { body.append(el("div", "empty", "Kono click data nai — tracking chalu howar por theke jombe.")); return; }
+      sorted.forEach(([sec, n]) => {
+        const row = el("div", "item");
+        const info = el("div", "info");
+        info.append(el("b", "", sec));
+        const bar = el("div"); bar.style.cssText = "height:10px;background:#E8EFFF;border-radius:999px;margin-top:6px;overflow:hidden";
+        const fill = el("div"); fill.style.cssText = "height:100%;background:#1D4ED8;border-radius:999px;width:" + Math.max(2, Math.round(n * 100 / max)) + "%";
+        bar.append(fill); info.append(bar);
+        row.append(info, el("b", "", fmtN(n))); body.append(row);
+      });
+    }
+
+    async function showFree() {
+      const [videos, rows] = await Promise.all([
+        db().from("free_videos").select("id,title,batch").eq("is_homepage", true).eq("is_active", true).order("sort_order", { ascending: true }),
+        clickRows(),
+      ]);
+      if (videos.error) throw videos.error;
+      const vids = videos.data || [];
+      const counts = {};
+      rows.forEach(r => {
+        if (r.section !== "Free Classes") return;
+        if (r.item && r.item.indexOf("free:") === 0) counts[r.item.slice(5)] = (counts[r.item.slice(5)] || 0) + 1;
+        else if (r.label) {
+          const hit = vids.find(v => r.label.indexOf(v.title) >= 0 || v.title.indexOf(r.label) >= 0);
+          if (hit) counts[hit.id] = (counts[hit.id] || 0) + 1;
+        }
+      });
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      body.innerHTML = "";
+      body.append(el("p", "tiny", "Homepage Free Classes video • Moat " + fmtN(total) + " click • goto 30 din"));
+      if (!vids.length) { body.append(el("div", "empty", "Homepage-e kono Free Classes video nai.")); return; }
+      vids.forEach(v => body.append(itemRow(v.title, (v.batch || "").toUpperCase() + " • Video", counts[v.id] || 0)));
+    }
+
+    async function showExam() {
+      const [posts, rows, results] = await Promise.all([
+        db().from("class_prep_mcq_posts").select("id,program,subject,title").eq("is_active", true),
+        clickRows(),
+        db().from("cma_exam_results").select("exam_title,created_at").order("created_at", { ascending: false }).limit(2000),
+      ]);
+      if (posts.error) throw posts.error;
+      const list = posts.data || [];
+      const classes = [...new Set(list.map(p => p.program))].sort();
+      const className = p => /^class-(\d+)$/.test(p) ? "Class " + p.replace("class-", "") : String(p).toUpperCase();
+      let pickedClass = classes[0] || null, pickedSubject = null;
+      body.innerHTML = "";
+      if (!list.length) { body.append(el("div", "empty", "Kono exam post nai.")); return; }
+      const classWrap = el("div"); const subjWrap = el("div"); const out = el("div");
+      body.append(el("p", "tiny", "Class choose koro, tarpor subject — oi subject-e koto click ar koto jon exam dise dekhabe."), classWrap, subjWrap, out);
+      classWrap.append(chipGroup(classes.map(c => [c, className(c)]), () => pickedClass, c => { pickedClass = c; renderSubjects(); }));
+      function renderSubjects() {
+        subjWrap.innerHTML = ""; out.innerHTML = "";
+        const subjects = [...new Set(list.filter(p => p.program === pickedClass).map(p => p.subject))].sort();
+        pickedSubject = subjects[0] || null;
+        subjWrap.append(chipGroup(subjects.map(s => [s, s]), () => pickedSubject, s => { pickedSubject = s; renderResult(); }));
+        renderResult();
+      }
+      function renderResult() {
+        out.innerHTML = "";
+        const subjectPosts = list.filter(p => p.program === pickedClass && p.subject === pickedSubject);
+        const titles = subjectPosts.map(p => p.title);
+        let clicks = 0;
+        rows.forEach(r => {
+          if (r.section !== "Online Exam") return;
+          if (r.item && (titles.indexOf(r.item) >= 0 || r.item === pickedSubject)) clicks++;
+          else if (r.label && (titles.indexOf(r.label) >= 0 || r.label === pickedSubject)) clicks++;
+        });
+        const attempts = (results.data || []).filter(x => titles.indexOf(x.exam_title) >= 0).length;
+        const card = el("section", "qcard");
+        card.append(el("h3", "", className(pickedClass) + " • " + pickedSubject));
+        card.append(el("p", "", "Click: " + fmtN(clicks) + " • Exam dise: " + fmtN(attempts) + " jon"));
+        out.append(card);
+        subjectPosts.forEach(p => {
+          let c = 0;
+          rows.forEach(r => { if (r.section === "Online Exam" && (r.item === p.title || r.label === p.title)) c++; });
+          const a = (results.data || []).filter(x => x.exam_title === p.title).length;
+          out.append(itemRow(p.title, "Exam dise: " + fmtN(a) + " jon", c));
+        });
+      }
+      renderSubjects();
+    }
+
+    async function showGame() {
+      const rows = await clickRows();
+      const counts = { SSC: 0, HSC: 0, Admission: 0 };
+      rows.forEach(r => {
+        if (r.section !== "Game Changer 2.0") return;
+        const key = ["SSC", "HSC", "Admission"].find(k => r.item === k || r.label === k);
+        if (key) counts[key]++;
+      });
+      const total = counts.SSC + counts.HSC + counts.Admission;
+      let picked = "SSC";
+      body.innerHTML = "";
+      body.append(el("p", "tiny", "Moat " + fmtN(total) + " click • goto 30 din"));
+      const out = el("div");
+      body.append(chipGroup([["SSC", "SSC"], ["HSC", "HSC"], ["Admission", "Admission"]], () => picked, k => { picked = k; render(); }), out);
+      function render() {
+        out.innerHTML = "";
+        const card = el("section", "qcard");
+        card.append(el("h3", "", picked));
+        card.append(el("p", "", "Click: " + fmtN(counts[picked])));
+        out.append(card);
+      }
+      render();
+    }
+
+    async function showCommunity() {
+      const [posts, comments, reacts] = await Promise.all([
+        db().from("cma_community_posts").select("id", { count: "exact", head: true }),
+        db().from("cma_community_comments").select("id", { count: "exact", head: true }),
+        db().from("cma_community_reactions").select("id", { count: "exact", head: true }),
+      ]);
+      if (posts.error) throw posts.error;
+      if (comments.error) throw comments.error;
+      if (reacts.error) throw reacts.error;
+      const counts = { Post: posts.count || 0, Comment: comments.count || 0, React: reacts.count || 0 };
+      let picked = "Post";
+      body.innerHTML = "";
+      const out = el("div");
+      body.append(el("p", "tiny", "Asli post/comment/react-er hisab — click na, sotti joto bar kora hoyeche."), chipGroup([["Post", "Post"], ["Comment", "Comment"], ["React", "React"]], () => picked, k => { picked = k; render(); }), out);
+      function render() {
+        out.innerHTML = "";
+        const card = el("section", "qcard");
+        card.append(el("h3", "", picked));
+        card.append(el("p", "", "Moat: " + fmtN(counts[picked]) + " ta"));
+        out.append(card);
+      }
+      render();
+    }
+
+    await load("overview");
   }
 
   // ---------- Shared helpers ----------

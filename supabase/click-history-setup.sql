@@ -30,3 +30,10 @@ create index if not exists cma_click_events_created_idx
   on public.cma_click_events (created_at desc);
 create index if not exists cma_click_events_section_idx
   on public.cma_click_events (section);
+create index if not exists cma_click_events_item_idx
+  on public.cma_click_events (item);
+
+-- v2 (2026-12-02): drill-down-er jonno kon jinish-e click holo (video id,
+-- class/subject, SSC/HSC/Admission) — sheta item column-e thake.
+alter table public.cma_click_events
+  add column if not exists item text;
