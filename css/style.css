@@ -2297,7 +2297,8 @@ html body #innerPage:has(.cma-fv-grid) .page-intro{margin-bottom:14px!important;
 .cma-point-gift.claimed{background:linear-gradient(135deg,#22B573,#16996B);color:#fff}
 .cma-point-gift .cma-gift-ico{animation:cma-gift-bounce 1.6s ease-in-out infinite}
 @keyframes cma-gift-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.cma-exam-gift{position:absolute;top:10px;right:10px}
+.cma-exam-gift{position:absolute;top:0;right:0}
+.cma-result{position:relative}
 .cma-video-gift-wrap{display:flex;justify-content:center;margin:12px 0 4px}
 .cma-video-gift{position:static}
 .cma-point-redeem{margin-top:18px;padding:16px;border:1.5px solid #F6DEDD;border-radius:18px;background:#FFF9F9}
@@ -2329,3 +2330,23 @@ html body #innerPage:has(.cma-fv-grid) .page-intro{margin-bottom:14px!important;
 .cma-video-comment small{color:#69728A;font-size:11px;margin-left:8px}
 .cma-video-comment p{margin:4px 0 0;font-size:14px;line-height:1.5;color:#1C2236;overflow-wrap:anywhere}
 .cma-video-comments-empty{font-size:13px;color:#69728A;padding:6px 0}
+
+/* --- Point system v2: video like, redeem option/page --- */
+.cma-video-like-wrap{display:flex;margin:10px 0 2px}
+.cma-video-like{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #E7DEDD;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:#5A6478;cursor:pointer}
+.cma-video-like .cma-like-ico{flex:none}
+.cma-video-like.liked{border-color:#D63044;color:#D63044;background:#FFF5F6}
+.cma-video-like.liked .cma-like-ico{fill:#D63044;stroke:#D63044}
+.fc-like{margin:10px 0 2px}
+.cma-point-option{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:18px;padding:14px 16px;border:1.5px solid #F6DEDD;border-radius:18px;background:#FFF9F9;cursor:pointer}
+.cma-point-option-ic{flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#F6C453,#E8A100);color:#5B3A00;display:flex;align-items:center;justify-content:center}
+.cma-point-option-tx{flex:1;min-width:0}
+.cma-point-option-tx b{display:block;font-size:16px;font-weight:800;color:#1C2236}
+.cma-point-option-tx small{display:block;font-size:13px;color:#69728A;margin-top:2px}
+.cma-point-option-arrow{font-size:26px;line-height:1;color:#D63044}
+.cma-point-back{border:0;background:none;color:#D63044;font-size:14px;font-weight:700;cursor:pointer;padding:4px 0;margin-bottom:6px}
+.cma-point-earn{margin-top:20px;padding:16px;border:1.5px solid #E7F3EC;border-radius:18px;background:#F6FBF8}
+.cma-point-earn h3{margin:0 0 8px;font-size:16px;font-weight:800;color:#1C2236}
+.cma-point-earn ul{margin:0;padding-left:18px}
+.cma-point-earn li{font-size:14px;line-height:1.7;color:#1C2236}
+.cma-point-earn li b{color:#16996B}

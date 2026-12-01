@@ -343,11 +343,17 @@
       const pl = el("div", "fc-player"); const vid = ytId(c.youtube_url);
       if (vid) {
         const f = document.createElement("iframe");
-        f.src = "https://www.youtube-nocookie.com/embed/" + vid + "?rel=0&modestbranding=1";
+        f.src = "https://www.youtube-nocookie.com/embed/" + vid + "?rel=0&modestbranding=1&enablejsapi=1&origin=" + encodeURIComponent(window.location.origin);
         f.title = c.title; f.allowFullscreen = true; f.loading = "lazy";
         f.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
         f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
         pl.appendChild(f);
+        // Admission video watch gift — bundle: watch+like+comment=100
+        if (window.CMAPointsReady) {
+          window.CMAPointsReady.then(function (CP) {
+            if (CP && f.isConnected) CP.attachVideoWatch(f, "adm:" + c.id, 100);
+          });
+        }
       } else {
         pl.className += " fc-soon";
         const ic = el("div"); ic.innerHTML = CLOCK_SVG; pl.appendChild(ic);
@@ -355,6 +361,13 @@
         pl.appendChild(el("small", "", "ভিডিও শীঘ্রই যুক্ত করা হবে"));
       }
       w.appendChild(pl);
+      const likeHost = el("div", "fc-like");
+      w.appendChild(likeHost);
+      if (window.CMAPointsReady) {
+        window.CMAPointsReady.then(function (CP) {
+          if (CP) CP.renderVideoLike(likeHost, "adm:" + c.id);
+        });
+      }
       w.appendChild(el("h2", "fc-title", c.title));
       if (c.description) { const d = el("div", "fc-box"); d.appendChild(el("p", "adm-desc", c.description)); w.appendChild(d); }
 
@@ -422,7 +435,7 @@
       const name = meta.full_name || meta.name || (user.email || "User").split("@")[0];
       const ta = document.createElement("textarea"); ta.placeholder = "Write a comment…"; ta.maxLength = 1000;
       const bt = el("button", "post", "Post"); bt.type = "button";
-      const hint = el("small", "", "Comment korle 20 point");
+      const hint = el("small", "", "Video puro dekhe + like + comment korle 100 point");
       hint.style.cssText = "display:block;color:#16996B;font-weight:700;font-size:12px;margin-bottom:6px";
       form.appendChild(hint);
       bt.addEventListener("click", async () => {
@@ -434,10 +447,8 @@
         bt.disabled = false;
         if (error) { alert("কমেন্ট করা যায়নি। আবার চেষ্টা করো।"); console.error(error); return; }
         ta.value = "";
-        // Comment-e 20 point — silent (fail hole kichu dekhabe na)
-        if (ins && ins.id && window.CMAPoints) {
-          try { await window.CMAPoints.claim("video_comment", String(ins.id), 20); } catch (e) { console.warn("video comment point:", e); }
-        }
+        // Comment alada 20 point ar na — video bundle-er ongsho (watch+like+comment=100)
+        if (window.CMAPoints) window.CMAPoints.markVideoCommented("adm:" + classId);
         refresh();
       });
       form.append(ta, bt);
@@ -447,6 +458,7 @@
       try {
         const rows = await query(c => c.from(T.comments).select("*").eq("class_id", classId).order("created_at", { ascending: false }).limit(100));
         if (!ok()) return; list.innerHTML = "";
+        if (user && rows && rows.some(c => c.user_id === user.id) && window.CMAPoints) window.CMAPoints.markVideoCommented("adm:" + classId);
         if (!rows.length) { list.appendChild(el("div", "fc-msg", "এখনো কোনো কমেন্ট নেই।")); return; }
         rows.forEach(c => {
           const row = el("div", "fc-c");

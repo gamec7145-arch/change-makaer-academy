@@ -424,15 +424,15 @@
                     await window.CMACommunityProfile.refreshPosts();
                 }
 
-                // Post-e 10 point — silent (fail hole kichu dekhabe na)
+                // Post-e 20 point — silent (fail hole kichu dekhabe na)
                 var claimedPts = false;
                 if (newPost && newPost.id && window.CMAPoints) {
                     try {
-                        var cr = await window.CMAPoints.claim("post", String(newPost.id), 10);
+                        var cr = await window.CMAPoints.claim("post", String(newPost.id), 20);
                         claimedPts = !!(cr && cr.ok);
                     } catch (e) { console.warn("post point:", e); }
                 }
-                notify(claimedPts ? "Post published successfully. +10 point!" : "Post published successfully.", "success");
+                notify(claimedPts ? "Post published successfully. +20 point!" : "Post published successfully.", "success");
                 return true;
 
             } catch (error) {

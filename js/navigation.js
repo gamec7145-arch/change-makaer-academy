@@ -1183,9 +1183,10 @@ function renderOnlineExamStart(postId) {
   resultCard.appendChild(top);
 
   // ---------- POINT GIFT BOX (exam) ----------
-  // Result card er dan pasher kunay gift — click korle mark onujayi
-  // point claim hobe (right * marksPerQuestion). Ek exam ekbar-i.
-  var examPoints = right * Number(post.marksPerQuestion || 1);
+  // Result card er dan uporer kunay (border gheshe) gift — click korle
+  // percent onujayi point claim hobe (5/5 = 100% = 100 point).
+  // Ek exam ekbar-i.
+  var examPoints = percent;
   if (right > 0 && examPoints > 0 && window.CMAPointsReady) {
     window.CMAPointsReady.then(function (CP) {
       if (!CP) return;
@@ -1193,7 +1194,7 @@ function renderOnlineExamStart(postId) {
         if (claimed) return;
         var giftBtn = CP.giftButton("Gift খুলো");
         giftBtn.classList.add("cma-exam-gift");
-        top.appendChild(giftBtn);
+        resultCard.appendChild(giftBtn);
         giftBtn.addEventListener("click", async function () {
           if (giftBtn.disabled) return;
           var me = await CP.getUser();

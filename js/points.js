@@ -226,9 +226,67 @@
     if (s) s.textContent = text;
   }
 
+  // ---------- video bundle: watch + like + comment = 100 point ----------
+  // Ek video-r 100 point ekbar-i — gift tokhon-i khulbe jokhon 3 ta
+  // shart-i puron hobe: puro dekha + like + comment. Flag localStorage-e
+  // thake (device onujayi); claim server-e UNIQUE(user, "video", key).
+  var videoGiftCtx = {};
+  function videoFlags(kind) {
+    try { return JSON.parse(localStorage.getItem("cma_video_" + kind) || "{}"); } catch (e) { return {}; }
+  }
+  function videoFlag(kind, key) { var m = videoFlags(kind); return !!m[key]; }
+  function setVideoFlag(kind, key) {
+    try { var m = videoFlags(kind); m[key] = 1; localStorage.setItem("cma_video_" + kind, JSON.stringify(m)); } catch (e) {}
+  }
+  function maybeShowVideoGift(videoKey) {
+    var ctx = videoGiftCtx[videoKey];
+    if (!ctx || ctx.giftShown || ctx.killed) return;
+    if (!videoFlag("watched", videoKey) || !videoFlag("liked", videoKey) || !videoFlag("commented", videoKey)) return;
+    isClaimed("video", videoKey).then(function (claimed) {
+      if (claimed || !ctx || ctx.giftShown || ctx.killed) return;
+      showVideoGift(ctx, videoKey);
+    });
+  }
+  function showVideoGift(ctx, videoKey) {
+    if (!ctx || ctx.giftShown) return;
+    ctx.giftShown = true;
+    var mediaEl = ctx.mediaEl;
+    var parent = mediaEl && mediaEl.parentNode;
+    if (!parent) return;
+    var wrap = document.createElement("div");
+    wrap.className = "cma-video-gift-wrap";
+    var btn = giftButton("Gift khulo — " + fmt(ctx.points) + " point!");
+    btn.classList.add("cma-video-gift");
+    wrap.appendChild(btn);
+    if (mediaEl.nextSibling) parent.insertBefore(wrap, mediaEl.nextSibling);
+    else parent.appendChild(wrap);
+    btn.addEventListener("click", async function () {
+      if (btn.disabled) return;
+      btn.disabled = true;
+      giftLabel(btn, "Claim hocche...");
+      var res = await claim("video", videoKey, ctx.points);
+      if (res && res.ok) {
+        giftLabel(btn, "+" + fmt(ctx.points) + " Point!");
+        btn.classList.add("claimed");
+      } else if (res && res.already_claimed) {
+        wrap.remove();
+      } else {
+        btn.disabled = false;
+        giftLabel(btn, "আবার চেষ্টা করো");
+        console.warn("video point claim:", res && res.error);
+      }
+    });
+  }
+  function markVideoCommented(videoKey) {
+    if (!videoKey) return;
+    setVideoFlag("commented", videoKey);
+    maybeShowVideoGift(videoKey);
+  }
+
   // ---------- video watch tracking (YouTube IFrame API / <video>) ----------
   // Niyom: video shesh (ENDED) + tene dekha hoy nai (seeked=false) +
-  // 90% porjonto dekha hole gift box dekhabe. Ek video ekbar-i.
+  // 90% porjonto dekha hole "watched" hobe. Gift tokhon-i khulbe jokhon
+  // watched + liked + commented — 3 tai hoyeche. Ek video ekbar-i (100 point).
   var ytLoading = false;
   var ytReady = false;
   var ytQueue = [];
@@ -283,44 +341,20 @@
     var player = null;
     var done = false;
 
+    // Gift-er context — media soraleo gift-er jayga mone rakhbe
+    videoGiftCtx[videoKey] = { mediaEl: mediaEl, points: points, giftShown: false, killed: false };
+
     function stopPoll() {
       if (poll) { clearInterval(poll); poll = null; }
     }
 
-    function showGift() {
-      if (done) return;
-      done = true;
-      stopPoll();
-      var parent = mediaEl.parentNode;
-      if (!parent) return;
-      var wrap = document.createElement("div");
-      wrap.className = "cma-video-gift-wrap";
-      var btn = giftButton("ভিডিও শেষ! Gift খুলে " + fmt(points) + " point নাও");
-      btn.classList.add("cma-video-gift");
-      wrap.appendChild(btn);
-      if (mediaEl.nextSibling) parent.insertBefore(wrap, mediaEl.nextSibling);
-      else parent.appendChild(wrap);
-      btn.addEventListener("click", async function () {
-        if (btn.disabled) return;
-        btn.disabled = true;
-        giftLabel(btn, "Claim hocche...");
-        var res = await claim("video", videoKey, points);
-        if (res && res.ok) {
-          giftLabel(btn, "+" + fmt(points) + " Point!");
-          btn.classList.add("claimed");
-        } else if (res && res.already_claimed) {
-          wrap.remove();
-        } else {
-          btn.disabled = false;
-          giftLabel(btn, "আবার চেষ্টা করো");
-          console.warn("video point claim:", res && res.error);
-        }
-      });
-    }
-
     function checkEnd() {
       if (done) return;
-      if (!seeked && duration > 0 && maxTime >= duration * 0.9) showGift();
+      if (!seeked && duration > 0 && maxTime >= duration * 0.9) {
+        stopPoll();
+        setVideoFlag("watched", videoKey);
+        maybeShowVideoGift(videoKey);
+      }
     }
 
     // Ek poll-e time 10s-er beshi bere gele tene dekha dhoro.
@@ -336,6 +370,7 @@
     // Bahir theke (stopActiveVideo) video sorale poll thamate hobe.
     mediaEl._cmaWatchStop = function () {
       done = true;
+      if (videoGiftCtx[videoKey]) videoGiftCtx[videoKey].killed = true;
       stopPoll();
       try { if (player && player.destroy) player.destroy(); } catch (e) {}
       player = null;
@@ -409,7 +444,38 @@
     return true;
   }
 
-  // ---------- exam video comments (cma_video_comments, 20 point) ----------
+  // ---------- video like button (heart, kono emoji na) ----------
+  var HEART_SVG = '<svg class="cma-like-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  function renderVideoLike(hostEl, videoKey) {
+    if (!hostEl || !videoKey) return;
+    if (hostEl.dataset.cmaLikeInit === "1") return;
+    hostEl.dataset.cmaLikeInit = "1";
+    hostEl.className += " cma-video-like-wrap";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cma-video-like";
+    function paint() {
+      var liked = videoFlag("liked", videoKey);
+      btn.classList.toggle("liked", liked);
+      btn.innerHTML = HEART_SVG + "<span>" + (liked ? "Liked" : "Like") + "</span>";
+    }
+    paint();
+    btn.addEventListener("click", async function () {
+      var user = await getUser();
+      if (!user) {
+        if (window.cmaRequireStudentLogin) await window.cmaRequireStudentLogin();
+        return;
+      }
+      var m = videoFlags("liked");
+      if (m[videoKey]) delete m[videoKey]; else m[videoKey] = 1;
+      try { localStorage.setItem("cma_video_liked", JSON.stringify(m)); } catch (e) {}
+      paint();
+      maybeShowVideoGift(videoKey);
+    });
+    hostEl.appendChild(btn);
+  }
+
+  // ---------- exam video comments (cma_video_comments — bundle-er ongsho) ----------
   async function renderVideoComments(hostEl, videoKey) {
     if (!hostEl || !videoKey) return;
     if (hostEl.dataset.cmaVcInit === "1") return;
@@ -423,7 +489,7 @@
 
     var hint = document.createElement("div");
     hint.className = "cma-comment-hint";
-    hint.textContent = "Comment korle 20 point";
+    hint.textContent = "Video puro dekhe + like + comment korle 100 point";
     hostEl.appendChild(hint);
 
     var list = document.createElement("div");
@@ -459,6 +525,10 @@
           .limit(100);
         list.innerHTML = "";
         var rows = (r && r.data) || [];
+        if (user && rows.some(function (cm) { return cm.user_id === user.id; })) {
+          setVideoFlag("commented", videoKey);
+          maybeShowVideoGift(videoKey);
+        }
         if (!rows.length) {
           var em = document.createElement("div");
           em.className = "cma-video-comments-empty";
@@ -499,10 +569,8 @@
         }).select("id").single();
         if (ins.error) throw ins.error;
         ta.value = "";
-        if (ins.data && ins.data.id) {
-          try { await claim("video_comment", String(ins.data.id), 20); }
-          catch (e) { console.warn("video comment point:", e); }
-        }
+        // Comment alada 20 point ar na — video bundle-er (watch+like+comment=100) ongsho
+        markVideoCommented(videoKey);
         refresh();
       } catch (e) {
         console.warn("video comment post:", e);
@@ -531,6 +599,9 @@
   P.giftLabel = giftLabel;
   P.attachVideoWatch = attachVideoWatch;
   P.renderVideoComments = renderVideoComments;
+  P.renderVideoLike = renderVideoLike;
+  P.markVideoCommented = markVideoCommented;
+  P.maybeShowVideoGift = maybeShowVideoGift;
 
   window.CMAPoints = P;
 })();

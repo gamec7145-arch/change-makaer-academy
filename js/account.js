@@ -455,6 +455,56 @@
 
         <div class="cma-push-status" id="cmaPushStatus">Notification: bell chap diye ON/OFF koro.</div>
 
+        <button class="cma-point-option" id="cmaPointOption" type="button">
+          <span class="cma-point-option-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span>
+          <span class="cma-point-option-tx"><b>Redeem your point</b><small id="cmaPointOptionBal">Tomar point: …</small></span>
+          <span class="cma-point-option-arrow">›</span>
+        </button>
+
+        <button class="cma-account-btn" id="cmaLogoutBtn">
+          Logout
+        </button>
+
+        <div id="cmaAccountMessage" role="status"></div>
+      </div>
+    `;
+
+    document.getElementById("cmaLogoutBtn").addEventListener(
+      "click",
+      handleLogout
+    );
+
+    // Redeem option — click korle alada redeem page khulbe
+    var pointOpt = document.getElementById("cmaPointOption");
+    if (pointOpt) {
+      pointOpt.addEventListener("click", function () { renderRedeemPage(user); });
+      var optBal = document.getElementById("cmaPointOptionBal");
+      if (window.CMAPoints) {
+        CMAPoints.getBalance().then(function (b) {
+          if (optBal) optBal.textContent = "Tomar point: " + CMAPoints.fmt(b);
+        });
+      } else if (window.CMAPointsReady) {
+        window.CMAPointsReady.then(function (CP) {
+          if (CP && optBal) CP.getBalance().then(function (b) { optBal.textContent = "Tomar point: " + CP.fmt(b); });
+        });
+      }
+    }
+  }
+
+  // ---------- REDEEM PAGE ----------
+  // Account-e "Redeem your point" option chaple alada page khulbe —
+  // form + niche How to earn points.
+  async function renderRedeemPage(user) {
+    const content = getPageContent();
+    if (!content) return;
+    content.innerHTML = accountStyles() + `
+      <div class="cma-account-wrap">
+        <button class="cma-point-back" id="cmaRedeemBack" type="button">← Account</button>
+        <h2>Redeem your point</h2>
+        <div class="cma-account-subtitle">
+          Point jomiye taka nao — 500 point minimum.
+        </div>
+
         <div class="cma-point-redeem" id="cmaPointRedeem">
           <h3>Point Redeem</h3>
           <p class="cma-point-balance" id="cmaPointBalance">Tomar point: …</p>
@@ -477,24 +527,23 @@
           <div class="cma-point-history" id="cmaRedeemHistory"></div>
         </div>
 
-        <button class="cma-account-btn" id="cmaLogoutBtn">
-          Logout
-        </button>
-
-        <div id="cmaAccountMessage" role="status"></div>
+        <div class="cma-point-earn">
+          <h3>How to earn points</h3>
+          <ul>
+            <li><b>Exam:</b> 100% paile 100 point — joto percent, toto point.</li>
+            <li><b>Video:</b> puro video dekho + like + comment korle 100 point.</li>
+            <li><b>Community:</b> post korle 20 point, comment korle 10 point.</li>
+            <li><b>Redeem:</b> 500 point hole redeem korte parba — 10 point = ৳1.</li>
+          </ul>
+        </div>
       </div>
     `;
-
-    document.getElementById("cmaLogoutBtn").addEventListener(
-      "click",
-      handleLogout
-    );
-
+    document.getElementById("cmaRedeemBack").addEventListener("click", function () { renderAccountPage(); });
     bindPointRedeem(user);
   }
 
   // ---------- POINT REDEEM ----------
-  // My Account card er niche — balance, 500 minimum, 10 point = ৳1,
+  // Redeem page-e — balance, 500 minimum, 10 point = ৳1,
   // bKash/Nagad beche number diye request. Request gele Admin Panel >
   // Point Exchange-e jabe, approve/cancel hole notification ashe.
   async function bindPointRedeem(user) {

@@ -360,11 +360,11 @@
             var claimedPts = false;
             if (newPost && newPost.id && window.CMAPoints) {
                 try {
-                    var cr = await window.CMAPoints.claim("post", String(newPost.id), 10);
+                    var cr = await window.CMAPoints.claim("post", String(newPost.id), 20);
                     claimedPts = !!(cr && cr.ok);
                 } catch (e) { console.warn("creator post point:", e); }
             }
-            notice(claimedPts ? "Creator post published successfully. +10 point!" : "Creator post published successfully.", "success");
+            notice(claimedPts ? "Creator post published successfully. +20 point!" : "Creator post published successfully.", "success");
 
             await loadCreatorPosts(root);
 

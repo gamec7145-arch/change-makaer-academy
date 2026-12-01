@@ -111,7 +111,16 @@ function renderVideoPosts(videos,headingText,courseId){
   });
 
   card.append(thumbButton,title,frameSlot);
-  // Exam video comments (20 point) — player-er niche
+  // Video like button — gift-er 3 sharter ekta
+  const likeHost=document.createElement("div");
+  likeHost.className="exam-video-like";
+  card.appendChild(likeHost);
+  if(window.CMAPointsReady){
+   window.CMAPointsReady.then(function(CP){
+    if(CP)CP.renderVideoLike(likeHost,videoKey);
+   });
+  }
+  // Exam video comments — player-er niche (bundle: watch+like+comment=100)
   const commentsHost=document.createElement("div");
   commentsHost.className="exam-video-comments";
   card.appendChild(commentsHost);
