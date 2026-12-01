@@ -111,7 +111,9 @@
     ".rk-row-body .rk-id{margin-bottom:0}",
     ".rk-row-point{text-align:right;flex:none}",
     ".rk-row-point b{display:block;font-size:18px;color:#C92A44}",
-    ".rk-row-point span{font-size:11.5px;color:#6b7482}"
+    ".rk-row-point span{font-size:11.5px;color:#6b7482}",
+    "@media (max-width:640px){.rk-podium{gap:8px;margin:0 0 16px}.rk-podium-card{padding:12px 6px 10px;border-radius:16px}.rk-first{padding-top:18px;padding-bottom:14px}.rk-rank{width:22px;height:22px;font-size:12px;margin-bottom:6px}.rk-first .rk-rank{width:26px;height:26px;font-size:14px}.rk-ava,.rk-ava-fallback{width:52px;height:52px;font-size:21px}.rk-first .rk-ava,.rk-first .rk-ava-fallback{width:64px;height:64px;font-size:27px}.rk-name{font-size:13px}.rk-first .rk-name{font-size:14.5px}.rk-id{font-size:11px;margin-bottom:4px}.rk-point{font-size:19px}.rk-first .rk-point{font-size:22px}.rk-point small{font-size:10px}.rk-time{font-size:11px;margin-top:3px}.rk-filters{gap:8px;margin:0 0 14px}.rk-filters label{font-size:12px}.rk-filters select{height:46px;font-size:14px;padding:0 10px}.rk-sec-title{font-size:17px}.rk-list{gap:8px}.rk-row{padding:10px 12px;gap:10px;border-radius:14px}.rk-pos{width:24px;font-size:15px}.rk-row .rk-ava,.rk-row .rk-ava-fallback{width:42px;height:42px;font-size:17px}.rk-row-body .rk-name{font-size:14px}.rk-row-point b{font-size:16px}.rk-row-point span{font-size:11px}.rk-back{font-size:14px;margin-bottom:12px}.rk-modal{padding:20px 14px 14px}.rk-modal-head .rk-ava,.rk-modal-head .rk-ava-fallback{width:62px;height:62px;font-size:25px}.rk-modal-head .rk-name{font-size:16.5px}}",
+    "@media (min-width:1024px){.rk-podium-card{padding:22px 12px 18px}.rk-ava,.rk-ava-fallback{width:76px;height:76px;font-size:30px}.rk-first .rk-ava,.rk-first .rk-ava-fallback{width:96px;height:96px;font-size:38px}.rk-point{font-size:26px}.rk-first .rk-point{font-size:30px}.rk-name{font-size:16px}.rk-first .rk-name{font-size:18px}.rk-row{padding:14px 18px}.rk-row .rk-ava,.rk-row .rk-ava-fallback{width:54px;height:54px;font-size:21px}}"
   ].join("\n");
   document.head.appendChild(css);
 
