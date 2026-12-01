@@ -263,7 +263,7 @@
           var pt = el("div", "rk-point", pointText(entry.point));
           pt.append(el("small", "", "পয়েন্ট"));
           card.append(pt);
-          card.append(el("div", "rk-time", "সময়: " + fmtTime(entry.seconds)));
+          card.append(el("div", "rk-time", "মোট সময়: " + fmtTime(entry.seconds)));
           podium.append(card);
         });
         host.append(podium);
@@ -343,7 +343,7 @@
     sPoint.append(el("small", "", "পয়েন্ট"));
     sPoint.append(el("b", "red", pointText(entry.point)));
     var sTime = el("div", "rk-modal-stat");
-    sTime.append(el("small", "", "সেরা সময়"));
+    sTime.append(el("small", "", "মোট সময়"));
     sTime.append(el("b", "", fmtTime(entry.seconds)));
     stats.append(sRank, sPoint, sTime);
     card.append(stats);

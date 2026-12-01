@@ -17,14 +17,15 @@
 //     "userId": "<uuid>" }
 //   -> { attempts: [{ exam_title, point, seconds, created_at }] }
 //      ekjon student oi subject-e joto exam dise — shobar topic,
-//      point ar somoy (latest age). Ranking-e shudhu shera-ta
-//      dekhay, kintu detail card-e shob attempt thake.
+//      point ar somoy (latest age). Ranking-e MOT point + MOT
+//      somoy dekhay, kintu detail card-e shob attempt thake.
 //
 // Point (redeem point NA — eta alada, background-e chola ranking
 // point): exam-er percent / 100. 100% = 1.00, 60% = 0.60.
-// Proti student-er proti subject-e SHERA result-ta dhora hoy
-// (shobcheye beshi percent). Point shoman hole je KOM shomoy-e
-// shesh korse (seconds kom) she age jabe.
+// Proti student-er proti subject-e SHOB attempt-er point JOG
+// hoy — 2 ta exam-e full mark = 2.00, 3 ta full mark = 3.00,
+// 2 ta full + 1 ta 60% = 2.60. Point shoman hole MOT somoy
+// (shob attempt-er seconds-er jogfol) je kom, she age jabe.
 //
 // Public leaderboard — kono auth lage na; shudhu nam, avatar,
 // Member ID, point ar time ferot dey (mail/password kichu na).
@@ -189,8 +190,9 @@ Deno.serve(async (req: Request) => {
         `&order=created_at.desc`,
     )) as Row[];
 
-    // Proti user: shera point; point shoman hole kom seconds
-    const best = new Map<string, {
+    // Proti user: shob attempt-er point + somoy-er JOGFOL;
+    // point shoman hole MOT somoy kom je, she age
+    const totals = new Map<string, {
       point: number;
       seconds: number;
       exam_title: string;
@@ -201,20 +203,21 @@ Deno.serve(async (req: Request) => {
       if (!total) continue;
       const point = Number(r.correct || 0) / total;
       const seconds = Math.max(0, Number(r.seconds || 0));
-      const cur = best.get(r.user_id);
-      if (
-        !cur || point > cur.point ||
-        (point === cur.point && seconds < cur.seconds)
-      ) {
-        best.set(r.user_id, {
+      const cur = totals.get(r.user_id);
+      if (!cur) {
+        // rows created_at desc — prothom row-i latest attempt
+        totals.set(r.user_id, {
           point,
           seconds,
           exam_title: r.exam_title || "",
           created_at: r.created_at || "",
         });
+      } else {
+        cur.point += point;
+        cur.seconds += seconds;
       }
     }
-    const sorted = [...best.entries()]
+    const sorted = [...totals.entries()]
       .sort((a, b) => {
         if (b[1].point !== a[1].point) return b[1].point - a[1].point;
         if (a[1].seconds !== b[1].seconds) return a[1].seconds - b[1].seconds;
