@@ -34,6 +34,25 @@
     @media(max-width:420px){h1{font-size:28px}.intro{padding:32px 20px}}
     @media(min-width:760px){.app{padding:16px 24px 60px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.login-wrap{margin-top:66px}.panel{padding:24px}.item img,.thumb{width:112px;height:72px}}
     @media(max-width:420px){.brand b{font-size:14px}.top-inner{padding:8px 12px}.brand img{width:44px}.top-actions button,.top-actions a{padding:8px 10px;font-size:12px}.item{align-items:flex-start}.item img,.thumb{width:68px;height:52px}.item .acts{max-width:88px}.item .acts .btn{padding:6px 8px;font-size:11px}.section-head h2{font-size:19px}}
+.pq-steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.pq-step{flex:1;min-width:64px;text-align:center;font-size:12px;font-weight:700;padding:8px 4px;border-radius:10px;background:#F1F4FB;color:#64748B;border:1px solid #E2E8F0}
+.pq-step.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8}
+.pq-step.done{background:#E8EFFF;color:#1D4ED8;border-color:#BFDBFE}
+.pq-seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.pq-seg .btn{flex:1;justify-content:center;min-width:80px}
+.pq-tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}
+.pq-tpl-card{border:2px solid #E2E8F0;border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;background:#fff}
+.pq-tpl-card.on{border-color:#1D4ED8;background:#E8EFFF}
+.pq-tpl-card .mock{height:64px;border:1px solid #CBD5E1;border-radius:6px;margin-bottom:6px;background:repeating-linear-gradient(#fff 0 10px,#F1F4FB 10px 12px);position:relative;overflow:hidden}
+.pq-tpl-card .mock:before{content:"";position:absolute;top:0;left:0;right:0;height:14px;background:#1D4ED8;opacity:.85}
+.pq-tpl-card small{font-weight:700;color:#0B1F4D}
+.pq-swatches{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.pq-sw{width:40px;height:40px;border-radius:50%;cursor:pointer;border:3px solid transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.pq-sw.on{border-color:#0B1F4D;box-shadow:0 0 0 2px #fff,0 0 0 4px #1D4ED8}
+.pq-bank-row{border:1px solid #E2E8F0;border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+.pq-bank-row .qtext{font-weight:700;color:#0B1F4D}
+.pq-preview-wrap{border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff}
+.pq-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid #E2E8F0;padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}
   </style>
   <style id="admin-dark-theme">
     /* Shikkhok Bondhu theme light-i thake — login er poro dark blue na.

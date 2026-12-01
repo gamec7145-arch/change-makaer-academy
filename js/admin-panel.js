@@ -380,7 +380,8 @@
     let questions = Array.isArray(initialQuestions) ? initialQuestions.map(q => ({
       question: q.question || "", options: Array.isArray(q.options) ? q.options.slice() : ["","","",""],
       multiple: !!(q.multiple || Array.isArray(q.answer)),
-      answer: Array.isArray(q.answer) ? q.answer.map(Number) : (q.answer == null ? 0 : Number(q.answer))
+      answer: Array.isArray(q.answer) ? q.answer.map(Number) : (q.answer == null ? 0 : Number(q.answer)),
+      explanation: q.explanation || ""
     })) : [];
     const wrap = el("div"); const cards = el("div");
     function draw() {
@@ -414,12 +415,15 @@
           draw();
         });
         card.append(el("div", "tiny", q.multiple ? "৮টি অপশন • একাধিক সঠিক উত্তর নির্বাচন করা যাবে" : "৪টি অপশন • একটি সঠিক উত্তর নির্বাচন করো"), optionsHost);
+        const exInput = areaControl(q.explanation, "ব্যাখ্যা (ঐচ্ছিক) — সঠিক উত্তরের ব্যাখ্যা"); exInput.rows = 1;
+        exInput.addEventListener("input", () => q.explanation = exInput.value);
+        addField(card, "ব্যাখ্যা", exInput);
         cards.append(card);
       });
     }
-    const add = makeButton("+ Add Question", "soft", () => { questions.push({ question:"", options:["","","",""], multiple:false, answer:0 }); draw(); });
+    const add = makeButton("+ Add Question", "soft", () => { questions.push({ question:"", options:["","","",""], multiple:false, answer:0, explanation:"" }); draw(); });
     wrap.append(cards, add); draw();
-    return { element: wrap, getQuestions: () => questions.map(q => ({ question:q.question.trim(), options:q.options.map(x => String(x || "").trim()), multiple:!!q.multiple, answer:q.multiple ? q.answer.map(Number) : Number(q.answer) })) };
+    return { element: wrap, getQuestions: () => questions.map(q => ({ question:q.question.trim(), options:q.options.map(x => String(x || "").trim()), multiple:!!q.multiple, answer:q.multiple ? q.answer.map(Number) : Number(q.answer), explanation:(q.explanation || "").trim() })) };
   }
 
   async function openMCQManager(kind, selectedGroup) {
@@ -1414,6 +1418,486 @@
   }
 
 
+  // ---------- OE • Question Paper Builder (SB-style) ----------
+  const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+  const bn = n => String(n).split("").map(c => /\d/.test(c) ? BN_DIGITS[Number(c)] : c).join("");
+  const pqEsc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const PAPER_TEMPLATES = [["classic", "সাদা-কালো ক্লাসিক"], ["band", "রঙিন ব্যান্ড"], ["box", "বক্স হেডার"], ["board", "বোর্ড স্টাইল"], ["side", "সাইড বার"], ["ribbon", "রিবন"], ["frame", "ফ্রেম"]];
+  const PAPER_COLORS = ["#111111", "#1D4ED8", "#2563EB", "#15803D", "#0F766E", "#9F1239", "#7C3AED", "#C2410C"];
+  const PAPER_SETS = ["ক", "খ", "গ", "ঘ"];
+  const PAPER_OPT_LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ"];
+
+  function paperSeed(str) {
+    let h = 2166136261; const s = String(str || "ক");
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function paperShuffle(arr, seed) {
+    const a = arr.slice(); let t = seed >>> 0;
+    const rnd = () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = a[i]; a[i] = a[j]; a[j] = tmp; }
+    return a;
+  }
+  // Set onujayi proshno + option-er krom (seeded — eki set-e eki order).
+  // Set ক = ager krom-i; খ/গ/ঘ = shuffle. Option shob set-ei shuffle hoy.
+  function paperOrderedQuestions(p) {
+    const qs = (p.questions || []).filter(q => q.include !== false);
+    const seed = paperSeed(p.set + "|" + p.examName);
+    const qIdx = p.set === "ক" ? qs.map((q, i) => i) : paperShuffle(qs.map((q, i) => i), seed);
+    return qIdx.map((qi, pos) => {
+      const q = qs[qi];
+      const oIdx = paperShuffle(q.options.map((o, oi) => oi), seed + pos * 97 + 13);
+      const options = oIdx.map(oi => q.options[oi]);
+      const ans = Array.isArray(q.answer) ? q.answer.map(a => oIdx.indexOf(Number(a))) : oIdx.indexOf(Number(q.answer));
+      return { question: q.question, options, answer: ans, multiple: !!q.multiple, explanation: q.explanation || "", source: q.source || "" };
+    });
+  }
+  function paperSubjectName(p) {
+    if (p.kind === "admission") { const s = ADMISSION_SUBJECTS.find(s => s[0] === p.subject); return s ? s[1] : p.subject; }
+    const s = classSubjectOptions(p.classNo, p.groupKey).find(o => o[0] === p.subject);
+    return s ? s[1] : p.subject;
+  }
+  function paperClassLabel(p) {
+    if (p.kind === "admission") { const g = GROUPS.find(g => g[0] === p.groupKey); return "Admission • " + (g ? g[1] : ""); }
+    return (CLASS_NAMES[p.classNo] || ("Class " + p.classNo)) + (p.groupKey ? " • " + ((GROUPS.find(g => g[0] === p.groupKey) || ["", ""])[1]) : "");
+  }
+
+  // Paper-er CSS — preview, print (PDF) ar DOCX — eki string, ek jayga theke.
+  const PAPER_CSS = [
+    ".pq-paper{font-family:'Hind Siliguri','Noto Sans Bengali',sans-serif;color:#111;background:#fff;padding:6mm 8mm;font-size:13px;line-height:1.55;--pq:#111}",
+    ".pq-paper *{box-sizing:border-box}",
+    ".pq-head{text-align:center;border-bottom:2px solid var(--pq);padding-bottom:8px;margin-bottom:12px}",
+    ".pq-head img{height:42px}",
+    ".pq-inst{font-size:20px;font-weight:800;color:var(--pq)}",
+    ".pq-exam{font-weight:800;font-size:16px;margin-top:6px;color:#0B1F4D}",
+    ".pq-sub{font-size:13px;color:#444}",
+    ".pq-meta{display:flex;justify-content:space-between;font-size:12px;margin-top:6px;flex-wrap:wrap;gap:4px 12px}",
+    ".pq-q{margin:10px 0}",
+    ".pq-qtext{font-weight:600}",
+    ".pq-opts{display:grid;gap:4px 14px;margin-top:4px}",
+    ".pq-opts-1{grid-template-columns:1fr}",
+    ".pq-opts-2{grid-template-columns:1fr 1fr}",
+    ".pq-opts-4{grid-template-columns:repeat(4,1fr)}",
+    ".pq-opt{font-size:13px}",
+    ".pq-opt b{color:var(--pq)}",
+    ".pq-correct{color:#15803D;font-weight:700}",
+    ".pq-src{font-size:11px;color:#64748B;background:#F1F5F9;border-radius:6px;padding:1px 6px;display:inline-block;margin-top:3px}",
+    ".pq-exp{font-size:12px;color:#334155;background:#F8FAFC;border-left:3px solid var(--pq);padding:4px 8px;margin-top:4px}",
+    ".pq-key{margin-top:14px;border-top:2px solid var(--pq);padding-top:8px;page-break-before:always}",
+    ".pq-key h3{margin:0 0 6px;color:var(--pq)}",
+    ".pq-key div{font-size:13px;padding:2px 0}",
+    ".pq-band .pq-head{background:var(--pq);color:#fff;border-bottom:none;padding:10px;border-radius:8px}",
+    ".pq-band .pq-head .pq-inst{color:#fff}",
+    ".pq-band .pq-head .pq-sub{color:#E2E8F0}",
+    ".pq-band .pq-head .pq-exam{color:#fff}",
+    ".pq-box .pq-head{border:2px solid var(--pq);border-radius:10px;padding:10px}",
+    ".pq-board{border:3px double var(--pq);padding:8mm 10mm}",
+    ".pq-board .pq-head{border-bottom:3px double var(--pq)}",
+    ".pq-side{border-left:8px solid var(--pq)}",
+    ".pq-ribbon .pq-head{background:linear-gradient(135deg,var(--pq),#7C3AED);color:#fff;border:none;padding:10px;border-radius:0 0 24px 24px}",
+    ".pq-ribbon .pq-head .pq-inst{color:#fff}",
+    ".pq-ribbon .pq-head .pq-sub{color:#E2E8F0}",
+    ".pq-ribbon .pq-head .pq-exam{color:#fff}",
+    ".pq-frame{border:4px solid var(--pq);padding:8mm 9mm}",
+    ".pq-frame .pq-head{border-bottom:1px solid var(--pq)}",
+    "@media print{.pq-paper{padding:0}}"
+  ].join("\n");
+
+  function paperKeyHTML(qs) {
+    let s = '<div class="pq-key"><h3>উত্তরপত্র</h3>';
+    qs.forEach((q, i) => {
+      const ans = Array.isArray(q.answer) ? q.answer.map(a => PAPER_OPT_LETTERS[a]).join(", ") : PAPER_OPT_LETTERS[q.answer];
+      s += "<div>" + bn(i + 1) + ". (" + ans + ")</div>";
+    });
+    return s + "</div>";
+  }
+  function paperHTML(p) {
+    const qs = paperOrderedQuestions(p);
+    const h = p.header;
+    let head = '<div class="pq-head">';
+    if (h.institution) head += '<img src="https://change-makaer-academy.vercel.app/header-logo.png" alt="CMA"><div class="pq-inst">Change Maker Academy</div>';
+    head += '<div class="pq-exam">' + pqEsc(p.examName) + '</div>';
+    if (h.classSubject) head += '<div class="pq-sub">' + pqEsc(paperClassLabel(p)) + ' • ' + pqEsc(paperSubjectName(p)) + (p.chapterName ? ' • ' + pqEsc(p.chapterName) : '') + '</div>';
+    head += '<div class="pq-meta">';
+    if (h.time) head += '<span>সময়: ' + (p.timeH ? bn(p.timeH) + ' ঘণ্টা ' : '') + bn(p.timeM) + ' মিনিট</span>';
+    if (h.marks) head += '<span>পূর্ণমান: ' + bn(p.fullMarks) + '</span>';
+    if (h.set) head += '<span>সেট: ' + p.set + '</span>';
+    if (h.code) head += '<span>বিষয় কোড: ' + pqEsc(String(p.subject || "").toUpperCase()) + '</span>';
+    if (h.source && p.sourceLine) head += '<span>উৎস: ' + pqEsc(p.sourceLine) + '</span>';
+    head += '</div></div>';
+    let body = "";
+    if (p.formatMode === "answers-only") {
+      body += paperKeyHTML(qs);
+    } else {
+      qs.forEach((q, i) => {
+        body += '<div class="pq-q"><div class="pq-qtext">' + bn(i + 1) + '. ' + pqEsc(q.question) + '</div>';
+        const layout = p.optionLayout === "auto" ? (q.options.every(o => (o || "").length <= 28) ? "2" : "1") : p.optionLayout;
+        body += '<div class="pq-opts pq-opts-' + layout + '">';
+        q.options.forEach((o, oi) => {
+          const correct = Array.isArray(q.answer) ? q.answer.includes(oi) : q.answer === oi;
+          body += '<div class="pq-opt' + ((p.formatMode === "with-answers" && correct) ? ' pq-correct' : '') + '">(' + PAPER_OPT_LETTERS[oi] + ') ' + pqEsc(o) + ((p.formatMode === "with-answers" && correct) ? ' ✓' : '') + '</div>';
+        });
+        body += '</div>';
+        if (p.sourceShow && q.source) body += '<span class="pq-src">📌 ' + pqEsc(q.source) + '</span>';
+        if (p.explain && q.explanation) body += '<div class="pq-exp">ব্যাখ্যা: ' + pqEsc(q.explanation) + '</div>';
+        body += '</div>';
+      });
+      if (p.formatMode === "separate") body += paperKeyHTML(qs);
+    }
+    return '<div class="pq-paper pq-' + p.template + '" style="--pq:' + p.color + '">' + head + body + '</div>';
+  }
+
+  function paperFileName(p, ext) {
+    const base = ("CMA-" + p.examName + "-" + (p.kind === "admission" ? "Admission" : "Class" + p.classNo) + "-Set" + p.set).replace(/[^\w\u0980-\u09FF-]+/g, "-").replace(/-+/g, "-");
+    return base + "." + ext;
+  }
+  function printPaper(html, title) {
+    const w = window.open("", "_blank");
+    if (!w) { notify("Popup block hoyeche — browser-e popup allow koro, tarpor abar chapo.", "err"); return; }
+    w.document.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + pqEsc(title) + "</title><style>@page{size:A4;margin:14mm}body{margin:0}" + PAPER_CSS + "</style></head><body>" + html + "</body></html>");
+    w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+  }
+  function downloadDoc(html, filename) {
+    const doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + pqEsc(filename) + '</title><style>' + PAPER_CSS + '</style></head><body>' + html + '</body></html>';
+    const blob = new Blob(["﻿", doc], { type: "application/msword" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  let pptxGenPromise = null;
+  function loadPptxGen() {
+    if (window.PptxGenJS) return Promise.resolve(window.PptxGenJS);
+    if (!pptxGenPromise) {
+      pptxGenPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
+        s.onload = () => resolve(window.PptxGenJS);
+        s.onerror = () => reject(new Error("PptxGenJS load hoy nai — net check koro."));
+        document.head.appendChild(s);
+      });
+    }
+    return pptxGenPromise;
+  }
+  async function downloadSlides(p) {
+    const PptxGenJS = await loadPptxGen();
+    const qs = paperOrderedQuestions(p);
+    const pptx = new PptxGenJS();
+    pptx.defineLayout({ name: "WIDE", width: 13.33, height: 7.5 }); pptx.layout = "WIDE";
+    const title = pptx.addSlide();
+    title.background = { color: p.color.replace("#", "") };
+    title.addText("Change Maker Academy", { x: 0.5, y: 0.6, w: 12.33, fontSize: 20, color: "FFFFFF", bold: true });
+    title.addText(p.examName, { x: 0.5, y: 1.6, w: 12.33, fontSize: 36, color: "FFFFFF", bold: true });
+    title.addText(paperClassLabel(p) + " • " + paperSubjectName(p) + (p.chapterName ? " • " + p.chapterName : ""), { x: 0.5, y: 2.8, w: 12.33, fontSize: 18, color: "FFFFFF" });
+    title.addText("সময়: " + (p.timeH ? p.timeH + " ঘণ্টা " : "") + p.timeM + " মিনিট   •   পূর্ণমান: " + p.fullMarks + "   •   সেট: " + p.set, { x: 0.5, y: 3.6, w: 12.33, fontSize: 16, color: "FFFFFF" });
+    qs.forEach((q, i) => {
+      const s = pptx.addSlide();
+      s.addText("প্রশ্ন " + (i + 1), { x: 0.5, y: 0.4, w: 12.33, fontSize: 16, color: p.color.replace("#", ""), bold: true });
+      s.addText(q.question, { x: 0.5, y: 0.9, w: 12.33, fontSize: 24, bold: true });
+      const lines = q.options.map((o, oi) => {
+        const correct = Array.isArray(q.answer) ? q.answer.includes(oi) : q.answer === oi;
+        return { text: "(" + PAPER_OPT_LETTERS[oi] + ") " + o + ((p.formatMode === "with-answers" && correct) ? " ✓" : ""), options: { color: (p.formatMode === "with-answers" && correct) ? "15803D" : "111111", bold: (p.formatMode === "with-answers" && correct) } };
+      });
+      s.addText(lines, { x: 0.7, y: 2.2, w: 12, fontSize: 20, lineSpacingMultiple: 1.6 });
+      if (p.explain && q.explanation) s.addText("ব্যাখ্যা: " + q.explanation, { x: 0.5, y: 6.4, w: 12.33, fontSize: 14, color: "475569" });
+    });
+    if (p.formatMode === "separate" || p.formatMode === "answers-only") {
+      const k = pptx.addSlide();
+      k.addText("উত্তরপত্র", { x: 0.5, y: 0.4, w: 12.33, fontSize: 28, color: p.color.replace("#", ""), bold: true });
+      const rows = qs.map((q, i) => (i + 1) + ". (" + (Array.isArray(q.answer) ? q.answer.map(a => PAPER_OPT_LETTERS[a]).join(", ") : PAPER_OPT_LETTERS[q.answer]) + ")");
+      k.addText(rows.join("\n"), { x: 0.7, y: 1.2, w: 12, fontSize: 18, lineSpacingMultiple: 1.5 });
+    }
+    await pptx.writeFile({ fileName: paperFileName(p, "pptx") });
+  }
+
+  async function openPaperBuilder() {
+    const p = {
+      kind: "class", format: "pdf", classNo: "8", groupKey: "", subject: "", chapter: "", chapterName: "",
+      examName: "ক্লাস টেস্ট", sourceLine: "", questions: [], postId: null,
+      timeH: 0, timeM: 20, fullMarks: 0,
+      header: { institution: true, classSubject: true, time: true, marks: true, set: true, code: true, source: true },
+      template: "classic", color: "#111111",
+      formatMode: "questions", sourceShow: true, optionLayout: "auto", set: "ক", explain: false
+    };
+    let step = 1;
+    const editor = questionEditor([]);
+    let bank = [], bankSel = new Set(), bankLoadedFor = "";
+    setWorkspace("OE • প্রশ্ন বানান", "প্রশ্নপত্র বানাও — PDF/DOCX/স্লাইড ডাউনলোড + Online Exam-এ আপলোড।");
+    const host = $("workspace");
+    goUp = () => { if (step > 1) { step--; render(); } else openDashboard(); };
+    function stepsBar() {
+      const names = ["১. বানান", "২. প্রশ্ন", "৩. ডিজাইন", "৪. ফরম্যাট", "৫. প্রিভিউ"];
+      const bar = el("div", "pq-steps");
+      names.forEach((n, i) => {
+        const c = el("div", "pq-step" + (i + 1 === step ? " on" : (i + 1 < step ? " done" : "")), n);
+        if (i + 1 < step) { c.style.cursor = "pointer"; c.addEventListener("click", () => { step = i + 1; render(); }); }
+        bar.append(c);
+      });
+      return bar;
+    }
+    function segRow(label, options, current, onPick) {
+      const wrap = el("div");
+      wrap.append(el("div", "tiny", label));
+      const row = el("div", "pq-seg");
+      options.forEach(([v, t]) => row.append(makeButton(t, v === current ? "" : "ghost", () => onPick(v))));
+      wrap.append(row); return wrap;
+    }
+    function render() {
+      host.innerHTML = "";
+      host.append(stepsBar());
+      if (step === 1) renderStep1();
+      else if (step === 2) renderStep2();
+      else if (step === 3) renderStep3();
+      else if (step === 4) renderStep4();
+      else renderStep5();
+    }
+
+    function renderStep1() {
+      const body = el("div"); host.append(body);
+      body.append(el("h3", "", "⚡ এখনই প্রশ্ন বানান"));
+      body.append(segRow("কী বানাবেন", [["pdf", "📄 PDF"], ["docx", "📝 DOCX"], ["slides", "🖥️ স্লাইড"]], p.format, v => { p.format = v; render(); }));
+      body.append(segRow("কোন পরীক্ষা", [["class", "Class 6–12"], ["admission", "Admission"]], p.kind, v => { p.kind = v; p.subject = ""; p.groupKey = ""; render(); }));
+      if (p.kind === "class") {
+        const cls = addField(body, "শ্রেণি", selectControl(Object.entries(CLASS_NAMES), p.classNo, false));
+        cls.addEventListener("change", () => { p.classNo = cls.value; p.groupKey = ""; p.subject = ""; render(); });
+        const needsGroup = Number(p.classNo) >= 9;
+        const grp = addField(body, "বিভাগ (Class 9–12)", selectControl([["", "গ্রুপ নির্বাচন করো"], ...GROUPS], p.groupKey));
+        grp.disabled = !needsGroup;
+        grp.addEventListener("change", () => { p.groupKey = grp.value; p.subject = ""; render(); });
+        const subj = addField(body, "বিষয়", selectControl(classSubjectOptions(p.classNo, p.groupKey), p.subject));
+        subj.addEventListener("change", () => { p.subject = subj.value; });
+      } else {
+        const grp = addField(body, "Select Group", selectControl(GROUPS, p.groupKey));
+        grp.addEventListener("change", () => { p.groupKey = grp.value; p.subject = ""; render(); });
+        const opts = ADMISSION_SUBJECTS.filter(s => s[2] === "all" || s[2] === p.groupKey).map(s => [s[0], s[1]]);
+        const subj = addField(body, "Select Subject", selectControl(opts, p.subject));
+        subj.addEventListener("change", () => { p.subject = subj.value; });
+      }
+      const ch = addField(body, "Chapter Number", textControl(p.chapter, "যেমন: ১"));
+      ch.addEventListener("input", () => { p.chapter = ch.value; });
+      const chn = addField(body, "Chapter Name", textControl(p.chapterName, "অধ্যায়ের নাম"));
+      chn.addEventListener("input", () => { p.chapterName = chn.value; });
+      const ex = addField(body, "পরীক্ষার নাম", textControl(p.examName, "যেমন: ক্লাস টেস্ট"));
+      ex.addEventListener("input", () => { p.examName = ex.value; });
+      const actions = el("div", "actions");
+      actions.append(makeButton("অধ্যায় বেছে প্রশ্ন বানান →", "full", async () => {
+        if (!p.subject) return notify("বিষয় নির্বাচন করো।", "err");
+        if (p.kind === "class" && Number(p.classNo) >= 9 && !p.groupKey) return notify("Class 9–12-এর জন্য বিভাগ নির্বাচন করো।", "err");
+        if (p.kind === "admission" && !p.groupKey) return notify("Admission-এর জন্য গ্রুপ নির্বাচন করো।", "err");
+        if (!p.chapter.trim() || !p.chapterName.trim()) return notify("Chapter number আর নাম দাও।", "err");
+        if (!p.examName.trim()) return notify("পরীক্ষার নাম দাও।", "err");
+        step = 2; await loadBank(); render();
+      }));
+      actions.append(makeButton("আগের প্রশ্নপত্র দেখো / এডিট করো", "ghost full", () => openMCQManager(p.kind)));
+      body.append(actions);
+    }
+
+    async function loadBank() {
+      const key = p.kind + "|" + p.subject + "|" + p.chapter;
+      if (bankLoadedFor === key) return;
+      bankLoadedFor = key; bank = []; bankSel = new Set();
+      const table = p.kind === "admission" ? "admission_mcq_posts" : "class_prep_mcq_posts";
+      const { data, error } = await db().from(table).select("id,title,subject,chapter,chapter_name,questions").eq("subject", p.subject);
+      if (error) { notify("ব্যাংক লোড হয়নি: " + error.message, "err"); return; }
+      (data || []).forEach(row => {
+        (row.questions || []).forEach((q, qi) => {
+          if (!q.question || !Array.isArray(q.options)) return;
+          bank.push({ key: row.id + ":" + qi, question: q.question, options: q.options.slice(), multiple: !!q.multiple, answer: q.answer, explanation: q.explanation || "", source: row.chapter_name || row.title || "", include: true });
+        });
+      });
+    }
+
+    function renderStep2() {
+      const body = el("div"); host.append(body);
+      body.append(el("h3", "", "প্রশ্ন বাছাই"));
+      body.append(el("p", "tiny", paperClassLabel(p) + " • " + paperSubjectName(p) + (p.chapterName ? " • " + p.chapterName : "") + " — ব্যাংকে " + bn(bank.length) + "টি প্রশ্ন আছে।"));
+      const countLine = el("p", "tiny", "");
+      const search = textControl("", "🔍 প্রশ্নের লেখা দিয়ে খুঁজুন");
+      const tools = el("div", "actions");
+      const allBtn = makeButton("সব বাছাই", "soft", () => { bank.forEach(q => bankSel.add(q.key)); drawBank(search.value); updateCount(); });
+      const autoN = textControl("10", "সংখ্যা", "number"); autoN.style.maxWidth = "90px";
+      const autoBtn = makeButton("⚡ অটো বাছাই", "soft", () => {
+        const n = Math.max(1, Number(autoN.value) || 0);
+        paperShuffle(bank.filter(q => !bankSel.has(q.key)), Date.now() % 100000).slice(0, n).forEach(q => bankSel.add(q.key));
+        drawBank(search.value); updateCount();
+      });
+      tools.append(allBtn, autoN, autoBtn);
+      const listHost = el("div");
+      function updateCount() {
+        const fresh = editor.getQuestions().filter(q => q.question.trim()).length;
+        countLine.textContent = "নির্বাচিত: " + bn(bankSel.size) + "টি ব্যাংক প্রশ্ন" + (fresh ? " + " + bn(fresh) + "টি নতুন প্রশ্ন" : "") + " • মোট " + bn(bankSel.size + fresh) + "টি";
+      }
+      function drawBank(filter) {
+        listHost.innerHTML = "";
+        const shown = bank.filter(q => !filter || q.question.toLowerCase().includes(filter.toLowerCase()));
+        if (!shown.length) { listHost.append(el("div", "empty", bank.length ? "খুঁজে কিছু মিললো না।" : "এই বিষয়ে ব্যাংকে এখনো কোনো প্রশ্ন নেই — নিচে নতুন প্রশ্ন যোগ করো।")); return; }
+        shown.forEach(q => {
+          const row = el("div", "pq-bank-row");
+          const top = el("label", "checkrow");
+          const cb = el("input"); cb.type = "checkbox"; cb.checked = bankSel.has(q.key);
+          cb.addEventListener("change", () => { if (cb.checked) bankSel.add(q.key); else bankSel.delete(q.key); updateCount(); });
+          top.append(cb, document.createTextNode(" " + q.question));
+          row.append(top);
+          const opts = el("div", "pq-opts pq-opts-2");
+          q.options.forEach((o, oi) => {
+            const correct = Array.isArray(q.answer) ? q.answer.includes(oi) : q.answer === oi;
+            opts.append(el("div", "pq-opt" + (correct ? " pq-correct" : ""), "(" + PAPER_OPT_LETTERS[oi] + ") " + o + (correct ? " ✓" : "")));
+          });
+          row.append(opts);
+          if (q.source) row.append(el("span", "pq-src", "📌 " + q.source));
+          listHost.append(row);
+        });
+      }
+      search.addEventListener("input", () => drawBank(search.value));
+      body.append(countLine, search, tools, listHost);
+      drawBank("");
+      body.append(el("h3", "", "নতুন প্রশ্ন যোগ করো"));
+      body.append(el("p", "tiny", "বর্তমান system-ই — এখানে প্রশ্ন লিখো, অপশন দাও, সঠিক উত্তর চিহ্নিত করো।"));
+      body.append(editor.element);
+      updateCount();
+      const actions = el("div", "actions");
+      actions.append(makeButton("← আগের ধাপ", "ghost", () => { step = 1; render(); }));
+      actions.append(makeButton("ডিজাইন →", "", () => {
+        const fresh = editor.getQuestions();
+        for (let i = 0; i < fresh.length; i++) {
+          const q = fresh[i];
+          if (!q.question || q.options.some(x => !x)) return notify("নতুন প্রশ্ন " + bn(i + 1) + "-এর প্রশ্ন ও সব অপশন পূরণ করো।", "err");
+          const answers = Array.isArray(q.answer) ? q.answer : [q.answer];
+          if (!answers.length || answers.some(x => !Number.isInteger(x) || x < 0 || x >= q.options.length)) return notify("নতুন প্রশ্ন " + bn(i + 1) + "-এর সঠিক উত্তর নির্বাচন করো।", "err");
+        }
+        p.questions = [...bank.filter(q => bankSel.has(q.key)), ...fresh.map(q => ({ ...q, source: "নতুন প্রশ্ন", include: true }))];
+        if (!p.questions.length) return notify("অন্তত ১টি প্রশ্ন বাছাই করো বা নতুন প্রশ্ন যোগ করো।", "err");
+        if (!p.fullMarks) p.fullMarks = p.questions.length;
+        step = 3; render();
+      }));
+      body.append(actions);
+    }
+
+    function renderStep3() {
+      const body = el("div"); host.append(body);
+      body.append(el("h3", "", "🎨 ডিজাইন বাছাই"));
+      const h = addField(body, "ঘণ্টা", textControl(p.timeH, "0", "number"));
+      h.addEventListener("input", () => { p.timeH = Number(h.value) || 0; });
+      const m = addField(body, "মিনিট", textControl(p.timeM, "20", "number"));
+      m.addEventListener("input", () => { p.timeM = Number(m.value) || 0; });
+      const fm = addField(body, "পূর্ণমান", textControl(p.fullMarks, "প্রশ্ন সংখ্যা", "number"));
+      fm.addEventListener("input", () => { p.fullMarks = Number(fm.value) || 0; });
+      body.append(el("h3", "", "হেডারে কী থাকবে"));
+      [["institution", "প্রতিষ্ঠানের নাম"], ["classSubject", "শ্রেণি / বিষয়"], ["time", "সময়"], ["marks", "পূর্ণমান"], ["set", "সেট"], ["code", "বিষয় কোড"], ["source", "উৎস (বোর্ড/সাল)"]].forEach(([k, label]) => {
+        const c = checkboxLine(label, p.header[k]);
+        c.input.addEventListener("change", () => { p.header[k] = c.input.checked; });
+        body.append(c.line);
+      });
+      const src = addField(body, "উৎস (বোর্ড/সাল)", textControl(p.sourceLine, "যেমন: ঢাকা বোর্ড ২০২৪"));
+      src.addEventListener("input", () => { p.sourceLine = src.value; });
+      body.append(el("h3", "", "ডিজাইন (PDF আর DOCX দুটোতেই একই)"));
+      const grid = el("div", "pq-tpl-grid");
+      PAPER_TEMPLATES.forEach(([key, name]) => {
+        const card = el("div", "pq-tpl-card" + (p.template === key ? " on" : ""));
+        card.append(el("div", "mock"), el("small", "", name));
+        card.addEventListener("click", () => { p.template = key; render(); });
+        grid.append(card);
+      });
+      body.append(grid);
+      body.append(el("h3", "", "রং (হেডার, বর্ডার, প্রশ্নের নম্বর)"));
+      const sw = el("div", "pq-swatches");
+      PAPER_COLORS.forEach(c => {
+        const s = el("div", "pq-sw" + (p.color === c ? " on" : ""), p.color === c ? "✓" : "");
+        s.style.background = c;
+        s.addEventListener("click", () => { p.color = c; render(); });
+        sw.append(s);
+      });
+      body.append(sw);
+      const actions = el("div", "actions");
+      actions.append(makeButton("← আগের ধাপ", "ghost", () => { step = 2; render(); }));
+      actions.append(makeButton("ফরম্যাট →", "", () => { step = 4; render(); }));
+      body.append(actions);
+    }
+
+    function renderStep4() {
+      const body = el("div"); host.append(body);
+      body.append(el("h3", "", "🧩 প্রশ্ন ফরম্যাটিং"));
+      body.append(segRow("প্রশ্ন ও উত্তর", [["questions", "শুধু প্রশ্ন"], ["with-answers", "উত্তরসহ প্রশ্ন"], ["answers-only", "শুধু উত্তর"], ["separate", "প্রশ্ন + আলাদা উত্তরপত্র"]], p.formatMode, v => { p.formatMode = v; render(); }));
+      body.append(segRow("উৎস", [["show", "উৎসসহ"], ["hide", "উৎস ছাড়া"]], p.sourceShow ? "show" : "hide", v => { p.sourceShow = v === "show"; render(); }));
+      body.append(segRow("অপশন সাজানো (MCQ)", [["auto", "অটো"], ["4", "৪ কলাম"], ["2", "২ কলাম"], ["1", "১ কলাম"]], p.optionLayout, v => { p.optionLayout = v; render(); }));
+      body.append(segRow("সেট (প্রতি সেটে প্রশ্ন ও অপশনের ক্রম আলাদা)", PAPER_SETS.map(s => [s, s]), p.set, v => { p.set = v; render(); }));
+      const ex = checkboxLine("প্রশ্নের নিচে ব্যাখ্যা দেখাও", p.explain);
+      ex.input.addEventListener("change", () => { p.explain = ex.input.checked; });
+      body.append(ex.line);
+      const actions = el("div", "actions");
+      actions.append(makeButton("← আগের ধাপ", "ghost", () => { step = 3; render(); }));
+      actions.append(makeButton("✓ প্রিভিউ দেখুন →", "", () => { step = 5; render(); }));
+      body.append(actions);
+    }
+
+    function renderStep5() {
+      if (!document.getElementById("pq-style")) {
+        const st = document.createElement("style"); st.id = "pq-style"; st.textContent = PAPER_CSS; document.head.appendChild(st);
+      }
+      const body = el("div"); host.append(body);
+      body.append(el("h3", "", "প্রিভিউ — " + p.examName + " (" + bn(p.questions.length) + "টি প্রশ্ন)"));
+      if (p.postId) {
+        const ok = el("div", "notice", "✓ Online Exam-এ আপলোড হয়েছে — " + paperClassLabel(p) + " • " + paperSubjectName(p) + "। আবার আপলোড করলে একই পোস্ট আপডেট হবে।");
+        body.append(ok);
+        const okActs = el("div", "actions");
+        okActs.append(makeButton("প্রশ্নপত্র দেখো", "ghost", () => openMCQManager(p.kind)));
+        okActs.append(makeButton("আরেকটা বানাও", "soft", () => openPaperBuilder()));
+        body.append(okActs);
+      }
+      const wrap = el("div", "pq-preview-wrap");
+      wrap.innerHTML = paperHTML(p);
+      body.append(wrap);
+      const actions = el("div", "pq-actions");
+      const dlLabel = p.format === "pdf" ? "⬇ PDF ডাউনলোড" : p.format === "docx" ? "⬇ DOCX ডাউনলোড" : "⬇ স্লাইড ডাউনলোড";
+      actions.append(makeButton("← ফরম্যাট", "ghost", () => { step = 4; render(); }));
+      actions.append(makeButton(dlLabel, "", async () => {
+        const html = paperHTML(p);
+        if (p.format === "pdf") printPaper(html, p.examName);
+        else if (p.format === "docx") { downloadDoc(html, paperFileName(p, "doc")); notify("DOCX ডাউনলোড হচ্ছে।", "ok"); }
+        else {
+          try { await downloadSlides(p); notify("স্লাইড ডাউনলোড হচ্ছে।", "ok"); }
+          catch (e) { notify("স্লাইড হয়নি: " + e.message, "err"); }
+        }
+      }));
+      const upBtn = makeButton(p.postId ? "⬆ আবার আপলোড — আপডেট করো" : "⬆ Upload — Online Exam-এ পাঠাও", "", async () => {
+        upBtn.disabled = true;
+        try { await uploadPaper(p); render(); }
+        catch (e) { notify("আপলোড হয়নি: " + e.message, "err"); upBtn.disabled = false; }
+      });
+      actions.append(upBtn);
+      body.append(actions);
+    }
+
+    async function uploadPaper(p) {
+      const qs = (p.questions || []).filter(q => q.include !== false).map(q => ({
+        question: q.question, options: q.options, multiple: !!q.multiple, answer: q.answer,
+        ...(q.explanation ? { explanation: q.explanation } : {})
+      }));
+      if (!qs.length) throw new Error("কোনো প্রশ্ন নেই।");
+      const totalMin = Math.max(1, (Number(p.timeH) || 0) * 60 + (Number(p.timeM) || 0));
+      const row = {
+        title: p.examName.trim(), caption: (p.chapterName || "") + " • " + paperSubjectName(p),
+        subject: p.subject, chapter: String(p.chapter || "").trim(), chapter_name: p.chapterName.trim(),
+        duration: totalMin, questions: qs, image_url: "header-logo.png", sort_order: 0, is_active: true
+      };
+      if (p.kind === "admission") row.group_key = p.groupKey;
+      else { row.program = "class-" + p.classNo; row.class_no = Number(p.classNo); row.group_key = p.groupKey || null; }
+      const table = p.kind === "admission" ? "admission_mcq_posts" : "class_prep_mcq_posts";
+      let result;
+      if (p.postId) result = await db().from(table).update(row).eq("id", p.postId);
+      else result = await db().from(table).insert(row).select("id").single();
+      if (result.error) throw result.error;
+      if (!p.postId && result.data && result.data.id) p.postId = result.data.id;
+      if (window.CMAPushBroadcast) {
+        window.CMAPushBroadcast.fromSave({ table, title: row.title, isNew: !p.postId }).then(function (r) {
+          if (r && !r.ok && !r.skipped && !r.deduped) notify("Save hoyeche, kintu notification jayni: " + pushFailReason(r.reason), "error");
+        });
+      }
+      notify("Online Exam-এ গেছে — " + paperClassLabel(p) + " • " + paperSubjectName(p) + " (" + bn(qs.length) + "টি প্রশ্ন)।", "ok");
+    }
+
+    render();
+  }
+
   // ---------- Shared helpers ----------
   function printWindow(title, bodyHTML) {
     const w = window.open("", "_blank");
@@ -1651,7 +2135,7 @@
     if(key==="go-video")openVideoManagement();
     if(key==="dashboard")openDashboard();
     if(key==="management")openManagement();
-    if(key==="oe")openMCQManager("class");
+    if(key==="oe")openPaperBuilder();
     if(key==="coaching")openCoaching();
     if(key==="banners")openBanners();
     if(key==="class-exams")openMCQManager("class");
@@ -1672,7 +2156,7 @@
     if(key==="go-video")openVideoManagement();
     if(key==="dashboard")openDashboard();
     if(key==="management")openManagement();
-    if(key==="oe")openMCQManager("class");
+    if(key==="oe")openPaperBuilder();
     if(key==="coaching")openCoaching();
     if(key==="banners")openBanners();
     if(key==="class-exams")openMCQManager("class");
