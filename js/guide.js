@@ -128,6 +128,8 @@
         item.chapters = (chapters || []).map(norm);
       } catch (_) { item.chapters = []; }
     }
+    // Post-er nijer PDF thakle upore akta PDF card dekhay — chaple viewer + Download khule
+    if (p.pdf) p.items.unshift({ id: "post-pdf", title: "📄 PDF — " + p.title, desc: "সম্পূর্ণ গাইডটি দেখো ও ডাউনলোড করো।", image: p.image, pdf: p.pdf, chapters: [] });
     return p;
   }
   function loading(root) { const d = el("div", "gd-status", "লোড হচ্ছে..."); root.append(d); return d; }
