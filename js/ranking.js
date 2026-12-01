@@ -1,0 +1,318 @@
+// ==================================================
+// CHANGE MAKER ACADEMY — RANKING (homepage bottom nav)
+// Page: ?page=ranking
+// Shurote 2 ta bar: Select Class + Select Subject.
+// Niche Top 3 podium (bam-e 2, majhkhane 1, dan-e 3) — profile
+// pic + point; click korle community profile-e jabe.
+// Tar niche baki ra position-wise list-e: profile pic,
+// community user ID, point.
+//
+// Point (redeem point NA — eta alada, background-e chola
+// ranking point): exam percent / 100. 100% = 1.00, 60% = 0.60.
+// Proti student-er proti subject-e SHERA result dhora hoy.
+// Point shoman hole je KOM shomoy-e shesh korse she age.
+// Data ashe ranking Edge Function theke (service role diye
+// cma_exam_results + cma_community_profiles pore).
+// ==================================================
+(function () {
+  "use strict";
+
+  var SUPABASE_URL = "https://egldvxcwtdpqbjreojsq.supabase.co";
+  var ANON_KEY = "sb_publishable_5PuGPLVHz9J6oy5aKdgnYg_hsJDg6T8";
+  var FN_URL = SUPABASE_URL + "/functions/v1/ranking";
+
+  // Class-wise subject (Bengali nam) — admin-er CLASS_SUBJECTS
+  // thekei neowa. "11" mane একাদশ–দ্বাদশ (Class 12-o eikhanei).
+  var CLASS_SUBJECTS = {
+    "6": [["bangla", "বাংলা"], ["english", "ইংরেজি"], ["math", "গণিত"], ["science", "বিজ্ঞান"], ["bgs", "বাংলাদেশ ও বিশ্বপরিচয়"], ["ict", "তথ্য ও যোগাযোগ প্রযুক্তি"], ["religion", "ধর্ম ও নৈতিক শিক্ষা"], ["physical-education", "শারীরিক শিক্ষা ও স্বাস্থ্য"], ["work-life", "কর্ম ও জীবনমুখী শিক্ষা"], ["agriculture", "কৃষিশিক্ষা"], ["home-science", "গার্হস্থ্যবিজ্ঞান"], ["arts-crafts", "চারু ও কারুকলা"]],
+    "9": [["bangla", "বাংলা"], ["english", "ইংরেজি"], ["general-math", "সাধারণ গণিত"], ["religion", "ধর্ম ও নৈতিক শিক্ষা"], ["ict", "তথ্য ও যোগাযোগ প্রযুক্তি"], ["career-education", "ক্যারিয়ার শিক্ষা"], ["physical-education", "শারীরিক শিক্ষা, স্বাস্থ্যবিজ্ঞান ও খেলাধুলা"], ["physics", "পদার্থবিজ্ঞান"], ["chemistry", "রসায়ন"], ["biology", "জীববিজ্ঞান"], ["higher-math", "উচ্চতর গণিত"], ["bangladesh-global-studies", "বাংলাদেশ ও বিশ্বপরিচয়"], ["business-entrepreneurship", "ব্যবসায় উদ্যোগ"], ["accounting", "হিসাববিজ্ঞান"], ["finance-banking", "ফিন্যান্স ও ব্যাংকিং"], ["history", "বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা"], ["geography", "ভূগোল ও পরিবেশ"], ["economics", "অর্থনীতি"], ["civics", "পৌরনীতি ও নাগরিকতা"], ["general-science", "সাধারণ বিজ্ঞান"], ["agriculture", "কৃষিশিক্ষা"], ["home-science", "গার্হস্থ্যবিজ্ঞান"], ["arts-crafts", "চারু ও কারুকলা"], ["music", "সংগীত"]],
+    "11": [["bangla", "বাংলা"], ["english", "ইংরেজি"], ["ict", "তথ্য ও যোগাযোগ প্রযুক্তি"], ["physics", "পদার্থবিজ্ঞান"], ["chemistry", "রসায়ন"], ["biology", "জীববিজ্ঞান"], ["higher-math", "উচ্চতর গণিত"], ["business-management", "ব্যবসায় সংগঠন ও ব্যবস্থাপনা"], ["accounting", "হিসাববিজ্ঞান"], ["finance-banking", "ফিন্যান্স, ব্যাংকিং ও বিমা"], ["production-marketing", "উৎপাদন ব্যবস্থাপনা ও বিপণন"], ["tourism-hospitality", "পর্যটন ও আতিথেয়তা"], ["human-resource", "মানবসম্পদ ব্যবস্থাপনা"], ["history", "ইতিহাস"], ["islamic-history", "ইসলামের ইতিহাস ও সংস্কৃতি"], ["civics", "পৌরনীতি ও সুশাসন"], ["economics", "অর্থনীতি"], ["logic", "যুক্তিবিদ্যা"], ["sociology", "সমাজবিজ্ঞান"], ["social-work", "সমাজকর্ম"], ["islamic-studies", "ইসলাম শিক্ষা"], ["anthropology", "নৃবিজ্ঞান"], ["geography", "ভূগোল"], ["psychology", "মনোবিজ্ঞান"], ["statistics", "পরিসংখ্যান"], ["agriculture", "কৃষিশিক্ষা"], ["home-science", "গার্হস্থ্য বিজ্ঞান"], ["soil-science", "মৃত্তিকা বিজ্ঞান"], ["engineering-drawing", "প্রকৌশল অঙ্কন"], ["fine-arts", "চারুকলা"], ["sports", "ক্রীড়া"]]
+  };
+  CLASS_SUBJECTS["7"] = CLASS_SUBJECTS["6"];
+  CLASS_SUBJECTS["8"] = CLASS_SUBJECTS["6"];
+  CLASS_SUBJECTS["10"] = CLASS_SUBJECTS["9"];
+  CLASS_SUBJECTS["12"] = CLASS_SUBJECTS["11"];
+
+  var CLASS_NAMES = {
+    "6": "ষষ্ঠ শ্রেণি", "7": "সপ্তম শ্রেণি", "8": "অষ্টম শ্রেণি",
+    "9": "নবম শ্রেণি", "10": "দশম শ্রেণি",
+    "11": "একাদশ–দ্বাদশ শ্রেণি", "12": "দ্বাদশ শ্রেণি"
+  };
+
+  // ---------- styles ----------
+  var css = document.createElement("style");
+  css.textContent = [
+    ".rk-back{display:inline-flex;align-items:center;color:#C92A44;font-weight:800;text-decoration:none;margin-bottom:12px}",
+    ".rk-head h1{margin:0 0 6px;font-size:26px;font-weight:800;color:#1a2238;line-height:1.3}",
+    ".rk-head p{margin:0 0 16px;color:#6b7482;font-size:14.5px;line-height:1.6}",
+    ".rk-filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}",
+    ".rk-filters label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#1a2238}",
+    ".rk-filters select{height:48px;border-radius:12px;border:1.5px solid #f3dcdf;background:#fff;font:inherit;font-size:15px;color:#1a2238;padding:0 12px;outline:0}",
+    ".rk-filters select:focus{border-color:#C92A44}",
+    ".rk-status{text-align:center;color:#6b7482;font-weight:700;padding:26px 10px;background:#fff;border:1px dashed #f1b0b6;border-radius:18px}",
+    ".rk-podium{display:flex;gap:10px;align-items:flex-end;margin:0 0 20px}",
+    ".rk-podium-card{flex:1;display:block;text-decoration:none;color:#1a2238;background:#fff;border-radius:18px;padding:16px 8px 14px;text-align:center;box-shadow:0 14px 34px -16px rgba(64,56,140,.32),0 2px 6px rgba(64,56,140,.06)}",
+    ".rk-podium-card:active{transform:scale(.98)}",
+    ".rk-first{border-top:4px solid #F5B301;padding-top:22px;padding-bottom:20px}",
+    ".rk-second{border-top:4px solid #CBD5E1}",
+    ".rk-third{border-top:4px solid #D97706}",
+    ".rk-rank{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#C92A44;color:#fff;font-size:14px;font-weight:800;margin-bottom:8px}",
+    ".rk-first .rk-rank{background:#F5B301;color:#1a2238}",
+    ".rk-ava{display:block;width:64px;height:64px;border-radius:50%;object-fit:cover;margin:0 auto 8px;background:#f6e9eb}",
+    ".rk-first .rk-ava{width:78px;height:78px}",
+    ".rk-ava-fallback{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;margin:0 auto 8px;background:#C92A44;color:#fff;font-size:26px;font-weight:800}",
+    ".rk-first .rk-ava-fallback{width:78px;height:78px;font-size:32px}",
+    ".rk-name{font-size:14.5px;font-weight:800;line-height:1.35;margin-bottom:2px;word-break:break-word}",
+    ".rk-first .rk-name{font-size:16px}",
+    ".rk-id{font-size:12px;color:#6b7482;margin-bottom:6px}",
+    ".rk-point{font-size:22px;font-weight:800;color:#C92A44;line-height:1}",
+    ".rk-first .rk-point{font-size:26px}",
+    ".rk-point small{display:block;font-size:11px;color:#6b7482;font-weight:700;margin-top:3px}",
+    ".rk-time{font-size:12px;color:#6b7482;margin-top:5px}",
+    ".rk-sec-title{font-size:17px;font-weight:800;color:#1a2238;margin:0 0 10px}",
+    ".rk-list{display:grid;gap:10px}",
+    ".rk-row{display:flex;align-items:center;gap:12px;text-decoration:none;color:#1a2238;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 22px -16px rgba(64,56,140,.35)}",
+    ".rk-row:active{transform:scale(.99)}",
+    ".rk-pos{flex:none;width:30px;text-align:center;font-size:16px;font-weight:800;color:#6b7482}",
+    ".rk-row .rk-ava,.rk-row .rk-ava-fallback{width:46px;height:46px;margin:0;flex:none;font-size:18px}",
+    ".rk-row-body{flex:1;min-width:0}",
+    ".rk-row-body .rk-name{font-size:15px;margin-bottom:1px}",
+    ".rk-row-body .rk-id{margin-bottom:0}",
+    ".rk-row-point{text-align:right;flex:none}",
+    ".rk-row-point b{display:block;font-size:18px;color:#C92A44}",
+    ".rk-row-point span{font-size:11.5px;color:#6b7482}"
+  ].join("\n");
+  document.head.appendChild(css);
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function fmtTime(s) {
+    s = Math.max(0, Math.round(Number(s) || 0));
+    if (s < 60) return s + "s";
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + "m " + (r < 10 ? "0" + r : r) + "s";
+  }
+  function pointText(p) {
+    return (Number(p) || 0).toFixed(2);
+  }
+  function profileUrl(userId) {
+    return "./?page=community-profile&userId=" + encodeURIComponent(userId);
+  }
+  function avatarNode(entry, cls) {
+    var initial = String(entry.name || "S").trim().charAt(0) || "S";
+    if (entry.avatar) {
+      var img = el("img", cls || "rk-ava");
+      img.src = entry.avatar;
+      img.alt = entry.name || "";
+      img.loading = "lazy";
+      img.onerror = function () {
+        var fb = el("div", cls || "rk-ava-fallback", initial.toUpperCase());
+        if (img.parentNode) img.parentNode.replaceChild(fb, img);
+      };
+      return img;
+    }
+    return el("div", cls || "rk-ava-fallback", initial.toUpperCase());
+  }
+
+  // ---------- bottom-nav Ranking button chalu koro ----------
+  // index.html 13MB howay edit kora jay na — tai JS diye
+  // data-cma-unavailable soriye ?page=ranking bosano hoy.
+  function enableNav() {
+    var a = document.querySelector('a[data-nav="ranking"]');
+    if (!a) return;
+    a.removeAttribute("data-cma-unavailable");
+    a.setAttribute("href", "?page=ranking");
+  }
+  enableNav();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enableNav);
+  }
+
+  var state = { classNo: "", subject: "" };
+
+  function subjectName(key) {
+    var list = CLASS_SUBJECTS[state.classNo] || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i][0] === key) return list[i][1];
+    }
+    return key;
+  }
+
+  async function defaultClass() {
+    try {
+      var sb = window.cmaSupabase;
+      if (!sb) return "8";
+      var res = await sb.from("class_prep_mcq_posts")
+        .select("program").eq("is_active", true).limit(100);
+      if (res.error) throw res.error;
+      var have = {};
+      (res.data || []).forEach(function (r) {
+        var m = String(r.program || "").match(/^class-(\d+)$/);
+        if (m) have[m[1]] = true;
+      });
+      var order = ["6", "7", "8", "9", "10", "11", "12"];
+      for (var i = 0; i < order.length; i++) {
+        if (have[order[i]]) return order[i];
+      }
+      return "8";
+    } catch (e) {
+      return "8";
+    }
+  }
+
+  async function loadRanking(host, statusEl) {
+    statusEl.textContent = "লোড হচ্ছে...";
+    host.innerHTML = "";
+    host.append(statusEl);
+    try {
+      var res = await fetch(FN_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: ANON_KEY,
+          Authorization: "Bearer " + ANON_KEY
+        },
+        body: JSON.stringify({ classNo: state.classNo, subject: state.subject })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+      if (!data || !data.ranking || !data.ranking.length) {
+        statusEl.textContent = "এই বিষয়ে এখনো কেউ পরীক্ষা দেয়নি। পরীক্ষা দিলেই ranking-e নাম উঠবে।";
+        return;
+      }
+      host.innerHTML = "";
+      var list = data.ranking;
+      var top = list.slice(0, 3);
+      var rest = list.slice(3);
+
+      if (top.length) {
+        var podium = el("div", "rk-podium");
+        // Bam-e 2, majhkhane 1, dan-e 3
+        var slots = [
+          { entry: top[1], cls: "rk-second" },
+          { entry: top[0], cls: "rk-first" },
+          { entry: top[2], cls: "rk-third" }
+        ].filter(function (s) { return !!s.entry; });
+        slots.forEach(function (slot) {
+          var entry = slot.entry;
+          var card = el("a", "rk-podium-card " + slot.cls);
+          card.href = profileUrl(entry.user_id);
+          card.title = "Community profile দেখো";
+          card.append(el("span", "rk-rank", String(entry.rank)));
+          card.append(avatarNode(entry));
+          card.append(el("div", "rk-name", entry.name));
+          card.append(el("div", "rk-id", "ID: " + entry.memberId));
+          var pt = el("div", "rk-point", pointText(entry.point));
+          pt.append(el("small", "", "পয়েন্ট"));
+          card.append(pt);
+          card.append(el("div", "rk-time", "সময়: " + fmtTime(entry.seconds)));
+          podium.append(card);
+        });
+        host.append(podium);
+      }
+
+      if (rest.length) {
+        host.append(el("h3", "rk-sec-title", "বাকিরা"));
+        var listHost = el("div", "rk-list");
+        rest.forEach(function (entry) {
+          var row = el("a", "rk-row");
+          row.href = profileUrl(entry.user_id);
+          row.title = "Community profile দেখো";
+          row.append(el("div", "rk-pos", String(entry.rank)));
+          row.append(avatarNode(entry));
+          var body = el("div", "rk-row-body");
+          body.append(el("div", "rk-name", entry.name));
+          body.append(el("div", "rk-id", "ID: " + entry.memberId));
+          row.append(body);
+          var pt = el("div", "rk-row-point");
+          pt.append(el("b", "", pointText(entry.point)));
+          pt.append(el("span", "", fmtTime(entry.seconds)));
+          row.append(pt);
+          listHost.append(row);
+        });
+        host.append(listHost);
+      }
+    } catch (e) {
+      statusEl.textContent = "Ranking লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করো।";
+    }
+  }
+
+  function back(href, label) {
+    var a = el("a", "rk-back", "← " + label);
+    a.href = href;
+    return a;
+  }
+
+  async function render(page, isCurrent) {
+    var root = document.getElementById("pageContent");
+    if (!root) return false;
+    document.title = "Ranking | Change Maker Academy";
+    root.innerHTML = "";
+
+    // Nav-e Ranking tab active dekhao
+    document.querySelectorAll(".cma-bottom-nav [data-nav]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-nav") === "ranking");
+    });
+    enableNav();
+
+    root.append(back("?", "Back"));
+    var head = el("div", "rk-head");
+    head.append(el("h1", "", "Ranking"));
+    head.append(el("p", "", "Class আর Subject বেছে সেরাদের দেখো — point = পরীক্ষার percent ÷ 100। Point সমান হলে যে কম সময়ে শেষ করেছে সে আগে।"));
+    root.append(head);
+
+    var filters = el("div", "rk-filters");
+    var classLabel = el("label", "", "Select Class");
+    var classSel = el("select");
+    ["6", "7", "8", "9", "10", "11", "12"].forEach(function (c) {
+      var o = el("option", "", CLASS_NAMES[c] || ("Class " + c));
+      o.value = c;
+      classSel.append(o);
+    });
+    classLabel.append(classSel);
+    var subLabel = el("label", "", "Select Subject");
+    var subSel = el("select");
+    subLabel.append(subSel);
+    filters.append(classLabel, subLabel);
+    root.append(filters);
+
+    var statusEl = el("div", "rk-status", "লোড হচ্ছে...");
+    var host = el("div", "");
+    root.append(host);
+
+    function fillSubjects() {
+      var list = CLASS_SUBJECTS[state.classNo] || [];
+      subSel.innerHTML = "";
+      list.forEach(function (pair) {
+        var o = el("option", "", pair[1]);
+        o.value = pair[0];
+        subSel.append(o);
+      });
+      state.subject = list.length ? list[0][0] : "";
+    }
+
+    classSel.addEventListener("change", function () {
+      state.classNo = classSel.value;
+      fillSubjects();
+      if (state.subject) loadRanking(host, statusEl);
+    });
+    subSel.addEventListener("change", function () {
+      state.subject = subSel.value;
+      loadRanking(host, statusEl);
+    });
+
+    var defClass = await defaultClass();
+    if (!isCurrent()) return true;
+    state.classNo = defClass;
+    classSel.value = defClass;
+    fillSubjects();
+    if (state.subject) loadRanking(host, statusEl);
+    return true;
+  }
+
+  window.CMARanking = { render: render };
+})();

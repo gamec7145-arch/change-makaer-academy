@@ -44,6 +44,18 @@
     ct.defer = true;
     document.head.appendChild(ct);
   } catch (e) {}
+
+  // Ranking page loader: homepage-r bottom nav Ranking button theke
+  // ?page=ranking khule — js/ranking.js (window.CMARanking) ekhan
+  // thekei load hoy, index.html 13MB howay oita edit kora jay na.
+  // ranking.js nijei nav button-ta chalu kore (data-cma-unavailable
+  // soriye ?page=ranking bosay).
+  try {
+    var rk = document.createElement("script");
+    rk.src = "js/ranking.js";
+    rk.defer = true;
+    document.head.appendChild(rk);
+  } catch (e) {}
   var C = window.Capacitor;
   // Web: web-push loader (ager motoi)
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) {

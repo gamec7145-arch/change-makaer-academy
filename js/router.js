@@ -1222,6 +1222,15 @@ function openPage(page) {
     if (!ok) showNotFound();
   }
 
+  // RANKING (js/ranking.js): homepage bottom nav Ranking button
+  else if (page === "ranking") {
+    const ok = window.CMARanking &&
+      window.CMARanking.render(page, function () {
+        return navigationRevision === cmaNavigationRevision;
+      });
+    if (!ok) showNotFound();
+  }
+
   // PAGE NOT FOUND
   else {
     showNotFound();

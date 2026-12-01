@@ -1,0 +1,180 @@
+// ============================================================
+// CMA ranking — Supabase Edge Function (Deno, no dependencies)
+// POST /functions/v1/ranking
+//
+//   { "classNo": "8", "subject": "science" }
+//   -> { classNo, subject, section, count, ranking: [
+//        { rank, user_id, memberId, name, avatar,
+//          point, seconds, exam_title, created_at } ] }
+//
+// Point (redeem point NA — eta alada, background-e chola ranking
+// point): exam-er percent / 100. 100% = 1.00, 60% = 0.60.
+// Proti student-er proti subject-e SHERA result-ta dhora hoy
+// (shobcheye beshi percent). Point shoman hole je KOM shomoy-e
+// shesh korse (seconds kom) she age jabe.
+//
+// Public leaderboard — kono auth lage na; shudhu nam, avatar,
+// Member ID, point ar time ferot dey (mail/password kichu na).
+// (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY auto thake.)
+// ============================================================
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS, "Content-Type": "application/json" },
+  });
+}
+
+async function rest(path: string): Promise<unknown[]> {
+  const out: unknown[] = [];
+  let offset = 0;
+  for (;;) {
+    const sep = path.includes("?") ? "&" : "?";
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/${path}${sep}limit=1000&offset=${offset}`,
+      {
+        headers: {
+          apikey: SERVICE_KEY,
+          Authorization: `Bearer ${SERVICE_KEY}`,
+        },
+      },
+    );
+    if (!res.ok) {
+      throw new Error(`REST ${path} failed: ${res.status}`);
+    }
+    const rows = (await res.json()) as unknown[];
+    out.push(...rows);
+    if (rows.length < 1000) break;
+    offset += 1000;
+  }
+  return out;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: CORS });
+  }
+  try {
+    if (!SUPABASE_URL || !SERVICE_KEY) {
+      return json({ error: "server misconfigured" }, 500);
+    }
+    let classNo = "";
+    let subject = "";
+    if (req.method === "POST") {
+      const body = await req.json().catch(() => ({}));
+      classNo = String((body as Record<string, unknown>).classNo || "");
+      subject = String((body as Record<string, unknown>).subject || "");
+    } else {
+      const url = new URL(req.url);
+      classNo = url.searchParams.get("classNo") || "";
+      subject = url.searchParams.get("subject") || "";
+    }
+    const n = Number(classNo);
+    if (!Number.isInteger(n) || n < 6 || n > 12 || !subject.trim()) {
+      return json({ error: "classNo (6-12) ar subject lagbe" }, 400);
+    }
+    // Class 12-er exam Class 11-er (একাদশ–দ্বাদশ) post-e thake
+    const sectionNo = n === 12 ? 11 : n;
+    const section = `Class ${sectionNo}`;
+    const sub = subject.trim();
+
+    type Row = {
+      user_id: string;
+      total: number;
+      correct: number;
+      seconds: number;
+      exam_title: string;
+      created_at: string;
+    };
+    const rows = (await rest(
+      `cma_exam_results?select=user_id,total,correct,seconds,exam_title,created_at` +
+        `&section=eq.${encodeURIComponent(section)}` +
+        `&subject=eq.${encodeURIComponent(sub)}` +
+        `&order=created_at.desc`,
+    )) as Row[];
+
+    // Proti user: shera point; point shoman hole kom seconds
+    const best = new Map<string, {
+      point: number;
+      seconds: number;
+      exam_title: string;
+      created_at: string;
+    }>();
+    for (const r of rows) {
+      const total = Number(r.total || 0);
+      if (!total) continue;
+      const point = Number(r.correct || 0) / total;
+      const seconds = Math.max(0, Number(r.seconds || 0));
+      const cur = best.get(r.user_id);
+      if (
+        !cur || point > cur.point ||
+        (point === cur.point && seconds < cur.seconds)
+      ) {
+        best.set(r.user_id, {
+          point,
+          seconds,
+          exam_title: r.exam_title || "",
+          created_at: r.created_at || "",
+        });
+      }
+    }
+    const sorted = [...best.entries()]
+      .sort((a, b) => {
+        if (b[1].point !== a[1].point) return b[1].point - a[1].point;
+        if (a[1].seconds !== b[1].seconds) return a[1].seconds - b[1].seconds;
+        return String(a[1].created_at).localeCompare(String(b[1].created_at));
+      });
+
+    // Profile: nam + avatar (na thakle Member ID diye dekhabe)
+    const ids = sorted.map(([id]) => id);
+    const profiles = new Map<string, { name: string; avatar: string }>();
+    for (let i = 0; i < ids.length; i += 100) {
+      const chunk = ids.slice(i, i + 100);
+      const prs = (await rest(
+        `cma_community_profiles?select=user_id,full_name,avatar_url` +
+          `&user_id=in.(${chunk.map(encodeURIComponent).join(",")})`,
+      )) as { user_id: string; full_name: string; avatar_url: string }[];
+      for (const p of prs) {
+        profiles.set(p.user_id, {
+          name: p.full_name || "",
+          avatar: p.avatar_url || "",
+        });
+      }
+    }
+
+    const ranking = sorted.map(([user_id, b], i) => {
+      const prof = profiles.get(user_id);
+      return {
+        rank: i + 1,
+        user_id,
+        memberId: String(user_id || "").slice(0, 8).toUpperCase(),
+        name: (prof && prof.name) || "Student",
+        avatar: (prof && prof.avatar) || "",
+        point: Math.round(b.point * 10000) / 10000,
+        seconds: b.seconds,
+        exam_title: b.exam_title,
+        created_at: b.created_at,
+      };
+    });
+
+    return json({
+      classNo: String(n),
+      subject: sub,
+      section,
+      count: ranking.length,
+      ranking,
+    });
+  } catch (error) {
+    return json({ error: String((error as Error).message || error) }, 500);
+  }
+});
