@@ -26,14 +26,16 @@ create policy "cma_click_events_select_admin" on public.cma_click_events
   for select to authenticated
   using (exists (select 1 from public.cma_admin_users where user_id = auth.uid()));
 
+-- v2 (2026-12-02): drill-down-er jonno kon jinish-e click holo (video id,
+-- class/subject, SSC/HSC/Admission) — sheta item column-e thake.
+-- NOTE: item index-er AGE alter kora lage, na hole notun DB-te
+-- "column 'item' does not exist" (42703) ashe.
+alter table public.cma_click_events
+  add column if not exists item text;
+
 create index if not exists cma_click_events_created_idx
   on public.cma_click_events (created_at desc);
 create index if not exists cma_click_events_section_idx
   on public.cma_click_events (section);
 create index if not exists cma_click_events_item_idx
   on public.cma_click_events (item);
-
--- v2 (2026-12-02): drill-down-er jonno kon jinish-e click holo (video id,
--- class/subject, SSC/HSC/Admission) — sheta item column-e thake.
-alter table public.cma_click_events
-  add column if not exists item text;
