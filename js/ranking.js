@@ -3,9 +3,13 @@
 // Page: ?page=ranking
 // Shurote 2 ta bar: Select Class + Select Subject.
 // Niche Top 3 podium (bam-e 2, majhkhane 1, dan-e 3) — profile
-// pic + point; click korle community profile-e jabe.
+// pic + point; click korle detail card khulbe (modal) —
+// nam, ID, rank, point, ar oi subject-e joto exam dise
+// shobar topic + time + point; niche "Profile View" button,
+// oitate chaple tobei community profile-e jabe.
 // Tar niche baki ra position-wise list-e: profile pic,
-// community user ID, point.
+// community user ID, point. Cinematic design: dark podium
+// stage, gradient avatar, gold glow, modal animation.
 //
 // Point (redeem point NA — eta alada, background-e chola
 // ranking point): exam percent / 100. 100% = 1.00, 60% = 0.60.
@@ -48,7 +52,38 @@
     ".rk-filters select{height:48px;border-radius:12px;border:1.5px solid #f3dcdf;background:#fff;font:inherit;font-size:15px;color:#1a2238;padding:0 12px;outline:0}",
     ".rk-filters select:focus{border-color:#C92A44}",
     ".rk-status{text-align:center;color:#6b7482;font-weight:700;padding:26px 10px;background:#fff;border:1px dashed #f1b0b6;border-radius:18px}",
+    ".rk-stage{background:radial-gradient(130% 150% at 50% 0%,#9A1A2E 0%,#4A0A14 55%,#1C050A 100%);border-radius:26px;padding:22px 12px 18px;margin:0 0 22px;box-shadow:0 26px 50px -22px rgba(74,10,20,.6)}",
+    ".rk-stage .rk-podium{margin:0}",
     ".rk-podium{display:flex;gap:10px;align-items:flex-end;margin:0 0 20px}",
+    "@keyframes rkUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}",
+    "@keyframes rkFade{from{opacity:0}to{opacity:1}}",
+    "@keyframes rkPop{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}",
+    ".rk-podium-card{animation:rkUp .5s ease both}",
+    ".rk-modal-overlay{position:fixed;inset:0;background:rgba(20,5,10,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999;animation:rkFade .2s ease both}",
+    ".rk-modal{position:relative;width:min(430px,100%);max-height:86vh;overflow:auto;background:#fff;border-radius:26px;padding:24px 18px 18px;box-shadow:0 34px 80px -22px rgba(0,0,0,.55);animation:rkPop .3s cubic-bezier(.2,.9,.3,1.15) both}",
+    ".rk-modal::before{content:'';position:absolute;top:0;left:28px;right:28px;height:4px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#C92A44,#F5B301)}",
+    ".rk-modal-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#FFF0F1;color:#C92A44;font-size:22px;font-weight:800;line-height:1;cursor:pointer}",
+    ".rk-modal-head{display:flex;gap:14px;align-items:center;margin-bottom:14px}",
+    ".rk-modal-head .rk-name{font-size:18.5px}",
+    ".rk-modal-head .rk-id{font-size:13px}",
+    ".rk-modal-head .rk-ava,.rk-modal-head .rk-ava-fallback{width:74px;height:74px;margin:0;flex:none;font-size:30px}",
+    ".rk-modal-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}",
+    ".rk-modal-stat{background:#FFF5F6;border:1px solid #FBE3E6;border-radius:14px;padding:10px 6px;text-align:center}",
+    ".rk-modal-stat small{display:block;font-size:11px;color:#6b7482;font-weight:700;margin-bottom:2px}",
+    ".rk-modal-stat b{font-size:16.5px;color:#1a2238}",
+    ".rk-modal-stat b.red{color:#C92A44}",
+    ".rk-modal-sec{font-size:15.5px;font-weight:800;color:#1a2238;margin:0 0 4px}",
+    ".rk-modal-sub{font-size:12.5px;color:#6b7482;margin:0 0 6px}",
+    ".rk-attempt{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid #F6E3E6}",
+    ".rk-attempt:last-child{border-bottom:0}",
+    ".rk-attempt-title{flex:1;min-width:0;font-size:14px;font-weight:700;color:#1a2238;line-height:1.4}",
+    ".rk-attempt-title small{display:block;font-size:11.5px;color:#6b7482;font-weight:500}",
+    ".rk-attempt-point{text-align:right;flex:none}",
+    ".rk-attempt-point b{display:block;font-size:16px;color:#C92A44}",
+    ".rk-attempt-point span{font-size:11.5px;color:#6b7482}",
+    ".rk-best{display:inline-block;font-size:10.5px;font-weight:800;color:#7A5A00;background:linear-gradient(90deg,#FFE9A8,#F5B301);border-radius:20px;padding:2px 8px;margin-left:6px;vertical-align:1px}",
+    ".rk-profile-btn{display:block;text-align:center;background:linear-gradient(135deg,#D92B45,#A3122B);color:#fff;font-weight:800;font-size:15.5px;padding:14px;border-radius:15px;text-decoration:none;margin-top:16px;box-shadow:0 14px 26px -12px rgba(201,42,68,.65)}",
+    ".rk-profile-btn:active{transform:scale(.98)}",
     ".rk-podium-card{flex:1;display:block;text-decoration:none;color:#1a2238;background:#fff;border:1px solid #F6E3E6;border-radius:20px;padding:16px 8px 14px;text-align:center;box-shadow:0 16px 34px -18px rgba(64,56,140,.35),0 2px 6px rgba(64,56,140,.06)}",
     ".rk-podium-card:active{transform:scale(.98)}",
     ".rk-first{border-top:4px solid #F5B301;padding-top:24px;padding-bottom:22px;box-shadow:0 20px 44px -18px rgba(245,179,1,.55),0 16px 34px -18px rgba(64,56,140,.35)}",
@@ -204,6 +239,7 @@
       var rest = list.slice(3);
 
       if (top.length) {
+        var stage = el("div", "rk-stage");
         var podium = el("div", "rk-podium");
         // Bam-e 2, majhkhane 1, dan-e 3
         var slots = [
@@ -211,11 +247,16 @@
           { entry: top[0], cls: "rk-first" },
           { entry: top[2], cls: "rk-third" }
         ].filter(function (s) { return !!s.entry; });
-        slots.forEach(function (slot) {
+        slots.forEach(function (slot, sIdx) {
           var entry = slot.entry;
           var card = el("a", "rk-podium-card " + slot.cls);
           card.href = profileUrl(entry.user_id);
-          card.title = "Community profile দেখো";
+          card.title = "বিস্তারিত দেখো";
+          card.style.animationDelay = (sIdx * 0.08) + "s";
+          card.addEventListener("click", function (e) {
+            e.preventDefault();
+            openUserCard(entry);
+          });
           card.append(el("span", "rk-rank", String(entry.rank)));
           card.append(avatarNode(entry));
           card.append(el("div", "rk-name", entry.name));
@@ -226,7 +267,8 @@
           card.append(el("div", "rk-time", "সময়: " + fmtTime(entry.seconds)));
           podium.append(card);
         });
-        host.append(podium);
+        stage.append(podium);
+        host.append(stage);
       }
 
       if (rest.length) {
@@ -235,7 +277,11 @@
         rest.forEach(function (entry) {
           var row = el("a", "rk-row");
           row.href = profileUrl(entry.user_id);
-          row.title = "Community profile দেখো";
+          row.title = "বিস্তারিত দেখো";
+          row.addEventListener("click", function (e) {
+            e.preventDefault();
+            openUserCard(entry);
+          });
           row.append(el("div", "rk-pos", String(entry.rank)));
           row.append(avatarNode(entry));
           var body = el("div", "rk-row-body");
@@ -259,6 +305,116 @@
     var a = el("a", "rk-back", "← " + label);
     a.href = href;
     return a;
+  }
+
+  // ---------- detail card (modal) ----------
+  var modalEl = null;
+  function closeUserCard() {
+    if (modalEl) { modalEl.remove(); modalEl = null; }
+    document.removeEventListener("keydown", onUserCardEsc);
+  }
+  function onUserCardEsc(e) {
+    if (e.key === "Escape") closeUserCard();
+  }
+  function bestBadge() {
+    return el("span", "rk-best", "সেরা");
+  }
+  async function openUserCard(entry) {
+    closeUserCard();
+    var overlay = el("div", "rk-modal-overlay");
+    var card = el("div", "rk-modal");
+    var x = el("button", "rk-modal-x", "×");
+    x.type = "button";
+    x.setAttribute("aria-label", "বন্ধ করো");
+    x.addEventListener("click", closeUserCard);
+    card.append(x);
+
+    var head = el("div", "rk-modal-head");
+    head.append(avatarNode(entry));
+    var headBody = el("div", "");
+    headBody.append(el("div", "rk-name", entry.name));
+    headBody.append(el("div", "rk-id", "ID: " + entry.memberId));
+    head.append(headBody);
+    card.append(head);
+
+    var stats = el("div", "rk-modal-stats");
+    var sRank = el("div", "rk-modal-stat");
+    sRank.append(el("small", "", "র‍্যাংক"));
+    sRank.append(el("b", "", "#" + entry.rank));
+    var sPoint = el("div", "rk-modal-stat");
+    sPoint.append(el("small", "", "পয়েন্ট"));
+    sPoint.append(el("b", "red", pointText(entry.point)));
+    var sTime = el("div", "rk-modal-stat");
+    sTime.append(el("small", "", "সেরা সময়"));
+    sTime.append(el("b", "", fmtTime(entry.seconds)));
+    stats.append(sRank, sPoint, sTime);
+    card.append(stats);
+
+    card.append(el("h3", "rk-modal-sec", "এই বিষয়ে পরীক্ষা"));
+    card.append(el("p", "rk-modal-sub", subjectName(state.subject) + " — যতবার পরীক্ষা দিয়েছে, সবগুলোর topic, point আর সময়।"));
+    var attHost = el("div", "", "লোড হচ্ছে...");
+    card.append(attHost);
+
+    var pv = el("a", "rk-profile-btn", "Profile View");
+    pv.href = profileUrl(entry.user_id);
+    card.append(pv);
+
+    overlay.append(card);
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) closeUserCard();
+    });
+    document.body.append(overlay);
+    modalEl = overlay;
+    document.addEventListener("keydown", onUserCardEsc);
+
+    try {
+      var res = await fetch(FN_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: ANON_KEY,
+          Authorization: "Bearer " + ANON_KEY
+        },
+        body: JSON.stringify({
+          attempts: true,
+          classNo: state.classNo,
+          subject: state.subject,
+          userId: entry.user_id
+        })
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) throw new Error((data && data.error) || ("HTTP " + res.status));
+      var list = (data && data.attempts) || [];
+      attHost.innerHTML = "";
+      if (!list.length) {
+        attHost.textContent = "এই বিষয়ে কোনো পরীক্ষার তথ্য পাওয়া যায়নি।";
+        return;
+      }
+      list.forEach(function (a) {
+        var row = el("div", "rk-attempt");
+        var title = el("div", "rk-attempt-title", a.exam_title || "পরীক্ষা");
+        var isBest = Number(a.point) === Number(entry.point) &&
+          Number(a.seconds) === Number(entry.seconds);
+        if (isBest) title.append(bestBadge());
+        var date = "";
+        if (a.created_at) {
+          try {
+            date = new Date(a.created_at).toLocaleDateString("bn-BD", {
+              day: "numeric", month: "short", year: "numeric"
+            });
+          } catch (e) { date = ""; }
+        }
+        if (date) title.append(el("small", "", date));
+        row.append(title);
+        var pt = el("div", "rk-attempt-point");
+        pt.append(el("b", "", pointText(a.point)));
+        pt.append(el("span", "", fmtTime(a.seconds)));
+        row.append(pt);
+        attHost.append(row);
+      });
+    } catch (e) {
+      attHost.textContent = "পরীক্ষার তথ্য লোড করা যায়নি। ইন্টারনেট চেক করে আবার চেষ্টা করো।";
+    }
   }
 
   async function render(page, isCurrent) {

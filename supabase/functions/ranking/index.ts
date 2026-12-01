@@ -13,6 +13,13 @@
 //      client default Class/Subject beche neyar jonno. classNo na
 //      dile shob class-er ta dey.
 //
+//   { "attempts": true, "classNo": "6", "subject": "math",
+//     "userId": "<uuid>" }
+//   -> { attempts: [{ exam_title, point, seconds, created_at }] }
+//      ekjon student oi subject-e joto exam dise — shobar topic,
+//      point ar somoy (latest age). Ranking-e shudhu shera-ta
+//      dekhay, kintu detail card-e shob attempt thake.
+//
 // Point (redeem point NA — eta alada, background-e chola ranking
 // point): exam-er percent / 100. 100% = 1.00, 60% = 0.60.
 // Proti student-er proti subject-e SHERA result-ta dhora hoy
@@ -76,7 +83,9 @@ Deno.serve(async (req: Request) => {
     }
     let classNo = "";
     let subject = "";
+    let userId = "";
     let listSubjects = false;
+    let attempts = false;
     if (req.method === "POST") {
       const body = (await req.json().catch(() => ({}))) as Record<
         string,
@@ -84,12 +93,16 @@ Deno.serve(async (req: Request) => {
       >;
       classNo = String(body.classNo || "");
       subject = String(body.subject || "");
+      userId = String(body.userId || "");
       listSubjects = body.listSubjects === true;
+      attempts = body.attempts === true;
     } else {
       const url = new URL(req.url);
       classNo = url.searchParams.get("classNo") || "";
       subject = url.searchParams.get("subject") || "";
+      userId = url.searchParams.get("userId") || "";
       listSubjects = url.searchParams.get("listSubjects") === "true";
+      attempts = url.searchParams.get("attempts") === "true";
     }
 
     // Kon class-e kon subject-e result ache (client-er default
@@ -116,6 +129,40 @@ Deno.serve(async (req: Request) => {
         return b.count - a.count;
       });
       return json({ subjects });
+    }
+
+    // Ekjon-er oi subject-er shob exam attempt (detail card-er jonno)
+    if (attempts) {
+      const n = Number(classNo);
+      if (
+        !Number.isInteger(n) || n < 6 || n > 12 || !subject.trim() || !userId.trim()
+      ) {
+        return json({ error: "classNo, subject ar userId lagbe" }, 400);
+      }
+      const sectionNo = n === 12 ? 11 : n;
+      const rows = (await rest(
+        `cma_exam_results?select=exam_title,total,correct,seconds,created_at` +
+          `&section=eq.${encodeURIComponent("Class " + sectionNo)}` +
+          `&subject=eq.${encodeURIComponent(subject.trim())}` +
+          `&user_id=eq.${encodeURIComponent(userId.trim())}` +
+          `&order=created_at.desc`,
+      )) as {
+        exam_title: string;
+        total: number;
+        correct: number;
+        seconds: number;
+        created_at: string;
+      }[];
+      return json({
+        attempts: rows
+          .filter((r) => Number(r.total || 0) > 0)
+          .map((r) => ({
+            exam_title: r.exam_title || "",
+            point: Math.round((Number(r.correct || 0) / Number(r.total)) * 10000) / 10000,
+            seconds: Math.max(0, Number(r.seconds || 0)),
+            created_at: r.created_at || "",
+          })),
+      });
     }
 
     const n = Number(classNo);
