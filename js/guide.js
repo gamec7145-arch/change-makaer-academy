@@ -63,6 +63,8 @@
   .gd-pages{display:grid;gap:10px;justify-items:center;background:#e9ebf0;border-radius:16px;padding:10px;min-height:240px}
   .gd-pages canvas{width:100%;height:auto;border-radius:6px;background:#fff;box-shadow:0 4px 14px -6px rgba(0,0,0,.35);-webkit-user-select:none;user-select:none}
   .gd-status{text-align:center;color:#6b7482;font-weight:700;padding:30px 10px}
+  .gd-download{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#C92A44;color:#fff;font-weight:800;font-size:15px;text-decoration:none;padding:12px 20px;border-radius:14px;margin:4px 0 12px;box-shadow:0 8px 20px -10px rgba(201,42,68,.7)}
+  .gd-download:active{transform:scale(.98)}
   `;
   document.head.appendChild(css);
 
@@ -77,6 +79,13 @@
   function back(href, label) {
     const a = el("a", "gd-back", "← " + label);
     a.href = href;
+    return a;
+  }
+  function downloadBtn(url, title) {
+    const a = el("a", "gd-download", "⬇ PDF ডাউনলোড");
+    a.href = new URL(url, document.baseURI).href;
+    a.download = String(title || "guide").replace(/[^\w\u0980-\u09FF-]+/g, "-") + ".pdf";
+    a.target = "_blank"; a.rel = "noopener";
     return a;
   }
   function card(href, image, title, desc) {
@@ -200,6 +209,7 @@
     const status = el("div", "gd-status", chapter.pdf_url ? "PDF লোড হচ্ছে..." : "এই Chapter-এর PDF এখনো যোগ করা হয়নি।");
     pages.append(status); wrap.append(pages); root.append(wrap);
     if (!chapter.pdf_url) return;
+    root.insertBefore(downloadBtn(chapter.pdf_url, chapter.title), wrap);
     pages.addEventListener("contextmenu", e => e.preventDefault());
     loadPdfJs().then(lib => lib.getDocument({ url: new URL(chapter.pdf_url, document.baseURI).href }).promise).then(async pdf => {
       status.remove();
@@ -240,6 +250,7 @@
     wrap.append(pages);
     root.append(wrap);
     if (!item.pdf) return;
+    root.insertBefore(downloadBtn(item.pdf, item.title), wrap);
     pages.addEventListener("contextmenu", e => e.preventDefault());
 
     loadPdfJs().then(lib => lib.getDocument({ url: new URL(item.pdf, document.baseURI).href }).promise).then(async pdf => {
