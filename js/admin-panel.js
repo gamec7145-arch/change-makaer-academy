@@ -1186,15 +1186,67 @@
       }
     }
 
+    // Din-wise click line chart — click barle up, komle down (SVG, kono library na).
+    function dayChart(rows, days) {
+      const buckets = [];
+      const now = new Date();
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        buckets.push({ key: d.toDateString(), label: d.getDate() + "/" + (d.getMonth() + 1), count: 0 });
+      }
+      const map = {}; buckets.forEach(b => { map[b.key] = b; });
+      rows.forEach(r => { const k = new Date(r.created_at).toDateString(); if (map[k]) map[k].count++; });
+      const max = Math.max(1, ...buckets.map(b => b.count));
+      const W = 340, H = 150, PL = 6, PR = 6, PT = 16, PB = 22;
+      const xs = i => PL + (i * (W - PL - PR)) / Math.max(1, buckets.length - 1);
+      const ys = c => PT + (H - PT - PB) * (1 - c / max);
+      const pts = buckets.map((b, i) => xs(i).toFixed(1) + "," + ys(b.count).toFixed(1)).join(" ");
+      const area = PL + "," + ys(0) + " " + pts + " " + xs(buckets.length - 1).toFixed(1) + "," + ys(0);
+      const step = days > 7 ? 5 : 1;
+      let labels = "", dots = "";
+      buckets.forEach((b, i) => {
+        if (i % step === 0 || i === buckets.length - 1) {
+          labels += '<text x="' + xs(i).toFixed(1) + '" y="' + (H - 6) + '" font-size="10" fill="#64748B" text-anchor="middle">' + b.label + "</text>";
+        }
+        dots += '<circle cx="' + xs(i).toFixed(1) + '" cy="' + ys(b.count).toFixed(1) + '" r="3.5" fill="#1D4ED8"><title>' + b.label + ": " + b.count + ' click</title></circle>';
+        if (days <= 7 && b.count > 0) {
+          labels += '<text x="' + xs(i).toFixed(1) + '" y="' + (ys(b.count) - 6).toFixed(1) + '" font-size="10" font-weight="700" fill="#0B1F4D" text-anchor="middle">' + b.count + "</text>";
+        }
+      });
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      svg.style.cssText = "width:100%;height:auto;display:block";
+      svg.innerHTML =
+        '<polygon points="' + area + '" fill="#1D4ED8" fill-opacity="0.10"/>' +
+        '<polyline points="' + pts + '" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+        '<line x1="' + PL + '" y1="' + ys(max) + '" x2="' + (W - PR) + '" y2="' + ys(max) + '" stroke="#E2E8F0" stroke-width="1"/>' +
+        '<text x="' + PL + '" y="' + (ys(max) - 4) + '" font-size="10" fill="#64748B">Max ' + max + "</text>" +
+        dots + labels;
+      const wrap = el("div");
+      wrap.style.cssText = "background:#F8FAFF;border:1px solid #E2E8F0;border-radius:16px;padding:12px 8px 4px;margin:10px 0";
+      wrap.append(svg);
+      return wrap;
+    }
+
     async function showOverview() {
       const rows = await clickRows();
+      let days = 7;
+      body.innerHTML = "";
+      const totalLine = el("p", "tiny", "Moat " + fmtN(rows.length) + " click • goto 30 din");
+      const chartHost = el("div");
+      function renderChart() {
+        chartHost.innerHTML = "";
+        if (rows.length) chartHost.append(dayChart(rows, days));
+      }
+      body.append(totalLine);
+      body.append(chipGroup([["7", "7 din"], ["30", "30 din"]], () => String(days), v => { days = Number(v); renderChart(); }));
+      body.append(chartHost);
+      renderChart();
+      if (!rows.length) { body.append(el("div", "empty", "Kono click data nai — tracking chalu howar por theke jombe.")); return; }
       const counts = {};
       rows.forEach(r => { counts[r.section] = (counts[r.section] || 0) + 1; });
       const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
       const max = sorted.length ? sorted[0][1] : 0;
-      body.innerHTML = "";
-      body.append(el("p", "tiny", "Moat " + fmtN(rows.length) + " click • goto 30 din"));
-      if (!rows.length) { body.append(el("div", "empty", "Kono click data nai — tracking chalu howar por theke jombe.")); return; }
       sorted.forEach(([sec, n]) => {
         const row = el("div", "item");
         const info = el("div", "info");
