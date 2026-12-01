@@ -87,8 +87,8 @@
       goUp = null;
       if (inSubEntry()) history.back();
     }
+    if (view === "dashboard") { openPaperBuilder(); return; } // homepage shorano — Home-i builder
     $("loginView").classList.toggle("hide", view !== "login");
-    $("dashboardView").classList.toggle("hide", view !== "dashboard");
     $("workspaceView").classList.toggle("hide", view !== "workspace");
     $("logoutBtn").classList.toggle("hide", view === "login");
   }
@@ -97,7 +97,8 @@
     $("workspaceDesc").textContent = description || "";
     $("workspace").innerHTML = "";
     showView("workspace");
-    goUp = () => showView("dashboard");
+    $("backDashboard").style.display = "";
+    goUp = () => openPaperBuilder();
     addSubEntry();
     notify("");
     window.scrollTo(0, 0);
@@ -173,7 +174,7 @@
     if (identityEl) identityEl.textContent =
       (user.email || data.email || "Admin") + " • Admin";
 
-    showView("dashboard");
+    openPaperBuilder();
     notify("Admin Panel-এ স্বাগতম।", "ok");
 
     return true;
@@ -212,7 +213,12 @@
     window.addEventListener("popstate", leave, { once: true });
     history.back();
   });
-  $("backDashboard").addEventListener("click", () => { currentArea = ""; showView("dashboard"); notify(""); markBottomNav("go-home"); });
+  $("backDashboard").addEventListener("click", () => {
+    currentArea = "";
+    const up = goUp; goUp = null; notify("");
+    if (up) up(); else openPaperBuilder();
+    if ($("workspaceTitle").textContent.indexOf("Home") === 0) markBottomNav("oe");
+  });
 
   async function uploadFile(file, folder) {
     if (!file) return "";
@@ -255,7 +261,7 @@
     const host = $("workspace");
     const actions = el("div", "actions");
     actions.append(makeButton("+ নতুন যোগ করো", "", () => openRecordForm(config, null, () => openListManager(config))));
-    if (config.backLabel) actions.append(makeButton("← " + config.backLabel, "ghost", config.onBack || (() => showView("dashboard"))));
+    if (config.backLabel) actions.append(makeButton("← " + config.backLabel, "ghost", config.onBack || (() => openPaperBuilder())));
     host.append(actions);
     const list = el("div"); host.append(list);
 
@@ -1621,9 +1627,9 @@
     let step = 1;
     const editor = questionEditor([]);
     let bank = [], bankSel = new Set(), bankLoadedFor = "";
-    setWorkspace("OE • প্রশ্ন বানান", "প্রশ্নপত্র বানাও — PDF/DOCX/স্লাইড ডাউনলোড + Online Exam-এ আপলোড।");
+    setWorkspace("Home • প্রশ্ন বানান", "প্রশ্নপত্র বানাও — PDF/DOCX/স্লাইড ডাউনলোড + Online Exam-এ আপলোড।");
     const host = $("workspace");
-    goUp = () => { if (step > 1) { step--; render(); } else openDashboard(); };
+    goUp = () => { if (step > 1) { step--; render(); } /* step 1 = Home, ar pichone jawa jay na */ };
     function stepsBar() {
       const names = ["১. বানান", "২. প্রশ্ন", "৩. ডিজাইন", "৪. ফরম্যাট", "৫. প্রিভিউ"];
       const bar = el("div", "pq-steps");
@@ -1643,6 +1649,7 @@
     }
     function render() {
       host.innerHTML = "";
+      $("backDashboard").style.display = step === 1 ? "none" : "";
       host.append(stepsBar());
       if (step === 1) renderStep1();
       else if (step === 2) renderStep2();
@@ -2131,7 +2138,7 @@
     const tile=event.target.closest("[data-area]"); if(!tile)return;
     const key=tile.dataset.area; currentArea=key;
     markBottomNav(key);
-    if(key==="go-home"){currentArea="";showView("dashboard");notify("");}
+
     if(key==="go-video")openVideoManagement();
     if(key==="dashboard")openDashboard();
     if(key==="management")openManagement();
@@ -2152,7 +2159,7 @@
     const tile=event.target.closest("[data-area]"); if(!tile)return;
     const key=tile.dataset.area; currentArea=key;
     markBottomNav(key);
-    if(key==="go-home"){currentArea="";showView("dashboard");notify("");}
+
     if(key==="go-video")openVideoManagement();
     if(key==="dashboard")openDashboard();
     if(key==="management")openManagement();
