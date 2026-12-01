@@ -1032,7 +1032,7 @@
     await loadRoles();
   }
 
-  // ---------- Dashboard (button ache, feature ekhono bondho) ----------
+  // ---------- Dashboard (Users / Result History / Click History) ----------
   function openDashboard() {
     setWorkspace("Dashboard", "Users, result history ar click history — shob ekhane.");
     const grid = el("div", "grid");
@@ -1328,6 +1328,40 @@
 
     await load("overview");
   }
+
+  function subTile(area, action, ico, label, sub) {
+    const b = el("button", "tile"); b.type = "button";
+    // Direct handler (no data-area): workspace clicks bubble to TWO delegated
+    // listeners, so a data-area tile here would open its workspace twice.
+    b.addEventListener("click", () => { currentArea = area; markBottomNav(area); action(); });
+    const tx = el("span"); tx.append(el("b", "", label), el("small", "", sub));
+    b.append(el("span", "ico", ico), tx);
+    return b;
+  }
+  function openManagement() {
+    setWorkspace("Management", "Banner, teacher, notification, point ar permission — shob ekhane.");
+    const grid = el("div", "grid");
+    grid.append(
+      subTile("banners", openBanners, "▧", "Banner Management", "Homepage banner upload, sorting, delete"),
+      subTile("teachers", openTeachers, "♙", "Teachers", "Homepage ও Teachers page"),
+      subTile("notifications", openNotifications, "", "Notifications", "Phone e push notification pathao"),
+      subTile("point-exchange", openPointExchange, "৳", "Point Exchange", "Point redeem request approve / cancel koro"),
+      subTile("permissions", openPermissions, "✓", "Permission", "Admin ও Creator যোগ করো"),
+      subTile("coaching", openCoaching, "🏫", "Coaching Management", "Batch, student, monthly fee o receipt")
+    );
+    $("workspace").append(grid);
+  }
+  function openVideoManagement() {
+    setWorkspace("Video Management", "Homepage video, Game Changer o Free Class — shob video content ekhane.");
+    const grid = el("div", "grid");
+    grid.append(
+      subTile("game-changer", openGameChanger, "◈", "Game Changer 2.0", "SSC, HSC and Admission content"),
+      subTile("free-home", openFreeHomeManager, "▷", "Free Classes", "Homepage video cards and comments page"),
+      subTile("stories", openStories, "▣", "শিক্ষার্থীরা যা বলছে", "Homepage testimonial videos")
+    );
+    $("workspace").append(grid);
+  }
+
 
   // ---------- Shared helpers ----------
   function printWindow(title, bodyHTML) {
