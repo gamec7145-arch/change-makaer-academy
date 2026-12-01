@@ -425,7 +425,7 @@
     const cfg = {
       area: admission ? "admission-exam" : "class-exams",
       table: admission ? "admission_mcq_posts" : "class_prep_mcq_posts",
-      title: admission ? "Admission • Exam Posts" : "Proshno Banano • MCQ Posts",
+      title: admission ? "Admission • Exam Posts" : "OE • MCQ Posts",
       description: admission ? "Admission group, subject, chapter এবং timed MCQ পরীক্ষা পরিচালনা করো।" : "Class 6–12-এর subject, chapter এবং timed MCQ পরীক্ষা পরিচালনা করো।",
       folder: "exam-thumbnails"
     };
@@ -1053,73 +1053,6 @@
     return /does not exist|relation|42P01|PGRST205/i.test(msg) ? " — notun table ekhono Supabase-e run kora hoy nai." : "";
   }
 
-  // ---------- OE • Online Exam ----------
-  async function openOE() {
-    setWorkspace("Online Exam (OE)", "Online exam system — exam list, koto jon porikkha dise, result o merit list.");
-    const host = $("workspace");
-    host.append(makeButton("+ Notun Exam banao", "", () => openMCQManager("class")));
-    const list = el("div"); host.append(list);
-    const detail = el("div"); host.append(detail);
-    let counts = {};
-    async function loadCounts() {
-      counts = {};
-      try {
-        const { data, error } = await db().from("cma_exam_results").select("exam_title").limit(2000);
-        if (error) throw error;
-        (data || []).forEach(r => { counts[r.exam_title] = (counts[r.exam_title] || 0) + 1; });
-      } catch (error) { /* count na pele list tao dekhabe */ }
-    }
-    async function load() {
-      list.innerHTML = ""; list.append(el("div", "loading", "লোড হচ্ছে…"));
-      detail.innerHTML = "";
-      try {
-        const { data, error } = await db().from("class_prep_mcq_posts").select("id,title,questions,duration,subject,class_no,program").order("id", { ascending: false });
-        if (error) throw error;
-        await loadCounts();
-        const posts = data || [];
-        list.innerHTML = "";
-        if (!posts.length) { list.append(el("div", "empty", "Ekhono kono online exam nei — '+ Notun Exam banao' diye banao.")); return; }
-        posts.forEach(p => {
-          const n = (p.questions || []).length;
-          const item = el("article", "item");
-          const info = el("div", "info");
-          info.append(el("b", "", p.title || "MCQ Post"));
-          info.append(el("small", "", (p.class_no || p.program || "") + " • " + (p.subject || "") + " • " + n + " প্রশ্ন • " + (p.duration || 20) + " মিনিট • " + (counts[p.title] || 0) + " jon porikkha dise"));
-          item.append(info);
-          const acts = el("div", "acts");
-          acts.append(makeButton("Result dekho", "soft small", () => showExamResults(p)));
-          item.append(acts); list.append(item);
-        });
-      } catch (error) { list.innerHTML = ""; list.append(el("div", "empty", "Exam load hoy nai: " + error.message)); }
-    }
-    async function showExamResults(post) {
-      detail.innerHTML = ""; detail.append(el("div", "loading", "লোড হচ্ছে…"));
-      try {
-        const { data, error } = await db().from("cma_exam_results").select("*").eq("exam_title", post.title).order("correct", { ascending: false }).order("created_at", { ascending: true }).limit(50);
-        if (error) throw error;
-        const rows = data || [];
-        const people = await profilesById([...new Set(rows.map(r => r.user_id))]);
-        detail.innerHTML = "";
-        const card = el("section", "qcard");
-        card.append(el("h3", "", (post.title || "") + " — Merit List"));
-        card.append(el("p", "hint", rows.length + " jon-er result — score onujayi sajano, upore je beshi peyeche."));
-        detail.append(card);
-        if (!rows.length) { detail.append(el("div", "empty", "Ei exam ekhono keu dey nai.")); return; }
-        rows.forEach((r, i) => {
-          const item = userRow(people[r.user_id], r.user_id, [
-            (i + 1) + ". " + r.correct + "/" + r.total + " • " + Math.round(r.correct * 100 / r.total) + "%",
-            new Date(r.created_at).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" })
-          ]);
-          const acts = el("div", "acts");
-          acts.append(makeButton("Result Sheet", "soft small", () => openResultSheet(r, people[r.user_id], { section: "", term: "", limit: 50 })));
-          item.append(acts); detail.append(item);
-        });
-        detail.append(makeButton("↑ Exam list-e firo", "ghost", () => { detail.innerHTML = ""; window.scrollTo(0, 0); }));
-      } catch (error) { detail.innerHTML = ""; detail.append(el("div", "empty", "Result load hoy nai: " + error.message)); }
-    }
-    await load();
-  }
-
   // ---------- Coaching Management (Batch / Student / Fee — Hazira nai) ----------
   async function openCoaching() {
     setWorkspace("Coaching Management", "Batch, student, monthly fee o receipt — Hazira ekhane nai.");
@@ -1343,7 +1276,7 @@
     markBottomNav(key);
     if(key==="go-home"){currentArea="";showView("dashboard");notify("");}
     if(key==="dashboard")openDashboardSoon();
-    if(key==="oe")openOE();
+    if(key==="oe")openMCQManager("class");
     if(key==="coaching")openCoaching();
     if(key==="banners")openBanners();
     if(key==="class-exams")openMCQManager("class");
@@ -1363,7 +1296,7 @@
     markBottomNav(key);
     if(key==="go-home"){currentArea="";showView("dashboard");notify("");}
     if(key==="dashboard")openDashboardSoon();
-    if(key==="oe")openOE();
+    if(key==="oe")openMCQManager("class");
     if(key==="coaching")openCoaching();
     if(key==="banners")openBanners();
     if(key==="class-exams")openMCQManager("class");
