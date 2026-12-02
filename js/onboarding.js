@@ -16,12 +16,18 @@
   var LOGO = "header-logo.png";
 
   var CSS = [
-    ".ob-overlay{position:fixed;inset:0;z-index:9999;background:#F6F8FC;overflow-y:auto;font-family:inherit}",
-    ".ob-inner{max-width:520px;margin:0 auto;padding:28px 18px 40px}",
+    ".ob-overlay{position:fixed;inset:0;z-index:9999;overflow-y:auto;display:flex;font-family:inherit;background:linear-gradient(155deg,#0B1F4D 0%,#123A7A 38%,#1D4ED8 68%,#7A1230 118%);background-size:220% 220%;animation:obBg 16s ease-in-out infinite}",
+".ob-overlay::before{content:\"\";position:fixed;width:340px;height:340px;left:-110px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(201,42,68,.55),rgba(201,42,68,0) 70%);pointer-events:none;animation:obDrift1 11s ease-in-out infinite alternate}",
+".ob-overlay::after{content:\"\";position:fixed;width:380px;height:380px;right:-130px;bottom:-110px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.5),rgba(59,130,246,0) 70%);pointer-events:none;animation:obDrift2 13s ease-in-out infinite alternate}",
+"@keyframes obBg{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}",
+"@keyframes obDrift1{from{transform:translate(0,0)}to{transform:translate(46px,34px)}}",
+"@keyframes obDrift2{from{transform:translate(0,0)}to{transform:translate(-40px,-30px)}}",
+    ".ob-inner{width:100%;max-width:520px;margin:auto;position:relative;z-index:1;padding:28px 18px 40px;animation:obCardIn .45s ease both}",
+"@keyframes obCardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}",
     ".ob-splash{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:obFade .6s ease both}",
     ".ob-splash img{width:120px;height:120px;object-fit:contain;animation:obPop .7s ease both}",
-    ".ob-splash h1{margin:18px 0 6px;color:#0B1F4D;font-size:26px;font-weight:800}",
-    ".ob-splash p{margin:0;color:#64748B;font-size:15px}",
+    ".ob-splash h1{margin:18px 0 6px;color:#fff;font-size:26px;font-weight:800}",
+    ".ob-splash p{margin:0;color:rgba(255,255,255,.82);font-size:15px}",
     ".ob-dots{margin-top:22px;display:flex;gap:8px}",
     ".ob-dots i{width:9px;height:9px;border-radius:50%;background:#C92A44;animation:obBlink 1.1s infinite}",
     ".ob-dots i:nth-child(2){animation-delay:.18s}",
@@ -31,11 +37,11 @@
     "@keyframes obBlink{0%,100%{opacity:.25}50%{opacity:1}}",
     ".ob-steps{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0 20px}",
     ".ob-step{flex:1;max-width:110px;text-align:center}",
-    ".ob-step i{display:block;height:6px;border-radius:99px;background:#E2E8F0}",
+    ".ob-step i{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.28)}",
     ".ob-step.on i{background:#C92A44}",
-    ".ob-step.done i{background:#1D4ED8}",
-    ".ob-step span{display:block;margin-top:6px;font-size:12px;font-weight:700;color:#64748B}",
-    ".ob-step.on span{color:#0B1F4D}",
+    ".ob-step.done i{background:#60A5FA}",
+    ".ob-step span{display:block;margin-top:6px;font-size:12px;font-weight:700;color:#CBD5E1}",
+    ".ob-step.on span{color:#fff}",
     ".ob-card{background:#fff;border:1px solid #E2E8F0;border-radius:20px;box-shadow:0 4px 24px rgba(15,27,51,.06);padding:26px 22px 22px;text-align:center}",
     ".ob-title{margin:0;color:#0B1F4D;font-size:23px;font-weight:800}",
     ".ob-sub{margin:9px 0 0;color:#64748B;font-size:14px;line-height:1.6}",
@@ -72,7 +78,23 @@
     ".ob-tprev.dark span{background:#475569}",
     ".ob-tname{display:flex;align-items:center;gap:8px;padding:11px 13px;font-weight:800;font-size:15px;color:#0B1F4D}",
     ".ob-tname i{font-style:normal;color:#1D4ED8;font-size:18px;font-weight:900;width:20px;text-align:center}",
-    "@media (max-width:640px){.ob-card{padding:22px 16px 18px}.ob-title{font-size:21px}}"
+    ".ob-foot{margin-top:22px;text-align:center;animation:obFade .7s ease both}",
+".ob-footline{width:120px;height:2px;margin:0 auto 12px;border-radius:99px;background:linear-gradient(90deg,#C92A44,#3B82F6)}",
+".ob-foot b{display:block;color:#fff;font-size:14px;font-weight:800;letter-spacing:.4px}",
+".ob-foot span{display:block;margin-top:4px;color:rgba(255,255,255,.75);font-size:12.5px;font-weight:700;letter-spacing:2px}",
+"html[data-theme=\"dark\"] .ob-card{background:#101E38;border-color:#1E3A5F;box-shadow:0 4px 24px rgba(0,0,0,.4)}",
+"html[data-theme=\"dark\"] .ob-title,html[data-theme=\"dark\"] .ob-opt b,html[data-theme=\"dark\"] .ob-form label,html[data-theme=\"dark\"] .ob-tname{color:#F1F5F9}",
+"html[data-theme=\"dark\"] .ob-sub,html[data-theme=\"dark\"] .ob-opt span,html[data-theme=\"dark\"] .ob-step span{color:#94A3B8}",
+"html[data-theme=\"dark\"] .ob-step.on span{color:#fff}",
+"html[data-theme=\"dark\"] .ob-opt{background:#0B1F4D;border-color:#1E3A5F}",
+"html[data-theme=\"dark\"] .ob-opt.on{background:#172E5E;border-color:#3B82F6}",
+"html[data-theme=\"dark\"] .ob-tab{background:#0B1F4D;border-color:#1E3A5F;color:#CBD5E1}",
+"html[data-theme=\"dark\"] .ob-tab.on{background:#3B1D24;border-color:#C92A44;color:#FDA4AF}",
+"html[data-theme=\"dark\"] .ob-form input{background:#0B1F4D;border-color:#1E3A5F;color:#F1F5F9}",
+"html[data-theme=\"dark\"] .ob-back{background:#101E38;border-color:#1E3A5F;color:#F1F5F9}",
+"html[data-theme=\"dark\"] .ob-tcard{background:#101E38;border-color:#1E3A5F}",
+"html[data-theme=\"dark\"] .ob-tcard.on{border-color:#3B82F6}",
+"@media (max-width:640px){.ob-card{padding:22px 16px 18px}.ob-title{font-size:21px}}"
   ].join("\n");
 
   var styleDone = false;
@@ -133,6 +155,14 @@
     return b;
   }
 
+  function footEl() {
+    var f = el("div", "ob-foot");
+    f.appendChild(el("div", "ob-footline"));
+    f.appendChild(el("b", "", "Change Maker Academy"));
+    f.appendChild(el("span", "", "Learn \u2022 Practice \u2022 Grow"));
+    return f;
+  }
+
   function primaryBtn(text, onClick) {
     var b = el("button", "ob-btn", text);
     b.type = "button";
@@ -191,6 +221,7 @@
     });
     card.appendChild(opts);
     inner.appendChild(card);
+    inner.appendChild(footEl());
     overlay.innerHTML = "";
     overlay.appendChild(inner);
     applyLang();
@@ -293,6 +324,7 @@
       card.appendChild(el("p", "ob-sub", "লগইন সিস্টেম এখনো রেডি না — Skip করে এগিয়ে যাও।"));
       card.appendChild(primaryBtn("এগিয়ে যাও →", function () { go(3); }));
       inner.appendChild(card);
+      inner.appendChild(footEl());
       overlay.innerHTML = "";
       overlay.appendChild(inner);
       applyLang();
@@ -312,17 +344,20 @@
       } else {
         innerNow.appendChild(authCard(innerNow, mode || authMode));
       }
+      innerNow.appendChild(footEl());
       overlay.innerHTML = "";
       overlay.appendChild(innerNow);
       applyLang();
     }).catch(function () {
       inner.appendChild(authCard(inner, mode || authMode));
+      inner.appendChild(footEl());
       overlay.innerHTML = "";
       overlay.appendChild(inner);
       applyLang();
     });
     // Session check cholar shomoy auth form-i dekhao (flash komate)
     inner.appendChild(authCard(inner, mode || authMode));
+    inner.appendChild(footEl());
     overlay.innerHTML = "";
     overlay.appendChild(inner);
     applyLang();
@@ -366,6 +401,7 @@
     card.appendChild(grid);
     card.appendChild(primaryBtn("শুরু করো →", function () { finish(); }));
     inner.appendChild(card);
+    inner.appendChild(footEl());
     overlay.innerHTML = "";
     overlay.appendChild(inner);
     applyLang();
