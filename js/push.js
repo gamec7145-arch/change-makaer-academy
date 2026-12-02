@@ -59,13 +59,22 @@
 
   // Developer page loader: ?page=developer khule — js/developer.js
   // (window.CMADeveloper) ekhan thekei load hoy. Ei file-i
-  // hamburger menu-tao sajay (Nexa AI > Exam > Guide > Teachers >
-  // Developer > Admin Panel > About Us), index.html edit na kore.
+  // hamburger menu-tao sajay (Exam > Guide > Nexa AI > Teachers >
+  // Admin Panel > About Us > Developer), index.html edit na kore.
   try {
     var dv = document.createElement("script");
     dv.src = "js/developer.js";
     dv.defer = true;
     document.head.appendChild(dv);
+  } catch (e) {}
+
+  // Founder page loader: ?page=founder khule — js/founder.js
+  // (window.CMAFounder) ekhan thekei load hoy.
+  try {
+    var fd = document.createElement("script");
+    fd.src = "js/founder.js";
+    fd.defer = true;
+    document.head.appendChild(fd);
   } catch (e) {}
   var C = window.Capacitor;
   // Web: web-push loader (ager motoi)

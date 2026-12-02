@@ -542,6 +542,7 @@ function updatePageHeaders(page) {
   const isGuide = page === "guide" || (page && page.startsWith("guide-"));
   const isRanking = page === "ranking";
   const isDeveloper = page === "developer";
+  const isFounder = page === "founder";
 
   const isTeachers = (
     page === "teachers" ||
@@ -582,19 +583,19 @@ function updatePageHeaders(page) {
 
   if (pageBanner) {
     pageBanner.style.display =
-      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper) ? "none" : "";
+      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder) ? "none" : "";
   }
 
   if (pageIntro) {
     pageIntro.style.display =
-      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper) ? "none" : "";
+      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder) ? "none" : "";
   }
 
   document.body.classList.toggle("teachers-active", !!isTeachers);
   document.body.classList.toggle("nexa-active", !!isDemoAI);
 
   if (backLink) {
-    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper) ? "none" : "";
+    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder) ? "none" : "";
   }
 }
 
@@ -1264,6 +1265,27 @@ function openPage(page) {
         if (!ok) showNotFound();
       } else if (devTries >= 40) {
         clearInterval(devTimer);
+        showNotFound();
+      }
+    }, 150);
+  }
+
+  // Founder page: developer-er motoi — founder.js dynamic
+  // load hoy bole cholar shomoy nao thakte pare; ele render
+  // koro, na ele 404 na dekhiye ektu opekkha koro.
+  else if (page === "founder") {
+    let fdTries = 0;
+    const fdTimer = setInterval(function () {
+      if (navigationRevision !== cmaNavigationRevision) { clearInterval(fdTimer); return; }
+      fdTries++;
+      if (window.CMAFounder) {
+        clearInterval(fdTimer);
+        const ok = window.CMAFounder.render(page, function () {
+          return navigationRevision === cmaNavigationRevision;
+        });
+        if (!ok) showNotFound();
+      } else if (fdTries >= 40) {
+        clearInterval(fdTimer);
         showNotFound();
       }
     }, 150);

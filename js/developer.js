@@ -1,8 +1,9 @@
 // ============================================================
 // CMA Developer page + hamburger menu reorder
 // - Hamburger menu (#mobileMenu, index.html-e static) sajano:
-//   Nexa AI > Exam > Guide > Teachers > Developer > Admin Panel
-//   > About Us (Community menu theke bad — bottom nav-e ache).
+//   Exam > Guide > Nexa AI > Teachers > Admin Panel > Founder
+//   > Developer (Community menu theke bad — bottom nav-e ache;
+//   About Us-er jaigai ekhon Founder).
 //   index.html 13MB howay oita edit kora jay na, tai JS diye
 //   load-er shomoy reorder kora hoy.
 // - Developer page (?page=developer): Nirif Khan-er photo +
@@ -48,16 +49,17 @@
   }
 
   // ---------- Hamburger menu reorder ----------
-  // Chai: Nexa AI > Exam > Guide > Teachers > Developer >
-  // Admin Panel > About Us. Community ei menu-te thakbe na
-  // (bottom nav-e Community tab ache).
+  // Chai: Exam > Guide > Nexa AI > Teachers > Admin Panel >
+  // Founder > Developer. Community ei menu-te thakbe na
+  // (bottom nav-e Community tab ache). About Us (#brandIntro)
+  // menu theke bad — or jaigai ekhon Founder (?page=founder).
   var MENU_ORDER = [
     "?page=online-exam-choose",
     "?page=guide",
     "?page=demo-ai",
     "?page=teachers",
     "admin-panel.html",
-    "#brandIntro",
+    "?page=founder",
     "?page=developer"
   ];
   function reorderMenu() {
@@ -69,6 +71,12 @@
       var h = a.getAttribute("href");
       if (h) byHref[h] = a;
     });
+    if (!byHref["?page=founder"]) {
+      var fd = document.createElement("a");
+      fd.href = "?page=founder";
+      fd.textContent = "Founder";
+      byHref["?page=founder"] = fd;
+    }
     if (!byHref["?page=developer"]) {
       var dev = document.createElement("a");
       dev.href = "?page=developer";
