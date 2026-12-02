@@ -543,6 +543,7 @@ function updatePageHeaders(page) {
   const isRanking = page === "ranking";
   const isDeveloper = page === "developer";
   const isFounder = page === "founder";
+  const isLanguage = page === "language";
 
   const isTeachers = (
     page === "teachers" ||
@@ -583,19 +584,19 @@ function updatePageHeaders(page) {
 
   if (pageBanner) {
     pageBanner.style.display =
-      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder) ? "none" : "";
+      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
   }
 
   if (pageIntro) {
     pageIntro.style.display =
-      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder) ? "none" : "";
+      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
   }
 
   document.body.classList.toggle("teachers-active", !!isTeachers);
   document.body.classList.toggle("nexa-active", !!isDemoAI);
 
   if (backLink) {
-    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder) ? "none" : "";
+    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
   }
 }
 
@@ -1286,6 +1287,27 @@ function openPage(page) {
         if (!ok) showNotFound();
       } else if (fdTries >= 40) {
         clearInterval(fdTimer);
+        showNotFound();
+      }
+    }, 150);
+  }
+
+  // Language page: founder-er motoi — language.js dynamic
+  // load hoy bole cholar shomoy nao thakte pare; ele render
+  // koro, na ele 404 na dekhiye ektu opekkha koro.
+  else if (page === "language") {
+    let lgTries = 0;
+    const lgTimer = setInterval(function () {
+      if (navigationRevision !== cmaNavigationRevision) { clearInterval(lgTimer); return; }
+      lgTries++;
+      if (window.CMALanguage) {
+        clearInterval(lgTimer);
+        const ok = window.CMALanguage.render(page, function () {
+          return navigationRevision === cmaNavigationRevision;
+        });
+        if (!ok) showNotFound();
+      } else if (lgTries >= 40) {
+        clearInterval(lgTimer);
         showNotFound();
       }
     }, 150);

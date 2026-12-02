@@ -2,8 +2,8 @@
 // CMA Developer page + hamburger menu reorder
 // - Hamburger menu (#mobileMenu, index.html-e static) sajano:
 //   Exam > Guide > Nexa AI > Teachers > Admin Panel > Founder
-//   > Developer (Community menu theke bad — bottom nav-e ache;
-//   About Us-er jaigai ekhon Founder).
+//   > Developer > Language (Community menu theke bad — bottom
+//   nav-e ache; About Us-er jaigai ekhon Founder).
 //   index.html 13MB howay oita edit kora jay na, tai JS diye
 //   load-er shomoy reorder kora hoy.
 // - Developer page (?page=developer): Nirif Khan-er photo +
@@ -50,9 +50,10 @@
 
   // ---------- Hamburger menu reorder ----------
   // Chai: Exam > Guide > Nexa AI > Teachers > Admin Panel >
-  // Founder > Developer. Community ei menu-te thakbe na
-  // (bottom nav-e Community tab ache). About Us (#brandIntro)
-  // menu theke bad — or jaigai ekhon Founder (?page=founder).
+  // Founder > Developer > Language. Community ei menu-te
+  // thakbe na (bottom nav-e Community tab ache). About Us
+  // (#brandIntro) menu theke bad — or jaigai ekhon Founder
+  // (?page=founder).
   var MENU_ORDER = [
     "?page=online-exam-choose",
     "?page=guide",
@@ -60,7 +61,8 @@
     "?page=teachers",
     "admin-panel.html",
     "?page=founder",
-    "?page=developer"
+    "?page=developer",
+    "?page=language"
   ];
   function reorderMenu() {
     var menu = document.getElementById("mobileMenu");
@@ -82,6 +84,12 @@
       dev.href = "?page=developer";
       dev.textContent = "Developer";
       byHref["?page=developer"] = dev;
+    }
+    if (!byHref["?page=language"]) {
+      var lng = document.createElement("a");
+      lng.href = "?page=language";
+      lng.textContent = "Language";
+      byHref["?page=language"] = lng;
     }
     // Ekhon ja ache tar order thik ache kina dekho — thik
     // thakle ar noto na (MutationObserver thakleo loop hobe na).

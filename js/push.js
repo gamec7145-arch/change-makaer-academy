@@ -76,6 +76,16 @@
     fd.defer = true;
     document.head.appendChild(fd);
   } catch (e) {}
+
+  // Language switcher loader: ?page=language khule +
+  // English mode-e UI translate kore — js/language.js
+  // (window.CMALanguage) ekhan thekei load hoy.
+  try {
+    var lg = document.createElement("script");
+    lg.src = "js/language.js";
+    lg.defer = true;
+    document.head.appendChild(lg);
+  } catch (e) {}
   var C = window.Capacitor;
   // Web: web-push loader (ager motoi)
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) {
