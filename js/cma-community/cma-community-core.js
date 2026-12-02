@@ -426,6 +426,68 @@
   }
 
   // =========================================
+  // FULL-SCREEN PHOTO VIEWER
+  // (profile pic / cover photo — karor ta click
+  // korle full screen-e dekhay; nijer ta hole
+  // "View photo" option thekeo khole)
+  // =========================================
+
+  function ensurePhotoStyle() {
+    if (document.getElementById("cmaPhotoStyle")) return;
+
+    const style = document.createElement("style");
+    style.id = "cmaPhotoStyle";
+    style.textContent =
+      ".cma-photo-viewer{position:fixed;inset:0;z-index:2147483000;" +
+      "display:flex;align-items:center;justify-content:center;" +
+      "background:rgba(0,0,0,.92);cursor:zoom-out;" +
+      "animation:cmaPhotoIn .18s ease both}" +
+      ".cma-photo-viewer img{max-width:100vw;max-height:100vh;" +
+      "width:auto;height:auto;object-fit:contain;cursor:default}" +
+      ".cma-photo-viewer .cma-photo-close{position:absolute;" +
+      "top:14px;right:14px;width:42px;height:42px;border-radius:50%;" +
+      "border:0;background:rgba(255,255,255,.16);color:#fff;" +
+      "font-size:20px;line-height:1;cursor:pointer}" +
+      ".cma-photo-viewer .cma-photo-close:active{transform:scale(.92)}" +
+      "@keyframes cmaPhotoIn{from{opacity:0}to{opacity:1}}";
+
+    document.head.appendChild(style);
+  }
+
+  function openPhotoViewer(url, alt) {
+    const safe = safeImageURL(url);
+    if (!safe) return null;
+
+    ensurePhotoStyle();
+    closePhotoViewer();
+
+    const overlay = createElement("div", "cma-photo-viewer");
+    overlay.id = "cmaPhotoViewer";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", alt || "Photo");
+
+    const img = document.createElement("img");
+    img.src = safe;
+    img.alt = alt || "Photo";
+
+    const close = createElement("button", "cma-photo-close", "✕");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close photo");
+
+    overlay.appendChild(img);
+    overlay.appendChild(close);
+    overlay.addEventListener("click", closePhotoViewer);
+    document.body.appendChild(overlay);
+
+    return overlay;
+  }
+
+  function closePhotoViewer() {
+    const el = document.getElementById("cmaPhotoViewer");
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  // =========================================
   // CORE PUBLIC API
   // =========================================
 
@@ -446,6 +508,8 @@
     showNotice,
     requireLogin,
     safeImageURL,
+    openPhotoViewer,
+    closePhotoViewer,
 
     syncPublicProfile
   };

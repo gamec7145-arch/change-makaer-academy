@@ -202,6 +202,62 @@
         pointer-events: none;
       }
 
+      .cma-photo-sheet {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        background: rgba(0, 0, 0, .5);
+        animation: cmaPhotoSheetIn .18s ease both;
+      }
+
+      .cma-photo-sheet-card {
+        width: 100%;
+        max-width: 480px;
+        background: var(--cma-card, #fff);
+        border-radius: 18px 18px 0 0;
+        padding: 8px 10px 20px;
+        box-shadow: 0 -4px 24px rgba(0, 0, 0, .2);
+      }
+
+      .cma-photo-sheet-title {
+        text-align: center;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--cma-muted, #64748B);
+        padding: 10px 0 6px;
+      }
+
+      .cma-photo-sheet-btn {
+        display: block;
+        width: 100%;
+        padding: 14px 10px;
+        border: 0;
+        border-bottom: 1px solid rgba(0, 0, 0, .07);
+        background: transparent;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0B1F4D;
+        cursor: pointer;
+        font-family: inherit;
+      }
+
+      .cma-photo-sheet-btn:active {
+        background: rgba(0, 0, 0, .04);
+      }
+
+      .cma-photo-sheet-cancel {
+        color: #C92A44;
+        border-bottom: 0;
+      }
+
+      @keyframes cmaPhotoSheetIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
       .cma-profile-heading {
         display: flex;
         justify-content: space-between;
@@ -612,7 +668,12 @@
            role="button"
            tabindex="0"
            aria-label="Change cover photo"`
-        : ""
+        : (cover
+          ? `data-cma-profile-action="view-cover"
+             role="button"
+             tabindex="0"
+             aria-label="View cover photo"`
+          : "")
     }>
     ${cover ? `<img src="${cover}" alt="Profile cover">` : ""}
   </section>
@@ -624,7 +685,12 @@
            role="button"
            tabindex="0"
            aria-label="Change profile photo"`
-        : ""
+        : (avatar
+          ? `data-cma-profile-action="view-avatar"
+             role="button"
+             tabindex="0"
+             aria-label="View profile photo"`
+          : "")
     }>
     ${
       avatar
@@ -1606,6 +1672,64 @@
 ========================================= */
 
   
+  // Nijer photo-te click korle 2 ta option: View photo / Upload photo
+  function openPhotoSheet(root, imageType, imageUrl) {
+    closePhotoSheet();
+
+    const isAvatar = imageType === "avatar";
+    const title = isAvatar ? "Profile photo" : "Cover photo";
+
+    const sheet = document.createElement("div");
+    sheet.className = "cma-photo-sheet";
+    sheet.id = "cmaPhotoSheet";
+
+    sheet.innerHTML =
+      '<div class="cma-photo-sheet-card" role="dialog" aria-label="' +
+      title +
+      '">' +
+      '<div class="cma-photo-sheet-title">' +
+      title +
+      "</div>" +
+      (imageUrl
+        ? '<button type="button" class="cma-photo-sheet-btn" data-photo-sheet="view">View photo</button>'
+        : "") +
+      '<button type="button" class="cma-photo-sheet-btn" data-photo-sheet="upload">Upload photo</button>' +
+      '<button type="button" class="cma-photo-sheet-btn cma-photo-sheet-cancel" data-photo-sheet="cancel">Cancel</button>' +
+      "</div>";
+
+    sheet.addEventListener("click", function (event) {
+      if (event.target === sheet) {
+        closePhotoSheet();
+        return;
+      }
+
+      const btn = event.target.closest("[data-photo-sheet]");
+      if (!btn) return;
+
+      const which = btn.dataset.photoSheet;
+      closePhotoSheet();
+
+      if (which === "view") {
+        if (Core.openPhotoViewer) {
+          Core.openPhotoViewer(imageUrl, title);
+        }
+      } else if (which === "upload") {
+        root
+          .querySelector(
+            isAvatar ? "#cmaProfileAvatarInput" : "#cmaProfileCoverInput"
+          )
+          ?.click();
+      }
+    });
+
+    document.body.appendChild(sheet);
+  }
+
+  function closePhotoSheet() {
+    const el = document.getElementById("cmaPhotoSheet");
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
 async function uploadProfileImage(root, user, file, imageType) {
     const db = window.cmaSupabase;
 
@@ -1781,9 +1905,8 @@ if (avatarAction) {
   event.preventDefault();
   event.stopPropagation();
 
-  root.querySelector(
-    "#cmaProfileAvatarInput"
-  )?.click();
+  const img = avatarAction.querySelector("img");
+  openPhotoSheet(root, "avatar", img ? img.src : "");
 
   return;
 }
@@ -1818,14 +1941,21 @@ if (avatarAction) {
 } else if (action === "change-avatar") {
   event.stopPropagation();
 
-  root.querySelector(
-    "#cmaProfileAvatarInput"
-  )?.click();
-           
+  const img = profileAction.querySelector("img");
+  openPhotoSheet(root, "avatar", img ? img.src : "");
+
         } else if (action === "change-cover") {
-          root.querySelector(
-            "#cmaProfileCoverInput"
-          )?.click();
+          const img = profileAction.querySelector("img");
+          openPhotoSheet(root, "cover", img ? img.src : "");
+
+        } else if (action === "view-avatar" || action === "view-cover") {
+          const img = profileAction.querySelector("img");
+          if (img && img.src && Core.openPhotoViewer) {
+            Core.openPhotoViewer(
+              img.src,
+              action === "view-avatar" ? "Profile photo" : "Cover photo"
+            );
+          }
 
                 } else if (action === "message") {
           if (!lastRenderedUser?.id) return;
@@ -1881,7 +2011,9 @@ if (avatarAction) {
 
       const imageTarget = event.target.closest(
         '[data-cma-profile-action="change-avatar"],' +
-        '[data-cma-profile-action="change-cover"]'
+        '[data-cma-profile-action="change-cover"],' +
+        '[data-cma-profile-action="view-avatar"],' +
+        '[data-cma-profile-action="view-cover"]'
       );
 
       if (!imageTarget) return;

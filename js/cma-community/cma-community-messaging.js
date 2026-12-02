@@ -408,9 +408,44 @@
         cursor:pointer;
       }
 
+      .cma-msg-item-row {
+        display:flex;
+        align-items:center;
+      }
+
+      .cma-msg-item-row .cma-msg-item {
+        flex:1;
+        min-width:0;
+      }
+
+      .cma-msg-del {
+        flex-shrink:0;
+        width:38px;
+        height:38px;
+        margin-left:2px;
+        border:0;
+        border-radius:50%;
+        background:transparent;
+        color:var(--cma-muted);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        cursor:pointer;
+      }
+
+      .cma-msg-del:active {
+        transform:scale(.9);
+        background:rgba(201,42,68,.12);
+        color:#C92A44;
+      }
+
       .cma-msg-avatar-wrap {
         position:relative;
         flex-shrink:0;
+      }
+
+      .cma-msg-avatar-wrap[data-msg-action="view-avatar"] {
+        cursor:pointer;
       }
 
       .cma-msg-avatar {
@@ -1904,12 +1939,13 @@
           ${
             filtered.length
               ? filtered.map(item => `
+                <div class="cma-msg-item-row">
                 <button class="cma-msg-item"
                   data-msg-action="open"
                   data-conversation="${esc(item.id)}">
 
                   <div class="cma-msg-avatar-wrap ${isOnline(item.userId) ? "on" : ""}"
-                    data-presence-user="${esc(item.userId)}">
+                    data-presence-user="${esc(item.userId)}"${item.avatar ? ` data-msg-action="view-avatar" data-photo="${esc(item.avatar)}" data-name="${esc(item.name)}"` : ""}>
                     ${avatar(item.avatar, item.name)}
                   </div>
 
@@ -1931,6 +1967,11 @@
                       : ""}
                   </div>
                 </button>
+                <button class="cma-msg-del" type="button"
+                  data-msg-action="delete-conv"
+                  data-conversation="${esc(item.id)}"
+                  aria-label="Delete conversation">${ico("trash", 20)}</button>
+                </div>
               `).join("")
               : `
                 <div class="cma-msg-empty">
@@ -2271,7 +2312,7 @@
 
             <div class="cma-chat-person" data-msg-action="profile">
               <div class="cma-msg-avatar-wrap ${isOnline(item.userId) ? "on" : ""}"
-                data-presence-user="${esc(item.userId)}">
+                data-presence-user="${esc(item.userId)}"${item.avatar ? ` data-msg-action="view-avatar" data-photo="${esc(item.avatar)}" data-name="${esc(item.name)}"` : ""}>
                 ${avatar(item.avatar, item.name)}
               </div>
               <div style="min-width:0">
@@ -3481,6 +3522,59 @@
     }
   }
 
+  /* ---------- Delete conversation (amar inbox theke sorano) ---------- */
+
+  async function deleteConversation(conversationId) {
+    if (!conversationId) return;
+
+    const item = conversationsCache.find(x => x.id === conversationId);
+    const who = item ? displayName(item) : "this conversation";
+
+    if (!window.confirm(
+      "Delete conversation with " + who + "?\n" +
+      "It will be removed from your Messages. " +
+      "The other person will still see it."
+    )) return;
+
+    const user = await getUser();
+    if (!user) return;
+
+    const { error } = await db
+      .from("cma_conversation_participants")
+      .delete()
+      .eq("conversation_id", conversationId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      notify(
+        "Could not delete conversation: " +
+        (error.message || "unknown error"),
+        "error"
+      );
+      return;
+    }
+
+    // Amar chat settings-o muche felo (best effort, na holeo cholbe)
+    db.from("cma_chat_settings")
+      .delete()
+      .eq("conversation_id", conversationId)
+      .eq("user_id", user.id)
+      .then(function () {}, function () {});
+
+    conversationsCache = conversationsCache.filter(
+      x => x.id !== conversationId
+    );
+
+    if (activeConversation && activeConversation.id === conversationId) {
+      activeConversation = null;
+      cleanupChannel();
+    }
+
+    const rootEl = root();
+    if (rootEl) renderInbox(rootEl);
+    notify("Conversation deleted.", "success");
+  }
+
   async function setReaction(messageId, emoji) {
     const message = activeMessages.find(m => m.id === messageId);
     if (!message || message.deleted_at || !myId ||
@@ -4404,6 +4498,17 @@
 
       if (action === "open") {
         await openConversation(button.dataset.conversation);
+      }
+
+      if (action === "delete-conv") {
+        await deleteConversation(button.dataset.conversation);
+      }
+
+      if (action === "view-avatar") {
+        const url = button.dataset.photo;
+        if (url && Core.openPhotoViewer) {
+          Core.openPhotoViewer(url, button.dataset.name || "Profile photo");
+        }
       }
 
       if (action === "profile" && activeConversation?.userId) {
