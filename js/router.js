@@ -544,7 +544,6 @@ function updatePageHeaders(page) {
   const isDeveloper = page === "developer";
   const isFounder = page === "founder";
   const isLanguage = page === "language";
-  const isOnboarding = page === "onboarding";
 
   const isTeachers = (
     page === "teachers" ||
@@ -585,19 +584,19 @@ function updatePageHeaders(page) {
 
   if (pageBanner) {
     pageBanner.style.display =
-      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage || isOnboarding) ? "none" : "";
+      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
   }
 
   if (pageIntro) {
     pageIntro.style.display =
-      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage || isOnboarding) ? "none" : "";
+      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
   }
 
   document.body.classList.toggle("teachers-active", !!isTeachers);
   document.body.classList.toggle("nexa-active", !!isDemoAI);
 
   if (backLink) {
-    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage || isOnboarding) ? "none" : "";
+    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
   }
 }
 
@@ -1322,25 +1321,6 @@ function openPage(page) {
     }, 150);
   }
 
-  // Onboarding page: prothombar install-er 3 step
-  // (Language > Auth > Theme) — onboarding.js dynamic load hoy
-  // bole ele render koro, na ele ektu opekkha koro.
-  else if (page === "onboarding") {
-    let obTries = 0;
-    const obTimer = setInterval(function () {
-      if (navigationRevision !== cmaNavigationRevision) { clearInterval(obTimer); return; }
-      obTries++;
-      if (window.CMAOnboarding) {
-        clearInterval(obTimer);
-        window.CMAOnboarding.render(page, function () {
-          return navigationRevision === cmaNavigationRevision;
-        });
-      } else if (obTries >= 40) {
-        clearInterval(obTimer);
-        showNotFound();
-      }
-    }, 150);
-  }
 
   // PAGE NOT FOUND
   else {
