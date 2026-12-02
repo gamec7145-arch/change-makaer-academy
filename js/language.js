@@ -352,7 +352,44 @@
     "ভাষা বেছে নাও": "Choose Your Language",
     "বাংলা প্রধান ভাষা। English বেছে নিলে পরীক্ষার প্রশ্নপত্র, মেসেজ কথোপকথন আর PDF ছাড়া বাকি সব English-এ দেখাবে।": "Bengali is the main language. If you choose English, everything except exam question papers, message conversations and PDFs will show in English.",
     "প্রধান ভাষা": "Main Language",
-    "বর্তমান ভাষা": "Current Language"
+    "বর্তমান ভাষা": "Current Language",
+    "অনলাইন পরীক্ষা": "Online Exams",
+    "APK file download korte chao? Ekhane chap dao": "Want to download the APK file? Tap here",
+    "Night mode-e jao": "Switch to Night Mode",
+    "Day mode-e jao": "Switch to Day Mode",
+    "ষষ্ঠ শ্রেণি Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।": "Please confirm your information to enter the Class 6 course.",
+    "সপ্তম শ্রেণি Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।": "Please confirm your information to enter the Class 7 course.",
+    "অষ্টম শ্রেণি Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।": "Please confirm your information to enter the Class 8 course.",
+    "নবম শ্রেণি Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।": "Please confirm your information to enter the Class 9 course.",
+    "দশম শ্রেণি Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।": "Please confirm your information to enter the Class 10 course.",
+    "একাদশ–দ্বাদশ শ্রেণি Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।": "Please confirm your information to enter the Class 11–12 course.",
+    "একাদশ-দ্বাদশ শ্রেণি Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।": "Please confirm your information to enter the Class 11–12 course.",
+    "ভাষা": "Language",
+    "অ্যাকাউন্ট": "Account",
+    "থিম": "Theme",
+    "প্রধান ভাষা": "Main Language",
+    "বাংলা প্রধান ভাষা। English বেছে নিলে পরীক্ষার প্রশ্নপত্র, মেসেজ কথোপকথন আর PDF ছাড়া বাকি সব English-এ দেখাবে।": "Bengali is the main language. If you choose English, everything except exam question papers, message conversations and PDFs will show in English.",
+    "অ্যাকাউন্ট তৈরি করো": "Create Account",
+    "লগইন করো": "Log In",
+    "লগইন": "Login",
+    "সাইন আপ": "Sign Up",
+    "একবার অ্যাকাউন্ট করলেই পরীক্ষা, র‍্যাংকিং, পয়েন্ট আর কমিউনিটি — সব খুলে যাবে।": "Create an account once and unlock exams, ranking, points and the community.",
+    "পুরো নাম": "Full Name",
+    "পাসওয়ার্ড": "Password",
+    "পরে করব — Skip করো": "I'll do it later — Skip",
+    "থিম বেছে নাও": "Choose Your Theme",
+    "যেটা চোখে আরাম লাগে সেটা বেছে নাও — পরে যেকোনো সময় বদলাতে পারবে।": "Pick the one that feels easy on your eyes — you can change it anytime.",
+    "হালকা": "Light",
+    "গাঢ়": "Dark",
+    "← পেছনে যাও": "← Back",
+    "এগিয়ে যাও": "Continue",
+    "চালিয়ে যাও": "Continue",
+    "তুমি লগইন করা আছো": "You're logged in",
+    "লগইন সিস্টেম এখনো রেডি না — Skip করে এগিয়ে যাও।": "The login system isn't ready yet — skip ahead.",
+    "অ্যাকাউন্ট তৈরি হয়েছে! ইমেইল verify করে লগইন করো।": "Account created! Verify your email, then log in.",
+    "পুরো নাম লেখো।": "Please enter your full name.",
+    "লগইন হয়নি।": "Login failed.",
+    "অ্যাকাউন্ট তৈরি হয়নি।": "Account creation failed.",
   };
 
   var BN_DIGITS = "০১২৩৪৫৬৭৮৯";
@@ -412,33 +449,47 @@
     return false;
   }
 
-  function applyPlaceholder(el) {
+  // Attribute translation: placeholder, title, aria-label —
+  // shobguloi ek-i niyom (original data-* attribute-e rakha).
+  // (title = class-prep form-er phone hint; aria-label = theme
+  // button "Night mode-e jao" + features "প্রধান ফিচার".)
+  var ATTR_SUFFIX = { "placeholder": "ph", "title": "ti", "aria-label": "al" };
+  function translateAttr(el, attr) {
     if (!el || !el.getAttribute) return;
-    var ph = el.getAttribute("placeholder");
-    if (!ph) return;
-    var en = lookup(ph.trim());
+    var val = el.getAttribute(attr);
+    if (!val) return;
+    var en = lookup(val.trim());
     if (en == null) return;
-    if (el.getAttribute("data-cma-en-ph") === ph) return;
-    el.setAttribute("data-cma-bn-ph", ph);
-    el.setAttribute("data-cma-en-ph", en);
-    el.setAttribute("placeholder", en);
+    var suf = ATTR_SUFFIX[attr];
+    if (el.getAttribute("data-cma-en-" + suf) === val) return;
+    el.setAttribute("data-cma-bn-" + suf, val);
+    el.setAttribute("data-cma-en-" + suf, en);
+    el.setAttribute(attr, en);
   }
-
-  function restorePlaceholder(el) {
+  function restoreAttr(el, attr) {
     if (!el || !el.getAttribute) return;
-    var bn = el.getAttribute("data-cma-bn-ph");
-    var en = el.getAttribute("data-cma-en-ph");
-    if (bn && en && el.getAttribute("placeholder") === en) {
-      el.setAttribute("placeholder", bn);
+    var suf = ATTR_SUFFIX[attr];
+    var bn = el.getAttribute("data-cma-bn-" + suf);
+    var en = el.getAttribute("data-cma-en-" + suf);
+    if (bn && en && el.getAttribute(attr) === en) {
+      el.setAttribute(attr, bn);
     }
   }
 
   function applyTo(root) {
     if (get() !== "en" || !root) return;
     if (root.querySelectorAll) {
-      var inputs = root.querySelectorAll("input[placeholder], textarea[placeholder]");
-      for (var i = 0; i < inputs.length; i++) applyPlaceholder(inputs[i]);
-      if (root.getAttribute && root.getAttribute("placeholder")) applyPlaceholder(root);
+      var attrEls = root.querySelectorAll("[placeholder], [title], [aria-label]");
+      for (var i = 0; i < attrEls.length; i++) {
+        translateAttr(attrEls[i], "placeholder");
+        translateAttr(attrEls[i], "title");
+        translateAttr(attrEls[i], "aria-label");
+      }
+      if (root.getAttribute) {
+        translateAttr(root, "placeholder");
+        translateAttr(root, "title");
+        translateAttr(root, "aria-label");
+      }
     }
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     var nodes = [];
@@ -461,8 +512,12 @@
     while ((n = w.nextNode())) {
       if (originals.has(n)) n.nodeValue = originals.get(n);
     }
-    var inputs = document.querySelectorAll("input[placeholder], textarea[placeholder]");
-    for (var i = 0; i < inputs.length; i++) restorePlaceholder(inputs[i]);
+    var attrEls = document.querySelectorAll("[placeholder], [title], [aria-label]");
+    for (var i = 0; i < attrEls.length; i++) {
+      restoreAttr(attrEls[i], "placeholder");
+      restoreAttr(attrEls[i], "title");
+      restoreAttr(attrEls[i], "aria-label");
+    }
   }
 
   function set(lang) {
@@ -555,12 +610,23 @@
   var timer = null;
   function watch() {
     if (!document.body || !window.MutationObserver) return;
-    var mo = new MutationObserver(function () {
+    var mo = new MutationObserver(function (mutations) {
       if (get() !== "en") return;
+      // Attribute (placeholder/title/aria-label) bodle gele
+      // sathe sathe translate koro — na hole rotating
+      // placeholder (search box) majhe majhe Bangla dekhay.
+      if (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          var m = mutations[i];
+          if (m.type === "attributes" && m.target && m.attributeName) {
+            translateAttr(m.target, m.attributeName);
+          }
+        }
+      }
       if (timer) clearTimeout(timer);
       timer = setTimeout(function () { applyTo(document.body); }, 250);
     });
-    mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder"] });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label"] });
   }
 
   function init() {

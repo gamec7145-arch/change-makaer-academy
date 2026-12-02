@@ -86,6 +86,16 @@
     lg.defer = true;
     document.head.appendChild(lg);
   } catch (e) {}
+
+  // Onboarding loader: prothombar install-e splash + 3 step
+  // (Language > Auth > Theme) — js/onboarding.js
+  // (window.CMAOnboarding) ekhan thekei load hoy.
+  try {
+    var ob = document.createElement("script");
+    ob.src = "js/onboarding.js";
+    ob.defer = true;
+    document.head.appendChild(ob);
+  } catch (e) {}
   var C = window.Capacitor;
   // Web: web-push loader (ager motoi)
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) {

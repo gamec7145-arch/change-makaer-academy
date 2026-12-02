@@ -544,6 +544,7 @@ function updatePageHeaders(page) {
   const isDeveloper = page === "developer";
   const isFounder = page === "founder";
   const isLanguage = page === "language";
+  const isOnboarding = page === "onboarding";
 
   const isTeachers = (
     page === "teachers" ||
@@ -584,19 +585,19 @@ function updatePageHeaders(page) {
 
   if (pageBanner) {
     pageBanner.style.display =
-      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
+      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage || isOnboarding) ? "none" : "";
   }
 
   if (pageIntro) {
     pageIntro.style.display =
-      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
+      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage || isOnboarding) ? "none" : "";
   }
 
   document.body.classList.toggle("teachers-active", !!isTeachers);
   document.body.classList.toggle("nexa-active", !!isDemoAI);
 
   if (backLink) {
-    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
+    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage || isOnboarding) ? "none" : "";
   }
 }
 
@@ -808,6 +809,14 @@ function openPage(page) {
     // Admission MCQ post gulo Supabase theke ashe, tai direct link/refresh e age load kore nei
     if (postId.indexOf("adm-") === 0 && window.CMAAdmission && typeof window.CMAAdmission.ensurePosts === "function") {
       window.CMAAdmission.ensurePosts().then(function () {
+        if (navigationRevision === cmaNavigationRevision) renderOnlineExamStart(postId);
+      });
+    } else if (postId.indexOf("cma-class-") === 0) {
+      // Class exam deep link / refresh: class-prep post gulo shudhu
+      // class page ghure ashle memory-te (window.onlineExamPosts)
+      // thake. Direct link-e na thakle Supabase theke ekbar ene
+      // render koro — na hole shob direct link 404 dito.
+      ensureClassPost(postId).then(function () {
         if (navigationRevision === cmaNavigationRevision) renderOnlineExamStart(postId);
       });
     } else {
@@ -1313,6 +1322,26 @@ function openPage(page) {
     }, 150);
   }
 
+  // Onboarding page: prothombar install-er 3 step
+  // (Language > Auth > Theme) — onboarding.js dynamic load hoy
+  // bole ele render koro, na ele ektu opekkha koro.
+  else if (page === "onboarding") {
+    let obTries = 0;
+    const obTimer = setInterval(function () {
+      if (navigationRevision !== cmaNavigationRevision) { clearInterval(obTimer); return; }
+      obTries++;
+      if (window.CMAOnboarding) {
+        clearInterval(obTimer);
+        window.CMAOnboarding.render(page, function () {
+          return navigationRevision === cmaNavigationRevision;
+        });
+      } else if (obTries >= 40) {
+        clearInterval(obTimer);
+        showNotFound();
+      }
+    }, 150);
+  }
+
   // PAGE NOT FOUND
   else {
     showNotFound();
@@ -1325,6 +1354,38 @@ function openPage(page) {
 // ==================================================
 // URL ROUTING
 // ==================================================
+
+  // Class exam post memory-te na thakle Supabase theke ekbar
+  // ene window.onlineExamPosts-e boshay (class-prep.js-er
+  // loadAdminClassPosts-er motoi mapping). Deep link / refresh-e
+  // exam kholar jonno; na pele kichu kore na (404-i thakbe).
+  function ensureClassPost(postId) {
+    try {
+      if (Array.isArray(window.onlineExamPosts) && window.onlineExamPosts.some(function (p) { return String(p.id) === String(postId); })) return Promise.resolve();
+    } catch (e) { return Promise.resolve(); }
+    var num = String(postId).replace("cma-class-", "");
+    var client = window.cmaSupabase;
+    if (!client || !/^\d+$/.test(num)) return Promise.resolve();
+    return client.from("class_prep_mcq_posts").select("*").eq("id", Number(num)).eq("is_active", true).limit(1)
+      .then(function (res) {
+        var row = res && res.data && res.data[0];
+        if (!row) return;
+        var program = row.program || ("class-" + (row.class_no || "6"));
+        var post = {
+          id: postId, program: program, group: row.group_key || null, subject: row.subject,
+          part: null, chapter: String(row.chapter == null ? "" : row.chapter),
+          chapterName: row.chapter_name || "", title: row.title || "Online Examination",
+          caption: row.caption || "", duration: Number(row.duration || 20),
+          mcqCount: Array.isArray(row.questions) ? row.questions.length : 0,
+          questions: Array.isArray(row.questions) ? row.questions : [],
+          image: row.image_url || undefined
+        };
+        post.backPage = "class-chapter-" + String(program).replace("class-", "") + "-" + post.subject + "-" + encodeURIComponent(post.chapter);
+        if (!Array.isArray(window.onlineExamPosts)) window.onlineExamPosts = [];
+        window.onlineExamPosts.push(post);
+      })
+      .catch(function () {});
+  }
 
 function renderRoute() {
   const params = new URLSearchParams(
