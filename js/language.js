@@ -225,6 +225,7 @@
     // Homepage — hero subline + CTA
     "তোমার একাডেমি যাত্রায় প্রতিটি ধাপে পাশে আছে Change Maker": "Change Maker is beside you at every step of your academy journey",
     "শুরু করো": "Get Started",
+    "লিখছি...": "Writing...",
     // Homepage — Game Changer / course cards
     "ক্লাস বেছে নিয়ে ফ্রি কোর্সগুলো দেখো": "Choose a class to see the free courses",
     "SSC প্রস্তুতি কোর্স": "SSC Preparation Course",
