@@ -79,6 +79,11 @@
 ".ob-foot span{display:block;margin-top:4px;color:#64748B;font-size:12.5px;font-weight:700;letter-spacing:2px}",
 ".ob-av{position:relative;z-index:2;width:168px;margin:8px auto 2px;text-align:center;animation:obAvBob 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(11,31,77,.14))}",
 ".ob-av svg{display:block;width:168px;height:auto}",
+".ob-av-img{display:block;width:168px;height:auto;border-radius:16px}",
+".ob-av-idle{transition:opacity .35s ease}",
+".ob-av-down{position:absolute;top:0;left:0;opacity:0;transition:opacity .35s ease}",
+".ob-av.typing .ob-av-down,.ob-av.writing .ob-av-down{opacity:1}",
+".ob-av.typing .ob-av-idle,.ob-av.writing .ob-av-idle{opacity:0}",
 "@keyframes obAvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}",
 ".ob-av-note{margin-top:1px;font-size:12.5px;font-weight:800;color:#C92A44;letter-spacing:.5px;opacity:0;transition:opacity .3s}",
 ".ob-av.writing .ob-av-note{opacity:1}",
@@ -90,7 +95,7 @@
 ".ob-av.writing .ob-av-head{transform:rotate(4deg) translateY(3px)}",
 ".ob-av-armR{transform-box:fill-box;transform-origin:50% 0%}",
 ".ob-av-pupils{transform-box:fill-box;transform-origin:center;transition:transform .3s ease}",
-".ob-av.typing .ob-av-pupils{transform:translateY(5px)}",
+".ob-av.typing .ob-av-pupils{transform:translateY(3px)}",
 ".ob-av-brows{transform-box:fill-box;transform-origin:center;transition:transform .3s ease}",
 ".ob-av.typing .ob-av-brows{transform:translateY(2px)}",
 ".ob-av-mouth{transform-box:fill-box;transform-origin:center;transition:transform .3s ease}",
@@ -178,49 +183,59 @@
   var AVATAR_SVG = [
     '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Teacher avatar">',
     '<defs>',
-    '<radialGradient id="avSkin" cx="42%" cy="35%" r="75%"><stop offset="0%" stop-color="#FFE9D6"/><stop offset="55%" stop-color="#F2C49B"/><stop offset="100%" stop-color="#DFA075"/></radialGradient>',
-    '<linearGradient id="avBlazer" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2E3347"/><stop offset="45%" stop-color="#171B26"/><stop offset="100%" stop-color="#07080C"/></linearGradient>',
-    '<linearGradient id="avShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#D8E0E9"/></linearGradient>',
-    '<linearGradient id="avHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#434A5E"/><stop offset="100%" stop-color="#0E0F13"/></linearGradient>',
+    '<radialGradient id="avSkin" cx="42%" cy="35%" r="75%"><stop offset="0%" stop-color="#F0C49E"/><stop offset="55%" stop-color="#D69C6B"/><stop offset="100%" stop-color="#AC7648"/></radialGradient>',
+    '<linearGradient id="avBlazer" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#232733"/><stop offset="45%" stop-color="#14161F"/><stop offset="100%" stop-color="#07080C"/></linearGradient>',
+    '<linearGradient id="avShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2B2F3D"/><stop offset="100%" stop-color="#1B1E28"/></linearGradient>',
+    '<linearGradient id="avHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3A3F4E"/><stop offset="45%" stop-color="#1E212B"/><stop offset="100%" stop-color="#0B0C10"/></linearGradient>',
     '<linearGradient id="avNote" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF9E6"/><stop offset="100%" stop-color="#EED9A2"/></linearGradient>',
-    '<linearGradient id="avTie" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E2485C"/><stop offset="100%" stop-color="#A01E30"/></linearGradient>',
     '<linearGradient id="avPen" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#5B9BF7"/><stop offset="55%" stop-color="#1D4ED8"/><stop offset="100%" stop-color="#16357F"/></linearGradient>',
     '</defs>',
     '<g class="ob-av-head">',
-    '<circle cx="67" cy="72" r="6" fill="url(#avSkin)"/><circle cx="133" cy="72" r="6" fill="url(#avSkin)"/>',
-    '<ellipse cx="100" cy="70" rx="33" ry="37" fill="url(#avSkin)"/>',
-    '<path d="M65 70 C62 38 80 30 100 30 C120 30 138 38 135 70 C130 48 118 42 100 42 C82 42 70 48 65 70 Z" fill="url(#avHair)"/>',
-    '<path d="M74 42 Q100 30 126 42" fill="none" stroke="#8A93A8" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>',
-    '<ellipse cx="88" cy="50" rx="9" ry="5" fill="#fff" opacity="0.20" transform="rotate(-14 88 50)"/>',
-    '<g class="ob-av-brows"><path d="M78 56 L90 55" stroke="#262626" stroke-width="2.5" stroke-linecap="round"/><path d="M110 55 L122 56" stroke="#262626" stroke-width="2.5" stroke-linecap="round"/></g>',
-    '<rect x="72" y="62" width="24" height="18" rx="6" fill="rgba(255,255,255,0.28)" stroke="#1F2937" stroke-width="2.5"/><rect x="104" y="62" width="24" height="18" rx="6" fill="rgba(255,255,255,0.28)" stroke="#1F2937" stroke-width="2.5"/><path d="M96 70 L104 70" stroke="#1F2937" stroke-width="2.5"/><path d="M72 68 L66 66" stroke="#1F2937" stroke-width="2.5"/><path d="M128 68 L134 66" stroke="#1F2937" stroke-width="2.5"/>',
-    '<g class="ob-av-eyes"><ellipse cx="84" cy="71" rx="6" ry="6.5" fill="#fff"/><ellipse cx="116" cy="71" rx="6" ry="6.5" fill="#fff"/><g class="ob-av-pupils"><circle cx="84" cy="71" r="3" fill="#1F2937"/><circle cx="116" cy="71" r="3" fill="#1F2937"/></g></g>',
-    '<path d="M78 78 L84 66" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.35"/><path d="M110 78 L116 66" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.35"/>',
-    '<path d="M100 74 L98 82 Q100 84 102 82" fill="none" stroke="#D89B6A" stroke-width="2" stroke-linecap="round"/>',
-    '<g class="ob-av-mouth"><path d="M90 88 Q100 95 110 88" fill="none" stroke="#8D5A2B" stroke-width="2.5" stroke-linecap="round"/></g>',
+    '<circle cx="69" cy="74" r="5.5" fill="url(#avSkin)"/><circle cx="131" cy="74" r="5.5" fill="url(#avSkin)"/>',
+    '<ellipse cx="100" cy="70" rx="30" ry="35" fill="url(#avSkin)"/>',
+    '<ellipse cx="82" cy="82" rx="6" ry="3.5" fill="#C98A5A" opacity="0.22"/><ellipse cx="118" cy="82" rx="6" ry="3.5" fill="#C98A5A" opacity="0.22"/>',
+    '<ellipse cx="100" cy="104" rx="10" ry="3" fill="#000" opacity="0.06"/>',
+    '<path d="M68 66 Q64 52 70 44 Q68 32 78 30 Q78 20 88 22 L100 6 L112 16 Q120 12 124 22 Q132 22 132 32 Q138 40 134 50 Q138 58 132 66 Q128 54 118 49 Q100 44 82 49 Q72 54 68 66 Z" fill="url(#avHair)"/>',
+    '<path d="M82 30 Q86 34 82 38 M100 10 Q104 14 100 18 M114 28 Q118 32 114 36" fill="none" stroke="#5A6274" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>',
+    '<g class="ob-av-brows"><path d="M77 59 Q84 56 91 58" fill="none" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/><path d="M109 58 Q116 56 123 59" fill="none" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/></g>',
+    '<g class="ob-av-eyes"><ellipse cx="84" cy="72" rx="5.5" ry="4.5" fill="#fff"/><ellipse cx="116" cy="72" rx="5.5" ry="4.5" fill="#fff"/><path d="M78.5 68 Q84 65.5 89.5 68" fill="none" stroke="#B57E4E" stroke-width="1.2" opacity="0.7"/><path d="M110.5 68 Q116 65.5 121.5 68" fill="none" stroke="#B57E4E" stroke-width="1.2" opacity="0.7"/><g class="ob-av-pupils"><circle cx="84" cy="72" r="3.1" fill="#2E1A0E"/><circle cx="116" cy="72" r="3.1" fill="#2E1A0E"/><circle cx="84" cy="72" r="1.7" fill="#111"/><circle cx="116" cy="72" r="1.7" fill="#111"/><circle cx="85" cy="70.8" r="0.9" fill="#fff"/><circle cx="117" cy="70.8" r="0.9" fill="#fff"/></g></g>',
+    '<path d="M100 75 L98.5 84 Q100 86 102 84" fill="none" stroke="#C08A5E" stroke-width="2" stroke-linecap="round"/>',
+    '<path d="M89 85 Q100 82 111 85 Q105 89 100 89 Q95 89 89 85 Z" fill="#1E1B18"/>',
+    '<g class="ob-av-mouth"><path d="M88 89 Q100 92 112 89 Q100 98 88 89 Z" fill="#B45A3C"/><path d="M88 89 Q100 92 112 89" fill="none" stroke="#7E3A24" stroke-width="1" stroke-linecap="round"/></g>',
+    '<path d="M69 70 Q70 90 82 99 Q100 106 118 99 Q130 90 131 70 Q128 86 116 94 Q100 100 84 94 Q72 86 69 70 Z" fill="#1E1B18"/>',
     '</g>',
-    '<path d="M58 200 L58 140 Q58 118 78 114 L122 114 Q142 118 142 140 L142 200 Z" fill="url(#avBlazer)"/>',
-    '<ellipse cx="100" cy="116" rx="12" ry="4" fill="#000" opacity="0.08"/>',
-    '<ellipse cx="72" cy="128" rx="13" ry="6" fill="#fff" opacity="0.07" transform="rotate(-16 72 128)"/>',
-    '<ellipse cx="132" cy="158" rx="10" ry="18" fill="#000" opacity="0.08"/>',
-    '<path d="M100 118 L88 118 L100 150 L112 118 Z" fill="url(#avShirt)"/>',
-    '<path d="M88 118 L100 150 L82 148 L78 118 Z" fill="#232A35"/><path d="M112 118 L100 150 L118 148 L122 118 Z" fill="#232A35"/>',
-    '<path d="M97 118 L103 118 L105 130 L100 152 L95 130 Z" fill="url(#avTie)"/>',
-    '<rect x="99" y="120" width="2" height="22" rx="1" fill="#fff" opacity="0.28"/>',
-    '<path d="M62 128 Q54 140 52 152" fill="none" stroke="url(#avBlazer)" stroke-width="12" stroke-linecap="round"/>',
-    '<rect x="48" y="137" width="58" height="42" rx="4" fill="#000" opacity="0.12"/>',
-    '<rect x="46" y="134" width="58" height="42" rx="4" fill="url(#avNote)" stroke="#D9C58A" stroke-width="1.5"/>',
-    '<path d="M52 144 L98 144 M52 152 L98 152 M52 160 L98 160" stroke="#C9B37E" stroke-width="1.2"/>',
-    '<path class="ob-av-line" d="M52 168 Q62 164 72 168 T92 168" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>',
-    '<circle cx="52" cy="155" r="7" fill="url(#avSkin)"/>',
-    '<g class="ob-av-armR"><path d="M138 126 Q128 142 100 158" fill="none" stroke="url(#avBlazer)" stroke-width="12" stroke-linecap="round"/><circle cx="98" cy="160" r="7" fill="url(#avSkin)"/><rect x="94" y="146" width="5" height="18" rx="2.5" fill="url(#avPen)" transform="rotate(18 96 155)"/><rect x="95.2" y="147" width="1.6" height="15" rx="0.8" fill="#fff" opacity="0.5" transform="rotate(18 96 155)"/></g>',
+    '<rect x="95" y="102" width="10" height="14" fill="url(#avSkin)"/>',
+    '<path d="M42 200 L42 142 Q42 116 66 112 L134 112 Q158 116 158 142 L158 200 Z" fill="url(#avBlazer)"/>',
+    '<ellipse cx="70" cy="126" rx="14" ry="6" fill="#fff" opacity="0.07" transform="rotate(-16 70 126)"/>',
+    '<ellipse cx="134" cy="160" rx="10" ry="18" fill="#000" opacity="0.08"/>',
+    '<path d="M100 116 L86 116 L100 152 L114 116 Z" fill="url(#avShirt)"/>',
+    '<path d="M88 116 L100 130 L94 134 L84 118 Z" fill="#2E3242"/><path d="M112 116 L100 130 L106 134 L116 118 Z" fill="#2E3242"/>',
+    '<path d="M86 116 L100 152 L80 148 L76 116 Z" fill="#1E222E"/><path d="M114 116 L100 152 L120 148 L124 116 Z" fill="#1E222E"/>',
+    '<circle cx="100" cy="140" r="1.8" fill="#3A3F52"/>',
+    '<path d="M128 152 L142 152" stroke="#2E3347" stroke-width="2" stroke-linecap="round"/>',
+    '<path d="M58 128 Q50 140 48 152" fill="none" stroke="url(#avBlazer)" stroke-width="12" stroke-linecap="round"/>',
+    '<rect x="44" y="137" width="58" height="42" rx="4" fill="#000" opacity="0.12"/>',
+    '<rect x="42" y="134" width="58" height="42" rx="4" fill="url(#avNote)" stroke="#D9C58A" stroke-width="1.5"/>',
+    '<path d="M48 144 L94 144 M48 152 L94 152 M48 160 L94 160" stroke="#C9B37E" stroke-width="1.2"/>',
+    '<path class="ob-av-line" d="M48 168 Q58 164 68 168 T88 168" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>',
+    '<circle cx="48" cy="155" r="7" fill="url(#avSkin)"/>',
+    '<g class="ob-av-armR"><path d="M142 126 Q132 142 102 158" fill="none" stroke="url(#avBlazer)" stroke-width="12" stroke-linecap="round"/><circle cx="110" cy="151" r="4.5" fill="#0E0F13" stroke="#3A3F52" stroke-width="1.5"/><circle cx="110" cy="151" r="1.2" fill="#8A93A8"/><circle cx="100" cy="160" r="7" fill="url(#avSkin)"/><rect x="96" y="146" width="5" height="18" rx="2.5" fill="url(#avPen)" transform="rotate(18 98 155)"/><rect x="97.2" y="147" width="1.6" height="15" rx="0.8" fill="#fff" opacity="0.5" transform="rotate(18 98 155)"/></g>',
     '</svg>'
   ].join("");
   var currentAv = null;
   var avWriteTimer = null;
   function avatarEl() {
     var av = el("div", "ob-av");
-    av.innerHTML = AVATAR_SVG;
+    // Photo avatar (user-er pic): idle + looking-down, typing/
+    // writing-e crossfade hoy. SVG avatar (AVATAR_SVG) ar use hoy na.
+    var idle = el("img", "ob-av-img ob-av-idle");
+    idle.src = "/images/avatar-photo.jpg";
+    idle.alt = "Teacher avatar";
+    var down = el("img", "ob-av-img ob-av-down");
+    down.src = "/images/avatar-looking-down.jpg";
+    down.alt = "";
+    av.appendChild(idle);
+    av.appendChild(down);
     av.appendChild(el("div", "ob-av-note", "লিখছি..."));
     currentAv = av;
     return av;
