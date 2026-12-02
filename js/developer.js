@@ -52,9 +52,9 @@
   // Admin Panel > About Us. Community ei menu-te thakbe na
   // (bottom nav-e Community tab ache).
   var MENU_ORDER = [
-    "?page=demo-ai",
     "?page=online-exam-choose",
     "?page=guide",
+    "?page=demo-ai",
     "?page=teachers",
     "?page=developer",
     "admin-panel.html",
