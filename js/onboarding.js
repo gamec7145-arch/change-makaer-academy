@@ -77,7 +77,7 @@
 ".ob-footline{width:120px;height:2px;margin:0 auto 12px;border-radius:99px;background:linear-gradient(90deg,#C92A44,#3B82F6)}",
 ".ob-foot b{display:block;color:#0B1F4D;font-size:14px;font-weight:800;letter-spacing:.4px}",
 ".ob-foot span{display:block;margin-top:4px;color:#64748B;font-size:12.5px;font-weight:700;letter-spacing:2px}",
-".ob-av{position:relative;z-index:2;width:148px;margin:8px auto 2px;text-align:center;animation:obAvBob 3.2s ease-in-out infinite}",
+".ob-av{position:relative;z-index:2;width:148px;margin:8px auto 2px;text-align:center;animation:obAvBob 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(11,31,77,.14))}",
 ".ob-av svg{display:block;width:148px;height:auto}",
 "@keyframes obAvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}",
 ".ob-av-note{margin-top:1px;font-size:12.5px;font-weight:800;color:#C92A44;letter-spacing:.5px;opacity:0;transition:opacity .3s}",
@@ -172,28 +172,43 @@
   // daan hat kolom diye notebook-e lekhe (line draw hoy) 4.5s, tarpor next.
   var AVATAR_SVG = [
     '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Teacher avatar">',
-    '<circle cx="100" cy="98" r="80" fill="rgba(29,78,216,0.10)"/>',
-    '<circle cx="100" cy="98" r="62" fill="rgba(29,78,216,0.06)"/>',
+    '<defs>',
+    '<radialGradient id="avSkin" cx="42%" cy="35%" r="75%"><stop offset="0%" stop-color="#FFE9D6"/><stop offset="55%" stop-color="#F2C49B"/><stop offset="100%" stop-color="#DFA075"/></radialGradient>',
+    '<linearGradient id="avBlazer" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2E3347"/><stop offset="45%" stop-color="#171B26"/><stop offset="100%" stop-color="#07080C"/></linearGradient>',
+    '<linearGradient id="avShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#D8E0E9"/></linearGradient>',
+    '<linearGradient id="avHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#434A5E"/><stop offset="100%" stop-color="#0E0F13"/></linearGradient>',
+    '<linearGradient id="avNote" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF9E6"/><stop offset="100%" stop-color="#EED9A2"/></linearGradient>',
+    '<linearGradient id="avTie" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E2485C"/><stop offset="100%" stop-color="#A01E30"/></linearGradient>',
+    '<linearGradient id="avPen" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#5B9BF7"/><stop offset="55%" stop-color="#1D4ED8"/><stop offset="100%" stop-color="#16357F"/></linearGradient>',
+    '</defs>',
     '<g class="ob-av-head">',
-    '<circle cx="67" cy="72" r="6" fill="#F2C49B"/><circle cx="133" cy="72" r="6" fill="#F2C49B"/>',
-    '<ellipse cx="100" cy="70" rx="33" ry="37" fill="#F2C49B"/>',
-    '<path d="M65 70 C62 38 80 30 100 30 C120 30 138 38 135 70 C130 48 118 42 100 42 C82 42 70 48 65 70 Z" fill="#262626"/>',
+    '<circle cx="67" cy="72" r="6" fill="url(#avSkin)"/><circle cx="133" cy="72" r="6" fill="url(#avSkin)"/>',
+    '<ellipse cx="100" cy="70" rx="33" ry="37" fill="url(#avSkin)"/>',
+    '<path d="M65 70 C62 38 80 30 100 30 C120 30 138 38 135 70 C130 48 118 42 100 42 C82 42 70 48 65 70 Z" fill="url(#avHair)"/>',
+    '<path d="M74 42 Q100 30 126 42" fill="none" stroke="#8A93A8" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>',
+    '<ellipse cx="88" cy="50" rx="9" ry="5" fill="#fff" opacity="0.20" transform="rotate(-14 88 50)"/>',
     '<path d="M78 56 L90 55" stroke="#262626" stroke-width="2.5" stroke-linecap="round"/><path d="M110 55 L122 56" stroke="#262626" stroke-width="2.5" stroke-linecap="round"/>',
     '<rect x="72" y="62" width="24" height="18" rx="6" fill="rgba(255,255,255,0.28)" stroke="#1F2937" stroke-width="2.5"/><rect x="104" y="62" width="24" height="18" rx="6" fill="rgba(255,255,255,0.28)" stroke="#1F2937" stroke-width="2.5"/><path d="M96 70 L104 70" stroke="#1F2937" stroke-width="2.5"/><path d="M72 68 L66 66" stroke="#1F2937" stroke-width="2.5"/><path d="M128 68 L134 66" stroke="#1F2937" stroke-width="2.5"/>',
     '<g class="ob-av-eyes"><ellipse cx="84" cy="71" rx="6" ry="6.5" fill="#fff"/><ellipse cx="116" cy="71" rx="6" ry="6.5" fill="#fff"/><g class="ob-av-pupils"><circle cx="84" cy="71" r="3" fill="#1F2937"/><circle cx="116" cy="71" r="3" fill="#1F2937"/></g></g>',
+    '<path d="M78 78 L84 66" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.35"/><path d="M110 78 L116 66" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.35"/>',
     '<path d="M100 74 L98 82 Q100 84 102 82" fill="none" stroke="#D89B6A" stroke-width="2" stroke-linecap="round"/>',
     '<path d="M90 88 Q100 95 110 88" fill="none" stroke="#8D5A2B" stroke-width="2.5" stroke-linecap="round"/>',
     '</g>',
-    '<path d="M58 200 L58 140 Q58 118 78 114 L122 114 Q142 118 142 140 L142 200 Z" fill="#14181F"/>',
-    '<path d="M100 118 L88 118 L100 150 L112 118 Z" fill="#fff"/>',
+    '<path d="M58 200 L58 140 Q58 118 78 114 L122 114 Q142 118 142 140 L142 200 Z" fill="url(#avBlazer)"/>',
+    '<ellipse cx="100" cy="116" rx="12" ry="4" fill="#000" opacity="0.08"/>',
+    '<ellipse cx="72" cy="128" rx="13" ry="6" fill="#fff" opacity="0.07" transform="rotate(-16 72 128)"/>',
+    '<ellipse cx="132" cy="158" rx="10" ry="18" fill="#000" opacity="0.08"/>',
+    '<path d="M100 118 L88 118 L100 150 L112 118 Z" fill="url(#avShirt)"/>',
     '<path d="M88 118 L100 150 L82 148 L78 118 Z" fill="#232A35"/><path d="M112 118 L100 150 L118 148 L122 118 Z" fill="#232A35"/>',
-    '<path d="M97 118 L103 118 L105 130 L100 152 L95 130 Z" fill="#C92A44"/>',
-    '<path d="M62 128 Q54 140 52 152" fill="none" stroke="#14181F" stroke-width="12" stroke-linecap="round"/>',
-    '<rect x="46" y="134" width="58" height="42" rx="4" fill="#FFF7E0" stroke="#D9C58A" stroke-width="1.5"/>',
+    '<path d="M97 118 L103 118 L105 130 L100 152 L95 130 Z" fill="url(#avTie)"/>',
+    '<rect x="99" y="120" width="2" height="22" rx="1" fill="#fff" opacity="0.28"/>',
+    '<path d="M62 128 Q54 140 52 152" fill="none" stroke="url(#avBlazer)" stroke-width="12" stroke-linecap="round"/>',
+    '<rect x="48" y="137" width="58" height="42" rx="4" fill="#000" opacity="0.12"/>',
+    '<rect x="46" y="134" width="58" height="42" rx="4" fill="url(#avNote)" stroke="#D9C58A" stroke-width="1.5"/>',
     '<path d="M52 144 L98 144 M52 152 L98 152 M52 160 L98 160" stroke="#C9B37E" stroke-width="1.2"/>',
     '<path class="ob-av-line" d="M52 168 Q62 164 72 168 T92 168" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round"/>',
-    '<circle cx="52" cy="155" r="7" fill="#F2C49B"/>',
-    '<g class="ob-av-armR"><path d="M138 126 Q128 142 100 158" fill="none" stroke="#14181F" stroke-width="12" stroke-linecap="round"/><circle cx="98" cy="160" r="7" fill="#F2C49B"/><rect x="94" y="146" width="5" height="18" rx="2.5" fill="#1D4ED8" transform="rotate(18 96 155)"/></g>',
+    '<circle cx="52" cy="155" r="7" fill="url(#avSkin)"/>',
+    '<g class="ob-av-armR"><path d="M138 126 Q128 142 100 158" fill="none" stroke="url(#avBlazer)" stroke-width="12" stroke-linecap="round"/><circle cx="98" cy="160" r="7" fill="url(#avSkin)"/><rect x="94" y="146" width="5" height="18" rx="2.5" fill="url(#avPen)" transform="rotate(18 96 155)"/><rect x="95.2" y="147" width="1.6" height="15" rx="0.8" fill="#fff" opacity="0.5" transform="rotate(18 96 155)"/></g>',
     '</svg>'
   ].join("");
   var currentAv = null;
@@ -210,6 +225,9 @@
     currentAv.classList.remove("typing");
     currentAv.classList.remove("writing");
     if (state) currentAv.classList.add(state);
+    // Live diagnostic: avatar-er state DOM-e thake, jate browser
+    // probe-e pora jay (typing hocche kina). Dekha jay na.
+    try { currentAv.setAttribute("data-av-state", state || "idle"); } catch (e) {}
   }
   // Typing watch — overlay-te delegated (innerHTML bodle geleo beche
   // thake; per-input listener-er pasapashi). Input-e focus/type
@@ -448,10 +466,14 @@
       overlay.appendChild(innerNow);
       applyLang();
     }).catch(function () {
-      inner.appendChild(authCard(inner, mode || authMode));
-      inner.appendChild(footEl());
+      var innerNow = el("div", "ob-inner");
+      innerNow.appendChild(backBtn(1));
+      innerNow.appendChild(stepsBar(2));
+      innerNow.appendChild(avatarEl());
+      innerNow.appendChild(authCard(innerNow, mode || authMode));
+      innerNow.appendChild(footEl());
       overlay.innerHTML = "";
-      overlay.appendChild(inner);
+      overlay.appendChild(innerNow);
       applyLang();
     });
     // Session check cholar shomoy auth form-i dekhao (flash komate)
