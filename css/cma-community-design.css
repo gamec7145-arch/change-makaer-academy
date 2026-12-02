@@ -162,6 +162,37 @@ body.community-active #pageContent {
   stroke-linejoin: round;
 }
 
+/* Community theke main page-e ferar back arrow: shudhu ekta tan,
+   kono box / background / border nai — akdom minimal. */
+.cma-back-arrow {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -8px;
+  color: var(--cma-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cma-back-arrow svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-back-arrow:active {
+  opacity: .55;
+}
+
 /* 4. TOP NAVIGATION */
 
 .cma-navigation {

@@ -93,6 +93,7 @@
   function renderNavigation() {
     return `
       <header class="cma-header">
+        <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
         <div class="cma-header-title">
           <span>Change Maker</span>
           <span class="cma-green">Community</span>
