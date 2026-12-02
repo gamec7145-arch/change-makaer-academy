@@ -222,6 +222,132 @@
     "খুঁজুন": "Search",
     "যেমন: ৯ম শ্রেণি গণিত…": "e.g. Class 9 Mathematics…",
     "যেমন: HSC ইংরেজি…": "e.g. HSC English…",
+    // Homepage — hero subline + CTA
+    "তোমার একাডেমি যাত্রায় প্রতিটি ধাপে পাশে আছে Change Maker": "Change Maker is beside you at every step of your academy journey",
+    "শুরু করো": "Get Started",
+    // Homepage — Game Changer / course cards
+    "ক্লাস বেছে নিয়ে ফ্রি কোর্সগুলো দেখো": "Choose a class to see the free courses",
+    "SSC প্রস্তুতি কোর্স": "SSC Preparation Course",
+    "HSC প্রস্তুতি কোর্স": "HSC Preparation Course",
+    "ভর্তি প্রস্তুতি কোর্স": "Admission Preparation Course",
+    // Homepage — reviews heading (duita node: "শিক্ষার্থীরা যা" + "বলছে")
+    "শিক্ষার্থীরা যা": "What Students",
+    "বলছে": "Say",
+    "শিক্ষার্থীর অভিজ্ঞতা": "Student Experiences",
+    "শীঘ্রই আসছে": "Coming Soon",
+    "তোমার গল্পও হতে পারে পরের সাফল্যের গল্প": "Your story could be the next success story",
+    "আজই শুরু করো": "Start Today",
+    "সবাইকে দেখো": "See Everyone",
+    // Homepage — FAQ heading (duita node) + Q&A
+    "সাধারণ": "Frequently Asked",
+    "জিজ্ঞাসা": "Questions",
+    "যা জানতে চাও, এক নজরে": "Everything you want to know, at a glance",
+    "কীভাবে শুরু করব?": "How do I start?",
+    "“শুরু করো” বাটনে ক্লিক করে অ্যাকাউন্ট খুলে নাও, তারপর তোমার ক্লাস ও কোর্স বেছে নাও।": "Click the \"Get Started\" button to create an account, then pick your class and course.",
+    "অনলাইন পরীক্ষা কীভাবে দেব?": "How do I take an online exam?",
+    "Exam সেকশন থেকে তোমার শ্রেণি বেছে নিয়ে অনলাইন পরীক্ষা দিতে পারবে।": "Choose your class from the Exam section and you can take the online exam.",
+    "কমিউনিটিতে কীভাবে যুক্ত হব?": "How do I join the Community?",
+    "আগে লগইন করো, তারপর কমিউনিটি বাটন থেকে সরাসরি যুক্ত হতে পারবে।": "Log in first, then you can join directly from the Community button.",
+    "CMA-তে কি ফ্রি কোর্স আছে?": "Does CMA have free courses?",
+    "হ্যাঁ, SSC ও HSC-এর নির্বাচিত ফ্রি কোর্স ও ভিডিও ক্লাস দিয়ে তুমি শুরু করতে পারো।": "Yes, you can start with selected free courses and video classes for SSC and HSC.",
+    // Homepage — Community section
+    "যুক্ত হও": "Join",
+    "আমাদের সাথে": "Us",
+    "আমাদের শেখার কমিউনিটির অংশ হও — ক্লাসের আপডেট, টিপস আর নতুন কোর্সের খবর সবার আগে পাও।": "Become part of our learning community — get class updates, tips and news about new courses before anyone else.",
+    "কমিউনিটি ও নোটিশ": "Community & Notices",
+    "ফলো করো, আপডেটে থাকো": "Follow and stay updated",
+    "ফ্রি ক্লাস ও লাইভ দেখো": "Watch free classes and live sessions",
+    // Homepage — app section
+    "মোবাইল অ্যাপ": "Mobile App",
+    "এখুনি ডাউনলোড করো": "Download Now",
+    "আমাদের এন্ড্রয়েড অ্যাপ": "Our Android App",
+    "এবং তোমার একাডেমিক জার্নি শুরু কর CMA-এর সাথে।": "And start your academic journey with CMA.",
+    // Homepage — footer
+    "অফিস সময়": "Office Hours",
+    "শনি – বৃহস্পতি, সকাল ৮টা – বিকাল ৪টা": "Saturday – Thursday, 8 AM – 4 PM",
+    "ইমেইল": "Email",
+    "ঠিকানা ব্রাঞ্চ-১": "Address Branch-1",
+    "ঠিকানা ব্রাঞ্চ-২": "Address Branch-2",
+    "মাদানী সিএনজি পাম্প সংলগ্ন, BRB ভবনের ৩য় তলায়, ত্রিশাল, ময়মনসিংহ": "Beside Madani CNG Pump, 3rd floor of BRB Building, Trishal, Mymensingh",
+    "আব্দুল হাই কমপ্লেক্স, মেয়র মার্কেটের বিপরীত পাশে ৩য় তলায়, ত্রিশাল, ময়মনসিংহ": "Abdul Hai Complex, opposite Mayor Market, 3rd floor, Trishal, Mymensingh",
+    "হোয়াটসঅ্যাপ": "WhatsApp",
+    "শিক্ষকের নাম": "Teacher's Name",
+    "বিষয় • পরিচিতি": "Subject • Introduction",
+    "প্রধান ফিচার": "Main Features",
+    "ডেমো": "Demo",
+    // Search placeholders (header + page search)
+    "যেমন: SSC পদার্থবিজ্ঞান…": "e.g. SSC Physics…",
+    "এই পেজে খুঁজুন…": "Search this page…",
+    // Free-class subject links
+    "ইংরেজি — ফ্রি ক্লাস": "English — Free Classes",
+    "জীববিজ্ঞান — ফ্রি ক্লাস": "Biology — Free Classes",
+    "পদার্থবিজ্ঞান — ফ্রি ক্লাস": "Physics — Free Classes",
+    "বাংলা — ফ্রি ক্লাস": "Bengali — Free Classes",
+    "রসায়ন — ফ্রি ক্লাস": "Chemistry — Free Classes",
+    "সাধারণ গণিত — ফ্রি ক্লাস": "General Mathematics — Free Classes",
+    // Video / misc
+    "ভিডিও": "Video",
+    "এই ভিডিওর লিংকটি এখানে চালানো যাচ্ছে না।": "This video cannot be played here.",
+    // Guide section UI (PDF nije bad — shudhu UI)
+    "গাইড": "Guides",
+    "গাইড খুঁজুন...": "Search guides...",
+    "তোমার প্রয়োজনীয় গাইড ও নোট খুঁজে নাও।": "Find the guides and notes you need.",
+    "এখনো কোনো গাইড যোগ করা হয়নি।": "No guides have been added yet.",
+    "Chapter পাওয়া যায়নি।": "Chapter not found.",
+    "Subject পাওয়া যায়নি।": "Subject not found.",
+    "পোস্টটি পাওয়া যায়নি।": "Post not found.",
+    "পেজটি পাওয়া যায়নি।": "Page not found.",
+    "এই Chapter-এর PDF এখনো যোগ করা হয়নি।": "The PDF for this chapter has not been added yet.",
+    "এই Subject-এ এখনো কোনো Chapter যোগ করা হয়নি।": "No chapters have been added to this subject yet.",
+    "এই পোস্টে এখনো কিছু যোগ করা হয়নি।": "Nothing has been added to this post yet.",
+    "PDF শীঘ্রই আসছে।": "PDF coming soon.",
+    "PDF নোট": "PDF Notes",
+    "PDF নোট দেখো": "View PDF Notes",
+    "সম্পূর্ণ গাইডটি দেখো ও ডাউনলোড করো।": "View and download the complete guide.",
+    // Community UI notices (post/comment-er lekha na — shudhu notice/button)
+    "Comment পাঠানো যায়নি। আবার চেষ্টা করো।": "Could not send the comment. Please try again.",
+    "Reaction দেওয়া যায়নি। আবার চেষ্টা করো।": "Could not add the reaction. Please try again.",
+    "আগে Comment লিখো।": "Write a comment first.",
+    "কিছু লিখো অথবা একটি ছবি নির্বাচন করো।": "Write something or choose a photo.",
+    "তুমি কি নিজের এই Post Delete করতে চাও?": "Do you want to delete your post?",
+    "শুধু Image নির্বাচন করা যাবে।": "Only images can be selected.",
+    // Admission / class-prep UI
+    "MCQ প্র্যাকটিস": "MCQ Practice",
+    "PDF ও ছবি": "PDF & Images",
+    "আরও ক্লাস": "More Classes",
+    "এখনো কোনো ক্লাস যুক্ত হয়নি।": "No classes have been added yet.",
+    "এখনো কোনো প্র্যাকটিস শিট যুক্ত হয়নি।": "No practice sheets have been added yet.",
+    "কোনো প্র্যাকটিস শিট পাওয়া যায়নি।": "No practice sheet found.",
+    "ক্লাস লোড করা যায়নি।": "Could not load classes.",
+    "ক্লাসটি পাওয়া যায়নি।": "Class not found.",
+    "ক্লাসসমূহ": "Classes",
+    "খুলে দেখো": "Open to View",
+    "প্র্যাকটিস শিট": "Practice Sheet",
+    "প্র্যাকটিস শিট খোঁজো…": "Search practice sheets…",
+    "প্র্যাকটিস শিটটি পাওয়া যায়নি।": "Practice sheet not found.",
+    "ভিডিও ক্লাস ও লেকচার": "Video Classes & Lectures",
+    "সাবজেক্ট ও চ্যাপ্টার অনুযায়ী": "By Subject & Chapter",
+    "সাবজেক্ট তালিকা লোড করা যায়নি।": "Could not load the subject list.",
+    "এই পোস্টে এখনো কোনো ফাইল যুক্ত হয়নি।": "No file has been added to this post yet.",
+    "দিন": "days",
+    "কী নিয়ে প্রস্তুতি নিতে চাও?": "What do you want to prepare for?",
+    "ভর্তি প্রস্তুতিতে প্রবেশের আগে তোমার তথ্যগুলো পূরণ করো।": "Please fill in your information before entering admission preparation.",
+    "ভর্তি প্রস্তুতির ক্লাসগুলো বেছে নাও": "Choose the admission preparation classes",
+    "Admission — গ্রুপ": "Admission — Group",
+    "Admission Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।": "Please confirm your information to enter the Admission Course.",
+    "Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।": "Please confirm your information to enter the course.",
+    "আমি নিশ্চিত করছি যে দেওয়া তথ্য সঠিক এবং কোর্সে অংশ নেওয়ার জন্য সম্মতি দিচ্ছি।": "I confirm that the information given is correct and I agree to participate in the course.",
+    "আমি নিশ্চিত করছি যে দেওয়া তথ্য সঠিক এবং ফ্রি কোর্সে অংশ নেওয়ার জন্য সম্মতি দিচ্ছি।": "I confirm that the information given is correct and I agree to participate in the free course.",
+    "তোমার দেওয়া তথ্য কোর্সে নিবন্ধনের জন্য সংরক্ষণ করা হবে এবং কেবল অনুমোদিত অ্যাডমিন দেখতে পারবে।": "Your information will be saved for course registration and only an authorized admin can see it.",
+    "⬇  ডাউনলোড": "⬇ Download",
+    "📄  PDF খুলো": "📄 Open PDF",
+    "🖼 ছবি": "🖼 Image",
+    "গার্হস্থ্য বিজ্ঞান": "Home Science",
+    "বিজ্ঞান ও ব্যবসায় শিক্ষা": "Science & Business Studies",
+    "মানবিক ও ব্যবসায় শিক্ষা": "Humanities & Business Studies",
+    "প্রকৌশল অঙ্কন ও ওয়ার্কশপ প্র্যাকটিস": "Engineering Drawing & Workshop Practice",
+    "Login করে পরীক্ষা দিলে তোমার result সংরক্ষণ হবে।": "If you take the exam after logging in, your result will be saved.",
+    "Result সংরক্ষণ করা যায়নি।": "Result could not be saved.",
     // Language page
     "ভাষা বেছে নাও": "Choose Your Language",
     "বাংলা প্রধান ভাষা। English বেছে নিলে পরীক্ষার প্রশ্নপত্র, মেসেজ কথোপকথন আর PDF ছাড়া বাকি সব English-এ দেখাবে।": "Bengali is the main language. If you choose English, everything except exam question papers, message conversations and PDFs will show in English.",
@@ -230,6 +356,15 @@
   };
 
   var BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+  // Bangla nukta lekha duita form-e hoy: "ড়" (ekta codepoint)
+  // ar "ড" + nukta (duita codepoint) — dekhte ek, byte alada.
+  // Ami ja likhi ar file-e ja ase, ta na-o milte pare; tai
+  // duita kei canonical form-e (ড়/ঢ়/য়) ene milao.
+  function canon(s) {
+    return s.replace(/\u09a1\u09bc/g, "\u09dc").replace(/\u09a2\u09bc/g, "\u09dd").replace(/\u09af\u09bc/g, "\u09df");
+  }
+  var NORM = {};
+  Object.keys(DICT).forEach(function (k) { NORM[canon(k)] = DICT[k]; });
   var originals = new WeakMap();
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1 };
   var SKIP_CLOSEST = ".cma-chat-messages, .cma-post-caption, .cma-comment-content, .gd-viewer, [data-cma-no-translate]";
@@ -250,12 +385,13 @@
   }
 
   function lookup(s) {
-    if (DICT[s]) return DICT[s];
+    var c = canon(s);
+    if (NORM[c]) return NORM[c];
     // Sheshe →/› thakle oita alada kore milao ("সব দেখো →" er moto)
-    var m = s.match(/^(.*?)\s*(→|›|»)$/);
-    if (m && DICT[m[1]]) return DICT[m[1]] + " " + m[2];
-    // Shudhu Bangla shongkha hole English shongkhay bodlao
-    if (/^[\u09E6-\u09EF]+$/.test(s)) return bnDigits(s);
+    var m = c.match(/^(.*?)\s*(→|›|»)$/);
+    if (m && NORM[m[1]]) return NORM[m[1]] + " " + m[2];
+    // Shudhu Bangla shongkha (ar % thakleo) English-e bodlao
+    if (/^[\u09E6-\u09EF%]+$/.test(c)) return bnDigits(c);
     return null;
   }
 
