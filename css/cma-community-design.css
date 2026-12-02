@@ -173,6 +173,10 @@ body.community-active #pageContent {
   align-items: center;
   justify-content: center;
   margin-left: -8px;
+  /* Title jeno tir-er gaye lege thake, majhe kuno space na:
+     box-er vetor tir-er pore khali jayga (~17px) + header gap (10px)
+     — duita-i tule dewa holo. Tap area 40px-i thakbe. */
+  margin-right: -27px;
   color: var(--cma-text);
   text-decoration: none;
   cursor: pointer;
