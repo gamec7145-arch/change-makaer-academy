@@ -84,9 +84,13 @@
 ".ob-av-typing,.ob-av-write{position:absolute;top:0;left:0;opacity:0;transition:opacity .35s ease}",
 ".ob-av.typing .ob-av-typing{opacity:1}",
 ".ob-av.typing .ob-av-idle{opacity:0}",
-".ob-av.writing .ob-av-write{opacity:1}",
+".ob-av.writing .ob-av-write-a{opacity:1}",
+".ob-av.writing .ob-av-write-b{opacity:0;animation:obWriteAlt 1.4s steps(1,end) infinite}",
+".ob-av.writing{animation:obAvBob 3.2s ease-in-out infinite,obWriteSway 1.4s ease-in-out infinite}",
 ".ob-av.writing .ob-av-idle{opacity:0}",
 "@keyframes obAvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}",
+"@keyframes obWriteAlt{0%,49%{opacity:0}50%,100%{opacity:1}}",
+"@keyframes obWriteSway{0%,100%{transform:translate(0,0) rotate(0deg)}25%{transform:translate(1.5px,1px) rotate(.4deg)}75%{transform:translate(-1.5px,1px) rotate(-.4deg)}}",
 ".ob-av-note{margin-top:1px;font-size:12.5px;font-weight:800;color:#C92A44;letter-spacing:.5px;opacity:0;transition:opacity .3s}",
 ".ob-av.writing .ob-av-note{opacity:1}",
 ".ob-av-eyes{transform-box:fill-box;transform-origin:center;animation:obAvBlink 4.6s ease-in-out infinite}",
@@ -229,20 +233,26 @@
   function avatarEl() {
     var av = el("div", "ob-av");
     // Normal avatar (doctor-board): idle / typing (matha
-    // jhuka, chokh niche) / writing — transparent PNG
-    // cutout, theme-r shathe mishe jay, alada card na.
+    // jhuka, chokh niche) / writing — 2 frame cycle
+    // (A: chokh upore, mridu hashi / B: matha jhuka,
+    // board-e likhche) + halka sway. PNG cutout,
+    // theme-r shathe mishe jay, alada card na.
     var idle = el("img", "ob-av-img ob-av-idle");
     idle.src = "/images/avatar-normal-idle.png";
     idle.alt = "Teacher avatar";
     var typing = el("img", "ob-av-img ob-av-typing");
     typing.src = "/images/avatar-normal-typing.png";
     typing.alt = "";
-    var write = el("img", "ob-av-img ob-av-write");
-    write.src = "/images/avatar-normal-writing.png";
-    write.alt = "";
+    var writeA = el("img", "ob-av-img ob-av-write ob-av-write-a");
+    writeA.src = "/images/avatar-normal-writing-a.png";
+    writeA.alt = "";
+    var writeB = el("img", "ob-av-img ob-av-write ob-av-write-b");
+    writeB.src = "/images/avatar-normal-writing-b.png";
+    writeB.alt = "";
     av.appendChild(idle);
     av.appendChild(typing);
-    av.appendChild(write);
+    av.appendChild(writeA);
+    av.appendChild(writeB);
     av.appendChild(el("div", "ob-av-note", "লিখছি..."));
     currentAv = av;
     return av;
