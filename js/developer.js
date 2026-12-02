@@ -56,9 +56,9 @@
     "?page=guide",
     "?page=demo-ai",
     "?page=teachers",
-    "?page=developer",
     "admin-panel.html",
-    "#brandIntro"
+    "#brandIntro",
+    "?page=developer"
   ];
   function reorderMenu() {
     var menu = document.getElementById("mobileMenu");
