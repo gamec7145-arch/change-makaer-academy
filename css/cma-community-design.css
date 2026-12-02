@@ -197,6 +197,12 @@ body.community-active #pageContent {
   opacity: .55;
 }
 
+/* Tir + title shudhu thakle (dan-e icon na thakle) title jeno tir-er
+   gaye lege thake — space-between-e title dan dike chole jeto. */
+.cma-header--start {
+  justify-content: flex-start;
+}
+
 /* 4. TOP NAVIGATION */
 
 .cma-navigation {

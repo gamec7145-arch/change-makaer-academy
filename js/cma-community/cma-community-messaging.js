@@ -333,6 +333,25 @@
         padding:0 0 20px;
       }
 
+      /* Inbox + chat — shob page-e Community header (tir + title).
+         msg-page-er kuno side padding nai, tai header-ta 14px pabe
+         (tir-er -8px margin-e kete na jay). */
+      .cma-msg-page > .cma-header {
+        padding:0 14px;
+      }
+
+      /* Chat-er vitore Community header — v4 chat header-er style
+         (background / padding / min-height) jeno brand header-ta ke
+         na dhore; safe-area top-e thakbe. */
+      .cma-chat-page > header.cma-header {
+        background:var(--cma-bg);
+        border-bottom:0;
+        margin:0 0 8px;
+        padding:env(safe-area-inset-top) 8px 0;
+        min-height:46px;
+        gap:10px;
+      }
+
       .cma-msg-header {
         min-height:68px;
         display:flex;
@@ -1895,6 +1914,13 @@
 
     rootElement.innerHTML = `
       <div class="cma-msg-page">
+        <header class="cma-header cma-header--start">
+          <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+          <a href="?" class="cma-header-title" style="color:inherit;text-decoration:none;" aria-label="Back to main page">
+            <span>Change Maker</span>
+            <span class="cma-green">Community</span>
+          </a>
+        </header>
         <header class="cma-msg-header">
           <button class="cma-msg-back"
             data-msg-action="home"
@@ -2268,6 +2294,14 @@
     rootElement.innerHTML = `
       <div class="cma-msg-page">
         <div class="cma-chat-page">
+
+          <header class="cma-header cma-header--start">
+            <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+            <a href="?" class="cma-header-title" style="color:inherit;text-decoration:none;" aria-label="Back to main page">
+              <span>Change Maker</span>
+              <span class="cma-green">Community</span>
+            </a>
+          </header>
 
           <div class="cma-chat-bg ${themeUrl ? "has-bg" : ""}"
             id="cmaChatBg"
@@ -4682,6 +4716,13 @@
 
     rootElement.innerHTML = `
       <div class="cma-msg-page">
+        <header class="cma-header cma-header--start">
+          <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+          <a href="?" class="cma-header-title" style="color:inherit;text-decoration:none;" aria-label="Back to main page">
+            <span>Change Maker</span>
+            <span class="cma-green">Community</span>
+          </a>
+        </header>
         <header class="cma-msg-header">
           <button class="cma-msg-back"
             data-msg-action="home"
