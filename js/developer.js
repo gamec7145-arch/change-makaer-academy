@@ -18,7 +18,7 @@
   var CSS = [
     ".dv-back{display:inline-block;margin-bottom:16px;color:#0F1B33;text-decoration:none;font-weight:800;font-size:15.5px;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:8px 16px;box-shadow:0 2px 10px rgba(15,27,51,.06)}",
     ".dv-card{max-width:520px;margin:0 auto;background:#fff;border:1px solid #E2E8F0;border-radius:20px;box-shadow:0 4px 24px rgba(15,27,51,.06);padding:28px 24px 24px;text-align:center}",
-    ".dv-photo{width:190px;height:190px;object-fit:cover;object-position:center 15%;border-radius:50%;border:4px solid #fff;box-shadow:0 8px 24px rgba(15,27,51,.18);margin-bottom:16px;background:#F1F4FB}",
+    ".dv-photo{display:block;width:calc(100% + 48px);height:auto;margin:-28px -24px 20px;border-radius:20px 20px 0 0;background:#F1F4FB}",
     ".dv-name{margin:0;color:#0B1F4D;font-size:24px;font-weight:800}",
     ".dv-role{margin:6px 0 0;color:#64748B;font-size:14px}",
     ".dv-rows{margin-top:20px;text-align:left}",
@@ -27,7 +27,7 @@
     ".dv-row span{flex:1;min-width:0;color:#0F1B33;font-size:15px;font-weight:700;overflow-wrap:anywhere}",
     ".dv-row a{color:#1D4ED8;text-decoration:underline;font-weight:800}",
     ".dv-note{margin:16px 0 0;color:#64748B;font-size:12.5px;line-height:1.5}",
-    "@media (max-width:640px){.dv-card{padding:22px 16px 18px}.dv-photo{width:160px;height:160px}.dv-name{font-size:21px}.dv-row label{width:96px;font-size:12.5px}.dv-row span{font-size:14px}}"
+    "@media (max-width:640px){.dv-card{padding:22px 16px 18px}.dv-photo{width:calc(100% + 32px);margin:-22px -16px 16px}.dv-name{font-size:21px}.dv-row label{width:96px;font-size:12.5px}.dv-row span{font-size:14px}}"
   ].join("\n");
 
   var styleDone = false;
@@ -114,11 +114,16 @@
 
     var card = el("div", "dv-card");
 
+    var photoLink = el("a", "");
+    photoLink.href = DEV_PHOTO;
+    photoLink.target = "_blank";
+    photoLink.title = "Pura photo dekho";
     var img = el("img", "dv-photo");
     img.src = DEV_PHOTO;
     img.alt = "Nirif Khan";
-    img.onerror = function () { img.style.display = "none"; };
-    card.appendChild(img);
+    img.onerror = function () { photoLink.style.display = "none"; };
+    photoLink.appendChild(img);
+    card.appendChild(photoLink);
 
     card.appendChild(el("h1", "dv-name", "Nirif Khan"));
     card.appendChild(el("p", "dv-role", "Developer • Change Maker Academy"));
