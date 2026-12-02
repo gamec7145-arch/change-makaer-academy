@@ -56,6 +56,17 @@
     rk.defer = true;
     document.head.appendChild(rk);
   } catch (e) {}
+
+  // Developer page loader: ?page=developer khule — js/developer.js
+  // (window.CMADeveloper) ekhan thekei load hoy. Ei file-i
+  // hamburger menu-tao sajay (Nexa AI > Exam > Guide > Teachers >
+  // Developer > Admin Panel > About Us), index.html edit na kore.
+  try {
+    var dv = document.createElement("script");
+    dv.src = "js/developer.js";
+    dv.defer = true;
+    document.head.appendChild(dv);
+  } catch (e) {}
   var C = window.Capacitor;
   // Web: web-push loader (ager motoi)
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) {

@@ -541,6 +541,7 @@ function updatePageHeaders(page) {
   const isAccount = page === "account";
   const isGuide = page === "guide" || (page && page.startsWith("guide-"));
   const isRanking = page === "ranking";
+  const isDeveloper = page === "developer";
 
   const isTeachers = (
     page === "teachers" ||
@@ -581,19 +582,19 @@ function updatePageHeaders(page) {
 
   if (pageBanner) {
     pageBanner.style.display =
-      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking) ? "none" : "";
+      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper) ? "none" : "";
   }
 
   if (pageIntro) {
     pageIntro.style.display =
-      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking) ? "none" : "";
+      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper) ? "none" : "";
   }
 
   document.body.classList.toggle("teachers-active", !!isTeachers);
   document.body.classList.toggle("nexa-active", !!isDemoAI);
 
   if (backLink) {
-    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking) ? "none" : "";
+    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper) ? "none" : "";
   }
 }
 
@@ -1242,6 +1243,27 @@ function openPage(page) {
         if (!ok) showNotFound();
       } else if (rankTries >= 40) {
         clearInterval(rankTimer);
+        showNotFound();
+      }
+    }, 150);
+  }
+
+  // Developer page: ranking-er motoi — developer.js dynamic
+  // load hoy bole cholar shomoy nao thakte pare; ele render
+  // koro, na ele 404 na dekhiye ektu opekkha koro.
+  else if (page === "developer") {
+    let devTries = 0;
+    const devTimer = setInterval(function () {
+      if (navigationRevision !== cmaNavigationRevision) { clearInterval(devTimer); return; }
+      devTries++;
+      if (window.CMADeveloper) {
+        clearInterval(devTimer);
+        const ok = window.CMADeveloper.render(page, function () {
+          return navigationRevision === cmaNavigationRevision;
+        });
+        if (!ok) showNotFound();
+      } else if (devTries >= 40) {
+        clearInterval(devTimer);
         showNotFound();
       }
     }, 150);
