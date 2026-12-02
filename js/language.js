@@ -191,6 +191,37 @@
     "খ": "B",
     "গ": "C",
     "ঘ": "D",
+    // Homepage hero (h1 duita node-e vag kora — miliye porle
+    // "CMA, your trusted partner in fulfilling the dreams of
+    // Bangladesh's students" hoy)
+    "CMA, বাংলাদেশের শিক্ষার্থীদের স্বপ্ন পূরণে": "CMA, your trusted partner in fulfilling the dreams of",
+    "বিশ্বস্ত সহযোগী": "Bangladesh's students",
+    // Class section
+    "৬ষ্ঠ-দ্বাদশ শ্রেণির": "Classes 6–12",
+    "বছরভিত্তিক চিরন্তন এক্সাম প্রস্তুতি": "Year-wise Chironton Exam Preparation",
+    "তোমার ক্লাসটি সিলেক্ট করো": "Select your class",
+    "১১–১২": "11–12",
+    // Free classes section
+    "আমাদের সকল": "All Our",
+    "ফ্রি ক্লাসসমূহ": "Free Classes",
+    "SSC ও HSC-এর নির্বাচিত ভিডিও ক্লাস": "Selected video classes for SSC and HSC",
+    // Nexa AI section
+    "পড়াশোনার স্মার্ট সঙ্গী": "Your Smart Study Companion",
+    "যেকোনো বিষয়ের প্রশ্ন করো, কঠিন বিষয় বুঝে নাও সহজভাবে। শেখার পথে Nexa AI থাকবে তোমার পাশে।": "Ask questions on any subject and understand difficult topics easily. Nexa AI will be by your side on your learning journey.",
+    "এখনই প্রশ্ন জিজ্ঞেস করো": "Ask a Question Now",
+    "ফটোসিন্থেসিস সহজ করে বুঝিয়ে দাও": "Explain photosynthesis in a simple way",
+    // Teachers section
+    "প্রতিটি বিষয়ে": "Experienced Teachers in",
+    "অভিজ্ঞ শিক্ষক": "Every Subject",
+    // Footer
+    "শেখা, দক্ষতা ও আত্মবিশ্বাসের মাধ্যমে শিক্ষার্থীদের এগিয়ে নেওয়ার একটি উদ্যোগ। অভিজ্ঞ শিক্ষক, গুছানো ক্লাস আর নিয়মিত প্র্যাকটিসের মাধ্যমে আমরা প্রতিটি শিক্ষার্থীকে তার লক্ষ্যে পৌঁছাতে সাহায্য করি।": "An initiative to move students forward through learning, skills and confidence. With experienced teachers, organized classes and regular practice, we help every student reach their goal.",
+    "Helping learners build a brighter future. অভিজ্ঞ শিক্ষক ও আধুনিক পদ্ধতিতে একাডেমিক ও অ্যাডমিশন প্রস্তুতি।": "Helping learners build a brighter future. Academic and admission preparation with experienced teachers and modern methods.",
+    // Feature chips / search
+    "ম্যাটেরিয়ালস": "Materials",
+    "কমিউনিটি": "Community",
+    "খুঁজুন": "Search",
+    "যেমন: ৯ম শ্রেণি গণিত…": "e.g. Class 9 Mathematics…",
+    "যেমন: HSC ইংরেজি…": "e.g. HSC English…",
     // Language page
     "ভাষা বেছে নাও": "Choose Your Language",
     "বাংলা প্রধান ভাষা। English বেছে নিলে পরীক্ষার প্রশ্নপত্র, মেসেজ কথোপকথন আর PDF ছাড়া বাকি সব English-এ দেখাবে।": "Bengali is the main language. If you choose English, everything except exam question papers, message conversations and PDFs will show in English.",
@@ -245,8 +276,34 @@
     return false;
   }
 
+  function applyPlaceholder(el) {
+    if (!el || !el.getAttribute) return;
+    var ph = el.getAttribute("placeholder");
+    if (!ph) return;
+    var en = lookup(ph.trim());
+    if (en == null) return;
+    if (el.getAttribute("data-cma-en-ph") === ph) return;
+    el.setAttribute("data-cma-bn-ph", ph);
+    el.setAttribute("data-cma-en-ph", en);
+    el.setAttribute("placeholder", en);
+  }
+
+  function restorePlaceholder(el) {
+    if (!el || !el.getAttribute) return;
+    var bn = el.getAttribute("data-cma-bn-ph");
+    var en = el.getAttribute("data-cma-en-ph");
+    if (bn && en && el.getAttribute("placeholder") === en) {
+      el.setAttribute("placeholder", bn);
+    }
+  }
+
   function applyTo(root) {
     if (get() !== "en" || !root) return;
+    if (root.querySelectorAll) {
+      var inputs = root.querySelectorAll("input[placeholder], textarea[placeholder]");
+      for (var i = 0; i < inputs.length; i++) applyPlaceholder(inputs[i]);
+      if (root.getAttribute && root.getAttribute("placeholder")) applyPlaceholder(root);
+    }
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     var nodes = [];
     var n;
@@ -268,6 +325,8 @@
     while ((n = w.nextNode())) {
       if (originals.has(n)) n.nodeValue = originals.get(n);
     }
+    var inputs = document.querySelectorAll("input[placeholder], textarea[placeholder]");
+    for (var i = 0; i < inputs.length; i++) restorePlaceholder(inputs[i]);
   }
 
   function set(lang) {
@@ -365,7 +424,7 @@
       if (timer) clearTimeout(timer);
       timer = setTimeout(function () { applyTo(document.body); }, 250);
     });
-    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder"] });
   }
 
   function init() {
