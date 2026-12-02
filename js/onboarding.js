@@ -86,11 +86,12 @@
 "@keyframes obAvBlink{0%,90%,100%{transform:scaleY(1)}93%,95%{transform:scaleY(.08)}}",
 ".ob-av.typing .ob-av-eyes{animation-duration:1.5s}",
 ".ob-av-head{transform-box:fill-box;transform-origin:50% 85%;transition:transform .3s ease}",
-".ob-av.typing .ob-av-head{transform:rotate(5deg) translateY(3px)}",
+".ob-av.typing .ob-av-head{transform:rotate(7deg) translateY(4px)}",
 ".ob-av.writing .ob-av-head{transform:rotate(4deg) translateY(3px)}",
 ".ob-av-armR{transform-box:fill-box;transform-origin:50% 0%}",
 ".ob-av-pupils{transform-box:fill-box;transform-origin:center;transition:transform .3s ease}",
-".ob-av.typing .ob-av-pupils,.ob-av.writing .ob-av-pupils{transform:translateY(2.5px)}",
+".ob-av.typing .ob-av-pupils{transform:translateY(3.5px)}",
+".ob-av.writing .ob-av-pupils{transform:translateY(2.5px)}",
 ".ob-av.writing .ob-av-armR{animation:obAvWrite .5s ease-in-out infinite}",
 "@keyframes obAvWrite{0%,100%{transform:translate(0,0) rotate(0deg)}20%{transform:translate(5px,2px) rotate(-6deg)}40%{transform:translate(-3px,3px) rotate(4deg)}60%{transform:translate(4px,1px) rotate(-5deg)}80%{transform:translate(-2px,2px) rotate(3deg)}}",
 ".ob-av-line{stroke-dasharray:60;stroke-dashoffset:60}",
@@ -253,6 +254,23 @@
         if (!ae || !isField(ae)) setAv("");
       }, 120);
     });
+    // Poll path: focus state 250ms-e check koro. Kono event miss
+    // holeo, ba purano form-er blur timeout wipe korleo, typing
+    // pose abar fire asbe. Writing cholle hat deo na.
+    var typingPoll = setInterval(function () {
+      if (!overlay || !overlay.parentNode) { clearInterval(typingPoll); return; }
+      if (avWriteTimer) return;
+      var ae = (typeof document !== "undefined") ? document.activeElement : null;
+      if (typeof ae === "undefined" || !ae) return;
+      if (isField(ae)) {
+        var n = ae, inside = false;
+        while (n) { if (n === overlay) { inside = true; break; } n = n.parentNode; }
+        if (inside && currentAv && !currentAv.classList.contains("typing")) setAv("typing");
+      } else if (currentAv && currentAv.classList.contains("typing")) {
+        setAv("");
+      }
+    }, 250);
+    overlay._typingPoll = typingPoll;
   }
 
   function avWriteThen(fn) {
@@ -557,6 +575,7 @@
   function hide() {
     if (splashTimer) clearTimeout(splashTimer);
     if (avWriteTimer) { clearTimeout(avWriteTimer); avWriteTimer = null; }
+    if (overlay && overlay._typingPoll) { clearInterval(overlay._typingPoll); overlay._typingPoll = null; }
     if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
     overlay = null;
     started = false;
