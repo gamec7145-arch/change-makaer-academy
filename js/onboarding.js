@@ -77,12 +77,12 @@
 ".ob-footline{width:120px;height:2px;margin:0 auto 12px;border-radius:99px;background:linear-gradient(90deg,#C92A44,#3B82F6)}",
 ".ob-foot b{display:block;color:#0B1F4D;font-size:14px;font-weight:800;letter-spacing:.4px}",
 ".ob-foot span{display:block;margin-top:4px;color:#64748B;font-size:12.5px;font-weight:700;letter-spacing:2px}",
-".ob-av{position:relative;z-index:2;width:168px;margin:8px auto 2px;text-align:center;animation:obAvBob 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(11,31,77,.14))}",
+".ob-av{position:relative;z-index:2;width:168px;margin:8px auto 2px;text-align:center;animation:obAvBob 3.2s ease-in-out infinite}",
 ".ob-av svg{display:block;width:168px;height:auto}",
-".ob-av-img{display:block;width:168px;height:auto;border-radius:16px}",
+".ob-av-img{display:block;width:168px;height:auto}",
 ".ob-av-idle{transition:opacity .35s ease}",
-".ob-av-smile,.ob-av-write{position:absolute;top:0;left:0;opacity:0;transition:opacity .35s ease}",
-".ob-av.typing .ob-av-smile{opacity:1}",
+".ob-av-typing,.ob-av-write{position:absolute;top:0;left:0;opacity:0;transition:opacity .35s ease}",
+".ob-av.typing .ob-av-typing{opacity:1}",
 ".ob-av.typing .ob-av-idle{opacity:0}",
 ".ob-av.writing .ob-av-write{opacity:1}",
 ".ob-av.writing .ob-av-idle{opacity:0}",
@@ -228,19 +228,20 @@
   var avWriteTimer = null;
   function avatarEl() {
     var av = el("div", "ob-av");
-    // Normal avatar (doctor-board): idle / typing-smile /
-    // writing — 3 image crossfade. SVG (AVATAR_SVG) ar use hoy na.
+    // Normal avatar (doctor-board): idle / typing (matha
+    // jhuka, chokh niche) / writing — transparent PNG
+    // cutout, theme-r shathe mishe jay, alada card na.
     var idle = el("img", "ob-av-img ob-av-idle");
-    idle.src = "/images/avatar-normal-idle.jpg";
+    idle.src = "/images/avatar-normal-idle.png";
     idle.alt = "Teacher avatar";
-    var smile = el("img", "ob-av-img ob-av-smile");
-    smile.src = "/images/avatar-normal-typing.jpg";
-    smile.alt = "";
+    var typing = el("img", "ob-av-img ob-av-typing");
+    typing.src = "/images/avatar-normal-typing.png";
+    typing.alt = "";
     var write = el("img", "ob-av-img ob-av-write");
-    write.src = "/images/avatar-normal-writing.jpg";
+    write.src = "/images/avatar-normal-writing.png";
     write.alt = "";
     av.appendChild(idle);
-    av.appendChild(smile);
+    av.appendChild(typing);
     av.appendChild(write);
     av.appendChild(el("div", "ob-av-note", "লিখছি..."));
     currentAv = av;
@@ -433,7 +434,10 @@
       var pass = passI.value;
       if (mode === "signup" && !nameI.value.trim()) { showMsg("পুরো নাম লেখো।"); return; }
       submit.disabled = true;
-      submit.textContent = "Please wait...";
+      submit.textContent = "লিখছি...";
+      // Submit-e click korlei avatar likhte shuru kore
+      // (4.5s), tarpor asol submit (auth) hoy.
+      avWriteThen(function () {
       var done = function () { submit.disabled = false; submit.textContent = mode === "signup" ? "অ্যাকাউন্ট তৈরি করো" : "লগইন করো"; };
       if (mode === "signup") {
         client.auth.signUp({ email: email, password: pass, options: { data: { full_name: nameI.value.trim() } } })
@@ -441,8 +445,7 @@
             if (res.error) throw res.error;
             if (res.data && res.data.session) {
               window.cmaStudentSession = res.data.session;
-              submit.textContent = "লিখছি...";
-              avWriteThen(function () { go(3); done(); });
+              go(3); done();
             } else {
               showMsg("অ্যাকাউন্ট তৈরি হয়েছে! ইমেইল verify করে লগইন করো।", true);
               setTimeout(function () { renderAuth("login"); }, 1600);
@@ -456,11 +459,11 @@
             if (res.error) throw res.error;
             window.cmaStudentSession = res.data.session;
             document.body.classList.add("logged-in");
-            submit.textContent = "লিখছি...";
-            avWriteThen(function () { go(3); done(); });
+            go(3); done();
           })
           .catch(function (err) { showMsg((err && err.message) || "লগইন হয়নি।"); done(); });
       }
+      });
     });
     card.appendChild(form);
     card.appendChild(msg);
