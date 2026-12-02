@@ -1843,6 +1843,17 @@ if (savedProfile[column] !== imageUrl) {
             throw new Error("Profile update could not be confirmed.");
         }
 
+// Auth metadata-o notun URL-e update kori, jate profile sync
+// (Core.loadSession -> syncPublicProfile) purono metadata diye
+// avatar/cover-ta ar na bodle fele. Best-effort: fail korle
+// upload fail hobe na, DB row-i asol.
+try {
+    const metaField = imageType === "avatar" ? "avatar_url" : "cover_url";
+    await db.auth.updateUser({ data: { [metaField]: imageUrl } });
+} catch (metaError) {
+    console.warn("Auth metadata sync skipped:", metaError);
+}
+
         alert(
             imageType === "avatar"
                 ? "Profile picture updated successfully!"

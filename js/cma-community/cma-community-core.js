@@ -134,9 +134,13 @@
         existing?.full_name ||
         "";
 
+      // DB-er avatar-i asol (upload-e ekhanei bodlay); Auth metadata
+      // purono hote pare — metadata-ke age nile notun avatar prottek
+      // load-e purono-tay fire jeto (syncPublicProfile loadSession
+      // theke chole, tai upload-er por-o pic bodlato na).
       const avatarURL =
-        metadata.avatar_url ||
         existing?.avatar_url ||
+        metadata.avatar_url ||
         "";
 
       if (!fullName) {
