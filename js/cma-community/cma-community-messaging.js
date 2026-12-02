@@ -408,36 +408,6 @@
         cursor:pointer;
       }
 
-      .cma-msg-item-row {
-        display:flex;
-        align-items:center;
-      }
-
-      .cma-msg-item-row .cma-msg-item {
-        flex:1;
-        min-width:0;
-      }
-
-      .cma-msg-del {
-        flex-shrink:0;
-        width:38px;
-        height:38px;
-        margin-left:2px;
-        border:0;
-        border-radius:50%;
-        background:transparent;
-        color:var(--cma-muted);
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        cursor:pointer;
-      }
-
-      .cma-msg-del:active {
-        transform:scale(.9);
-        background:rgba(201,42,68,.12);
-        color:#C92A44;
-      }
 
       .cma-msg-avatar-wrap {
         position:relative;
@@ -684,6 +654,10 @@
 
       .cma-chat-menu button:active {
         background:var(--cma-soft);
+      }
+
+      .cma-chat-menu button.cma-chat-menu-del {
+        color:#E5484D;
       }
 
       .cma-chat-messages {
@@ -1939,7 +1913,6 @@
           ${
             filtered.length
               ? filtered.map(item => `
-                <div class="cma-msg-item-row">
                 <button class="cma-msg-item"
                   data-msg-action="open"
                   data-conversation="${esc(item.id)}">
@@ -1967,11 +1940,6 @@
                       : ""}
                   </div>
                 </button>
-                <button class="cma-msg-del" type="button"
-                  data-msg-action="delete-conv"
-                  data-conversation="${esc(item.id)}"
-                  aria-label="Delete conversation">${ico("trash", 20)}</button>
-                </div>
               `).join("")
               : `
                 <div class="cma-msg-empty">
@@ -2336,6 +2304,7 @@
             <button data-msg-action="theme">${ico("palette", 20)}<span>Change Theme</span></button>
             <button data-msg-action="nicknames">${ico("edit", 20)}<span>Set Nicknames</span></button>
             <button data-msg-action="reaction">${ico("smile", 20)}<span>Change Reaction</span></button>
+            <button data-msg-action="delete-conv" class="cma-chat-menu-del">${ico("trash", 20)}<span>Delete Conversation</span></button>
           </div>
 
           <div class="cma-chat-messages" id="cmaChatMessages">
@@ -4501,7 +4470,9 @@
       }
 
       if (action === "delete-conv") {
-        await deleteConversation(button.dataset.conversation);
+        await deleteConversation(
+          button.dataset.conversation || activeConversation?.id
+        );
       }
 
       if (action === "view-avatar") {
