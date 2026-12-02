@@ -79,11 +79,6 @@
 ".ob-foot span{display:block;margin-top:4px;color:#64748B;font-size:12.5px;font-weight:700;letter-spacing:2px}",
 ".ob-av{position:relative;z-index:2;width:168px;margin:8px auto 2px;text-align:center;animation:obAvBob 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(11,31,77,.14))}",
 ".ob-av svg{display:block;width:168px;height:auto}",
-".ob-av-img{display:block;width:168px;height:auto;border-radius:16px}",
-".ob-av-idle{transition:opacity .35s ease}",
-".ob-av-down{position:absolute;top:0;left:0;opacity:0;transition:opacity .35s ease}",
-".ob-av.typing .ob-av-down,.ob-av.writing .ob-av-down{opacity:1}",
-".ob-av.typing .ob-av-idle,.ob-av.writing .ob-av-idle{opacity:0}",
 "@keyframes obAvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}",
 ".ob-av-note{margin-top:1px;font-size:12.5px;font-weight:800;color:#C92A44;letter-spacing:.5px;opacity:0;transition:opacity .3s}",
 ".ob-av.writing .ob-av-note{opacity:1}",
@@ -226,16 +221,7 @@
   var avWriteTimer = null;
   function avatarEl() {
     var av = el("div", "ob-av");
-    // Photo avatar (user-er pic): idle + looking-down, typing/
-    // writing-e crossfade hoy. SVG avatar (AVATAR_SVG) ar use hoy na.
-    var idle = el("img", "ob-av-img ob-av-idle");
-    idle.src = "/images/avatar-photo.jpg";
-    idle.alt = "Teacher avatar";
-    var down = el("img", "ob-av-img ob-av-down");
-    down.src = "/images/avatar-looking-down.jpg";
-    down.alt = "";
-    av.appendChild(idle);
-    av.appendChild(down);
+    av.innerHTML = AVATAR_SVG;
     av.appendChild(el("div", "ob-av-note", "লিখছি..."));
     currentAv = av;
     return av;
