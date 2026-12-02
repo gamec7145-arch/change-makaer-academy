@@ -565,8 +565,19 @@
         cursor: pointer;
       }
 
+      /* File input kokhono display:none kora jabe NA — Android-e
+         scripted .click()-e picker khole na, chupchap kisu hoy na.
+         Input render-e thakbe, kintu chokhe dekha jabe na. */
       .cma-profile-file-input {
-        display: none !important;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        border: 0;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
       }
 
       .cma-profile-composer {
@@ -1715,11 +1726,18 @@
           Core.openPhotoViewer(imageUrl, title);
         }
       } else if (which === "upload") {
-        root
-          .querySelector(
-            isAvatar ? "#cmaProfileAvatarInput" : "#cmaProfileCoverInput"
-          )
-          ?.click();
+        const input = root.querySelector(
+          isAvatar ? "#cmaProfileAvatarInput" : "#cmaProfileCoverInput"
+        );
+
+        if (input) {
+          input.click();
+        } else {
+          showNotice(
+            "Photo picker could not be opened. Please refresh and try again.",
+            "error"
+          );
+        }
       }
     });
 
@@ -2024,7 +2042,13 @@ if (avatarAction) {
     });
 
     root.addEventListener("change", async (event) => {
-      if (!lastRenderedUser) return;
+      if (!lastRenderedUser) {
+        showNotice(
+          "Please refresh and try again.",
+          "error"
+        );
+        return;
+      }
 
       if (event.target.id === "cmaProfileAvatarInput") {
         const file = event.target.files?.[0];
