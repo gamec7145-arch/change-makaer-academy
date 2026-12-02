@@ -211,6 +211,32 @@
     currentAv.classList.remove("writing");
     if (state) currentAv.classList.add(state);
   }
+  // Typing watch — overlay-te delegated (innerHTML bodle geleo beche
+  // thake; per-input listener-er pasapashi). Input-e focus/type
+  // korlei avatar 'typing' hoy, focus sore gele idle-e fire.
+  function watchTyping() {
+    if (!overlay || overlay._typingWatched) return;
+    overlay._typingWatched = true;
+    var isField = function (t) {
+      return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA");
+    };
+    overlay.addEventListener("focusin", function (ev) {
+      if (isField(ev.target)) setAv("typing");
+    });
+    overlay.addEventListener("input", function (ev) {
+      if (isField(ev.target)) setAv("typing");
+    });
+    overlay.addEventListener("keydown", function (ev) {
+      if (isField(ev.target)) setAv("typing");
+    });
+    overlay.addEventListener("focusout", function () {
+      setTimeout(function () {
+        var ae = document.activeElement;
+        if (!ae || !isField(ae)) setAv("");
+      }, 120);
+    });
+  }
+
   function avWriteThen(fn) {
     if (avWriteTimer) clearTimeout(avWriteTimer);
     setAv("writing");
@@ -502,6 +528,7 @@
     overlay = el("div", "ob-overlay");
     overlay.id = "cmaOnboarding";
     document.body.appendChild(overlay);
+    watchTyping();
     go(0);
   }
 
