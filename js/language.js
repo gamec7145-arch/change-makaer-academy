@@ -498,11 +498,17 @@
     nodes.forEach(function (tn) {
       if (shouldSkip(tn)) return;
       var s = tn.nodeValue;
-      if (!s || !/[\u0980-\u09FF]/.test(s)) return;
-      var en = lookup(s.trim());
+      if (!s) return;
+      var t = s.trim();
+      if (!t) return;
+      // Bangla script thakle lookup; Romanized Banglish (jemon
+      // "APK file download korte chao? Ekhane chap dao")-o
+      // DICT key hote pare — tai shob node-i lookup koro.
+      // DICT key na hole lookup null dey, kichu bodlay na.
+      var en = lookup(t);
       if (en == null) return;
       if (!originals.has(tn)) originals.set(tn, s);
-      tn.nodeValue = s.replace(s.trim(), en);
+      tn.nodeValue = s.replace(t, en);
     });
   }
 
