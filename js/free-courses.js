@@ -97,7 +97,8 @@
   .fc-enroll-card h2{font-size:clamp(24px,4vw,30px);line-height:1.2;margin:0 0 8px;color:#171e30}
   .fc-enroll-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .fc-enroll-head h2{margin:0}
-  .fc-course-price{display:inline-flex;align-items:center;min-height:40px;padding:8px 18px;border-radius:99px;background:#16a34a;color:#fff;font-size:18px;font-weight:900;box-shadow:0 8px 18px -8px rgba(22,163,74,.6);white-space:nowrap}
+  .fc-course-price{color:#16a34a;font-size:20px;font-weight:900;white-space:nowrap}
+  html[data-theme="dark"] .fc-course-price{color:#fff}
   .fc-enroll-card>p{font-size:15px;color:#747d8a;line-height:1.6;margin:0}
   .fc-enroll-rule{height:1px;background:#eceef2;margin:22px 0}
   .fc-enroll-form{display:grid;gap:15px}
