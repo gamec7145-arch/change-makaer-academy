@@ -53,10 +53,11 @@
     // Header: gift icon + timer (X-er bam-e, modal-er upore).
     // Timer icon-er NICHE (column) — pashe rakhle nam dheke jeto
     // (390px phone-e nam + timer + icon + X ek line-e dhore na).
-    ".rg-gift-wrap{position:absolute;top:12px;right:56px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:2}",
-    ".rg-gift-timer{font-size:12px;font-weight:800;color:#C92A44;background:#FFF0F1;border-radius:20px;padding:6px 9px;white-space:nowrap;line-height:1}",
+    // Timer border-er sathe lagano (right:12px, X-er dan diker
+    // sathe milano) — cross + gift icon-er NICHE (top:52px).
+    ".rg-gift-btn{position:absolute;top:12px;right:56px;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#FFE9A8,#F5B301);color:#7A5A00;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -4px rgba(245,179,1,.8);z-index:2}",
+    ".rg-gift-timer{position:absolute;top:52px;right:12px;font-size:12px;font-weight:800;color:#C92A44;background:#FFF0F1;border-radius:20px;padding:6px 9px;white-space:nowrap;line-height:1;z-index:2}",
     ".rg-gift-timer.rg-timesup{color:#fff;background:linear-gradient(135deg,#F5B301,#D97706)}",
-    ".rg-gift-btn{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#FFE9A8,#F5B301);color:#7A5A00;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -4px rgba(245,179,1,.8)}",
     ".rg-gift-btn svg{width:20px;height:20px}",
     ".rg-gift-btn:active{transform:scale(.92)}",
     "@keyframes rgBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}",
@@ -113,7 +114,7 @@
     ".rg-card-front small{font-size:10.5px;color:#6b7482;line-height:1.35}",
     ".rg-card.dim{opacity:.45;pointer-events:none}",
     ".rg-picker-foot{margin-top:14px}",
-    "@media (max-width:640px){.rg-grid{gap:8px}.rg-card-front b{font-size:11.5px}.rg-card-front small{font-size:10px}.rg-gift-timer{font-size:11px;padding:5px 7px}.rg-gift-wrap{gap:4px}}"
+    "@media (max-width:640px){.rg-grid{gap:8px}.rg-card-front b{font-size:11.5px}.rg-card-front small{font-size:10px}.rg-gift-timer{font-size:11px;padding:5px 7px}}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -184,10 +185,11 @@
           if (t.textContent !== "times up") {
             t.textContent = "times up";
             t.classList.add("rg-timesup");
-            // Week shesh — pasher gift icon-ta glow koruk
-            var wrap = t.closest ? t.closest(".rg-gift-wrap") : null;
-            if (wrap) {
-              var b = wrap.querySelector(".rg-gift-btn");
+            // Week shesh — gift icon-ta glow koruk (timer + icon
+            // ekhon card-er direct child)
+            var cardEl = t.parentElement;
+            if (cardEl) {
+              var b = cardEl.querySelector(".rg-gift-btn");
               if (b) b.classList.add("rg-glow");
             }
           }
@@ -583,16 +585,15 @@
 
       var state = { gift: null, inTop3: Number(entry.rank) <= 3 };
 
-      // Header wrap: timer (bam-e) + gift icon (dan-e), X-er pashe
-      var wrap = el("div", "rg-gift-wrap");
+      // Gift icon (X-er bam-e) + timer (border-er sathe lagano,
+      // cross + gift-er niche) — card-er direct child hishebe.
       var timerEl = el("span", "rg-gift-timer", "");
       timerEl.style.display = "none";
       var btn = el("button", "rg-gift-btn", "");
       btn.type = "button";
       btn.setAttribute("aria-label", "Gift");
       btn.innerHTML = GIFT_SVG;
-      wrap.append(btn, timerEl); // icon upore, timer tar niche (nam dhekbe na)
-      card.append(wrap);
+      card.append(btn, timerEl);
 
       function refreshHeader() {
         loadGifts(user.id, ctx.classNo, ctx.subject).then(function (gs) {
@@ -648,7 +649,8 @@
       var initial = await loadGifts(user.id, ctx.classNo, ctx.subject);
       var hasGift = !!pickRelevant(initial, Date.now());
       if (!state.inTop3 && !hasGift) {
-        wrap.remove();
+        btn.remove();
+        timerEl.remove();
         return;
       }
       state.gift = pickRelevant(initial, Date.now());
