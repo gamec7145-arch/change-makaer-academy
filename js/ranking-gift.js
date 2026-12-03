@@ -3,9 +3,11 @@
 // window.CMARankingGift
 //
 // Ranking detail card (modal) er X-er pashe gol gift box.
-// Gift box-er PASHE time cholbe (countdown). Week shesh hole
-// "times up" dekhabe. Gift box-e click korle gift page khulbe
-// (card-er vitore notun section NA — shob gift page-e).
+// Gift box-er NICHE time cholbe (countdown) — pashe rakhle
+// phone-e nam dheke jeto, tai icon-er niche bosano.
+// Week shesh hole "times up" dekhabe. Gift box-e click korle
+// gift page khulbe (card-er vitore notun section NA — shob
+// gift page-e).
 //
 // Top 3-e uthle (oi week-e) gift box dekhabe. Click korle
 // 6-ta card ULTO (face-down) ashbe — ekta chaple flip hoye
@@ -48,8 +50,10 @@
   // ---------- styles ----------
   var css = document.createElement("style");
   css.textContent = [
-    // Header: gift icon + timer (X-er bam-e, modal-er upore)
-    ".rg-gift-wrap{position:absolute;top:12px;right:56px;height:36px;display:flex;align-items:center;gap:6px;z-index:2}",
+    // Header: gift icon + timer (X-er bam-e, modal-er upore).
+    // Timer icon-er NICHE (column) — pashe rakhle nam dheke jeto
+    // (390px phone-e nam + timer + icon + X ek line-e dhore na).
+    ".rg-gift-wrap{position:absolute;top:12px;right:56px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:2}",
     ".rg-gift-timer{font-size:12px;font-weight:800;color:#C92A44;background:#FFF0F1;border-radius:20px;padding:6px 9px;white-space:nowrap;line-height:1}",
     ".rg-gift-timer.rg-timesup{color:#fff;background:linear-gradient(135deg,#F5B301,#D97706)}",
     ".rg-gift-btn{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#FFE9A8,#F5B301);color:#7A5A00;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -4px rgba(245,179,1,.8)}",
@@ -587,7 +591,7 @@
       btn.type = "button";
       btn.setAttribute("aria-label", "Gift");
       btn.innerHTML = GIFT_SVG;
-      wrap.append(timerEl, btn);
+      wrap.append(btn, timerEl); // icon upore, timer tar niche (nam dhekbe na)
       card.append(wrap);
 
       function refreshHeader() {
