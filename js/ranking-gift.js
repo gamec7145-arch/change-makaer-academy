@@ -3,16 +3,21 @@
 // window.CMARankingGift
 //
 // Ranking detail card (modal) er X-er pashe gol gift box.
+// Gift box-er PASHE time cholbe (countdown). Week shesh hole
+// "times up" dekhabe. Gift box-e click korle gift page khulbe
+// (card-er vitore notun section NA — shob gift page-e).
+//
 // Top 3-e uthle (oi week-e) gift box dekhabe. Click korle
 // 6-ta card ULTO (face-down) ashbe — ekta chaple flip hoye
 // gift ber hobe. Flip-er por click korle gift show + pin
-// hoye card-e atke thakbe sara week. Week: Friday rat 12:00
-// AM theke porer Friday rat 12:00 AM (Friday rat 12 mane
-// Saturday 00:00 Asia/Dhaka). Card-e countdown timer.
+// hoye jabe. Week: Friday rat 12:00 AM theke porer Friday
+// rat 12:00 AM (Friday rat 12 mane Saturday 00:00
+// Asia/Dhaka). Gift icon-er pashe countdown timer cholbe.
 // Rule ektai: Keep your position — rank theke pore gele
-// "Return to the rank" dekhabe, timer choltei thakbe;
-// Friday rat 12-tar age rank-e fire ashle claim kora jabe.
-// Friday rat 12-tay gift glow korbe → click korle claim:
+// gift page-e "Return to the rank" dekhabe, timer choltei
+// thakbe; Friday rat 12-tar age rank-e fire ashle claim
+// kora jabe. Friday rat 12-tay gift glow korbe → gift page
+// theke claim:
 //   50/100 point → auto account point-e add.
 //   Creator 1 din → claim theke 24h Creator Panel-e post.
 //   50% off → stored discount grant (paid course ashle apply).
@@ -43,14 +48,25 @@
   // ---------- styles ----------
   var css = document.createElement("style");
   css.textContent = [
-    ".rg-gift-btn{position:absolute;top:12px;right:56px;width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#FFE9A8,#F5B301);color:#7A5A00;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -4px rgba(245,179,1,.8);z-index:2}",
+    // Header: gift icon + timer (X-er bam-e, modal-er upore)
+    ".rg-gift-wrap{position:absolute;top:12px;right:56px;height:36px;display:flex;align-items:center;gap:6px;z-index:2}",
+    ".rg-gift-timer{font-size:12px;font-weight:800;color:#C92A44;background:#FFF0F1;border-radius:20px;padding:6px 9px;white-space:nowrap;line-height:1}",
+    ".rg-gift-timer.rg-timesup{color:#fff;background:linear-gradient(135deg,#F5B301,#D97706)}",
+    ".rg-gift-btn{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#FFE9A8,#F5B301);color:#7A5A00;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -4px rgba(245,179,1,.8)}",
     ".rg-gift-btn svg{width:20px;height:20px}",
     ".rg-gift-btn:active{transform:scale(.92)}",
     "@keyframes rgBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}",
     ".rg-gift-btn.rg-attn{animation:rgBounce 1.1s ease-in-out infinite}",
     "@keyframes rgGlow{0%,100%{box-shadow:0 0 0 0 rgba(245,179,1,.75),0 6px 16px -4px rgba(245,179,1,.8)}50%{box-shadow:0 0 0 9px rgba(245,179,1,0),0 6px 16px -4px rgba(245,179,1,.8)}}",
     ".rg-gift-btn.rg-glow{animation:rgGlow 1.4s ease-in-out infinite}",
-    ".rg-pinned{margin:0 0 14px;background:#FFF8E6;border:1.5px solid #F5D67B;border-radius:16px;padding:13px 14px}",
+    // Gift page (overlay — card-er vitore na, alada page)
+    ".rg-page-overlay{position:fixed;inset:0;background:rgba(20,5,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10001}",
+    ".rg-page{position:relative;width:min(430px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:26px;padding:22px 16px 16px;box-shadow:0 34px 80px -22px rgba(0,0,0,.55)}",
+    ".rg-page::before{content:'';position:absolute;top:0;left:28px;right:28px;height:4px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#C92A44,#F5B301)}",
+    ".rg-page-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#FFF0F1;color:#C92A44;font-size:22px;font-weight:800;line-height:1;cursor:pointer}",
+    ".rg-page h3{margin:0 0 4px;font-size:18px;font-weight:800;color:#1a2238}",
+    ".rg-page-sub{margin:0 0 14px;font-size:13px;color:#6b7482;line-height:1.5}",
+    ".rg-pinned{background:#FFF8E6;border:1.5px solid #F5D67B;border-radius:16px;padding:13px 14px}",
     ".rg-pinned.rg-glow{border-color:#F5B301;animation:rgGlow 1.4s ease-in-out infinite}",
     ".rg-pinned-head{display:flex;align-items:center;gap:10px}",
     ".rg-pinned-ic{flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff}",
@@ -72,6 +88,7 @@
     ".rg-story-input:focus{border-color:#C92A44}",
     ".rg-story-rules{font-size:13px;color:#1a2238;line-height:1.75;background:#fff;border:1px dashed #f1b0b6;border-radius:12px;padding:11px 13px;margin-top:10px}",
     ".rg-story-rules b{color:#C92A44}",
+    // Flip picker (ager motoi)
     ".rg-picker-overlay{position:fixed;inset:0;background:rgba(20,5,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10000}",
     ".rg-picker{width:min(430px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:26px;padding:22px 16px 16px;box-shadow:0 34px 80px -22px rgba(0,0,0,.55)}",
     ".rg-picker h3{margin:0 0 4px;font-size:18px;font-weight:800;color:#1a2238;text-align:center}",
@@ -92,7 +109,7 @@
     ".rg-card-front small{font-size:10.5px;color:#6b7482;line-height:1.35}",
     ".rg-card.dim{opacity:.45;pointer-events:none}",
     ".rg-picker-foot{margin-top:14px}",
-    "@media (max-width:640px){.rg-grid{gap:8px}.rg-card-front b{font-size:11.5px}.rg-card-front small{font-size:10px}}"
+    "@media (max-width:640px){.rg-grid{gap:8px}.rg-card-front b{font-size:11.5px}.rg-card-front small{font-size:10px}.rg-gift-timer{font-size:11px;padding:5px 7px}.rg-gift-wrap{gap:4px}}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -143,6 +160,39 @@
     if (d > 0) return d + "d " + h + "h " + m + "m";
     if (h > 0) return h + "h " + m + "m " + s + "s";
     return m + "m " + s + "s";
+  }
+
+  // ---------- global timer ----------
+  // Shob [data-rg-target] element-e countdown / "times up" likhbe.
+  // Ekta interval-ei shob cholbe; element DOM theke sorle ar pabe na.
+  var timerStarted = false;
+  function ensureTimer() {
+    if (timerStarted) return;
+    timerStarted = true;
+    setInterval(function () {
+      var now = Date.now();
+      var nodes = document.querySelectorAll("[data-rg-target]");
+      for (var i = 0; i < nodes.length; i++) {
+        var t = nodes[i];
+        var target = Number(t.getAttribute("data-rg-target")) || 0;
+        var left = target - now;
+        if (left <= 0) {
+          if (t.textContent !== "times up") {
+            t.textContent = "times up";
+            t.classList.add("rg-timesup");
+            // Week shesh — pasher gift icon-ta glow koruk
+            var wrap = t.closest ? t.closest(".rg-gift-wrap") : null;
+            if (wrap) {
+              var b = wrap.querySelector(".rg-gift-btn");
+              if (b) b.classList.add("rg-glow");
+            }
+          }
+        } else {
+          t.textContent = fmtCountdown(left);
+          t.classList.remove("rg-timesup");
+        }
+      }
+    }, 1000);
   }
 
   // ---------- user / data ----------
@@ -210,19 +260,26 @@
     return "waiting";
   }
 
-  // ---------- timers ----------
-  var timers = [];
-  function startTimer(hostEl, targetMs, label) {
-    function tick() {
-      if (!document.contains(hostEl)) { clearInterval(iv); return; }
-      var left = targetMs - Date.now();
-      var t = hostEl.querySelector(".rg-timer-val");
-      if (t) t.textContent = left > 0 ? fmtCountdown(left) : "0m 0s";
-      if (left <= 0) { clearInterval(iv); }
-    }
-    var iv = setInterval(tick, 1000);
-    timers.push(iv);
-    tick();
+  // Relevant gift ber koro: age claimable (ager week, week shesh),
+  // tarpor current week-er picked, tarpor claimed (shobcheye notun).
+  function pickRelevant(gifts, nowMs) {
+    var curWeek = weekStartMs(nowMs);
+    var claimable = null, current = null, claimed = null;
+    gifts.forEach(function (gf) {
+      if (gf.status === "claimed") {
+        if (!claimed || new Date(gf.claimed_at) > new Date(claimed.claimed_at)) claimed = gf;
+        return;
+      }
+      if (gf.status !== "picked") return;
+      var ws = new Date(gf.week_start).getTime();
+      var end = ws + 7 * 24 * 3600 * 1000;
+      if (nowMs >= end && nowMs < end + 7 * 24 * 3600 * 1000) {
+        if (!claimable || ws > new Date(claimable.week_start).getTime()) claimable = gf;
+      } else if (ws === curWeek) {
+        current = gf;
+      }
+    });
+    return claimable || current || claimed;
   }
 
   // ---------- picker (flip cards) ----------
@@ -246,7 +303,7 @@
     pinBtn.disabled = true;
     pinBtn.style.display = "none";
     foot.append(pinBtn);
-    var note = el("div", "rg-note", "যেই gift উঠবে, সেটাই তোমার এই সপ্তাহের gift — সারা সপ্তাহ card-এ pin হয়ে থাকবে। শুক্রবার রাত ১২টায় glow করবে, তখন claim করতে পারবে।");
+    var note = el("div", "rg-note", "যেই gift উঠবে, সেটাই তোমার এই সপ্তাহের gift — pin হয়ে যাবে, আর gift icon-er pashe time cholte thakbe। শুক্রবার রাত ১২টায় gift glow করবে, তখন gift box-e click kore claim করতে পারবে।");
     note.style.textAlign = "center";
     foot.append(note);
 
@@ -298,52 +355,64 @@
     document.body.append(overlay);
   }
 
-  // ---------- pinned gift area ----------
-  function buildPinnedArea(ctx, gift, entry, onRefresh) {
+  // ---------- gift page (gift box-e click korle khule) ----------
+  // Page khulle / claim-er pore notun kore DB theke gift load kore —
+  // tai claim-er por "Claim hoyeche" thik moto dekhabe.
+  function openGiftPage(ctx, entry, userId, onRefresh) {
+    var overlay = el("div", "rg-page-overlay");
+    var page = el("div", "rg-page");
+    var x = el("button", "rg-page-x", "×");
+    x.type = "button";
+    x.setAttribute("aria-label", "বন্ধ করো");
+    x.addEventListener("click", function () { overlay.remove(); });
+    page.append(x);
+    page.append(el("h3", "", "Tomar Gift"));
+    page.append(el("p", "rg-page-sub", "Top 3 gift — claim korte hole position dhore rakhte hobe (Keep your position)।"));
+    var body = el("div", "");
+    page.append(body);
+    overlay.append(page);
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) overlay.remove();
+    });
+    document.body.append(overlay);
+
+    async function render() {
+      var gs = await loadGifts(userId, ctx.classNo, ctx.subject);
+      var gift = pickRelevant(gs, Date.now());
+      var content = buildGiftPageContent(ctx, gift, entry, function () {
+        render();
+        if (onRefresh) onRefresh();
+      });
+      body.innerHTML = "";
+      body.append(content);
+    }
+    render();
+  }
+
+  // Gift page-er vitore content (waiting / claimable / return / claimed / expired)
+  function buildGiftPageContent(ctx, gift, entry, onRefresh) {
+    var wrap = el("div", "");
+    if (!gift) {
+      wrap.append(el("div", "rg-note", "এখনো gift pick koro nai — gift box-e chap diye gift beche nao।"));
+      return wrap;
+    }
     var now = Date.now();
     var st = giftState(gift, now);
-    var area = el("div", "rg-pinned");
-    var g = gift ? giftByKey(gift.gift_type) : null;
+    var g = giftByKey(gift.gift_type);
     var inTop3 = Number(entry.rank) <= 3;
-
-    // Gift box button-er glow state pore set hobe
-    if (!gift) {
-      var head = el("div", "rg-pinned-head");
-      var ic = el("div", "rg-pinned-ic");
-      ic.style.background = "linear-gradient(135deg,#F5B301,#D97706)";
-      ic.innerHTML = GIFT_SVG;
-      head.append(ic);
-      var bd = el("div", "rg-pinned-body");
-      bd.append(el("div", "rg-pinned-label", "Top 3! Gift nao"));
-      bd.append(el("div", "rg-pinned-sub", "Gift box-এ চাপ দিয়ে ৬টা উল্টো কার্ড থেকে একটা gift বেছে নাও — সারা সপ্তাহ card-এ pin হয়ে থাকবে।"));
-      head.append(bd);
-      area.append(head);
-      var openBtn = el("button", "rg-pin-btn", "Gift beche nao");
-      openBtn.type = "button";
-      openBtn.addEventListener("click", function () {
-        openPicker(ctx, function (picked) { if (picked) onRefresh(); });
-      });
-      area.append(openBtn);
-      var tm = el("div", "rg-timer");
-      tm.append(el("small", "", "শুক্রবার রাত ১২:০০ পর্যন্ত"));
-      tm.append(el("span", "rg-timer-val", ""));
-      area.append(tm);
-      startTimer(area, weekEndMs(now), "");
-      return { area: area, state: "pick", gift: null };
-    }
-
-    var head2 = el("div", "rg-pinned-head");
-    var ic2 = el("div", "rg-pinned-ic");
-    ic2.style.background = g ? g.color : "#C92A44";
-    ic2.innerHTML = GIFT_SVG;
-    head2.append(ic2);
-    var bd2 = el("div", "rg-pinned-body");
-    bd2.append(el("div", "rg-pinned-label", g ? g.label : "Gift"));
-    bd2.append(el("div", "rg-pinned-sub", g ? g.sub : ""));
-    head2.append(bd2);
-    area.append(head2);
-
     var end = new Date(gift.week_start).getTime() + 7 * 24 * 3600 * 1000;
+
+    var area = el("div", "rg-pinned");
+    var head = el("div", "rg-pinned-head");
+    var ic = el("div", "rg-pinned-ic");
+    ic.style.background = g ? g.color : "#C92A44";
+    ic.innerHTML = GIFT_SVG;
+    head.append(ic);
+    var bd = el("div", "rg-pinned-body");
+    bd.append(el("div", "rg-pinned-label", g ? g.label : "Gift"));
+    bd.append(el("div", "rg-pinned-sub", g ? g.sub : ""));
+    head.append(bd);
+    area.append(head);
 
     if (st === "claimed") {
       var done = el("div", "rg-note", "");
@@ -357,22 +426,27 @@
         done.textContent = "Claim hoyeche — Admin-এ msg গেছে, review করে জানাবে।";
       }
       area.append(done);
-      return { area: area, state: "claimed", gift: gift };
+      wrap.append(area);
+      return wrap;
     }
 
     if (st === "expired") {
       area.append(el("div", "rg-note", "এই gift-এর সময় শেষ — পরের সপ্তাহে Top 3-এ উঠলে আবার gift পাবে।"));
-      return { area: area, state: "expired", gift: gift };
+      wrap.append(area);
+      return wrap;
     }
 
     if (!inTop3) {
       area.append(el("div", "rg-note rg-return", "Return to the rank — Top 3 থেকে পড়ে গেছো। শুক্রবার রাত ১২টার আগে rank-এ ফিরে আসলে claim করতে পারবে।"));
       var tmR = el("div", "rg-timer");
       tmR.append(el("small", "", "শুক্রবার রাত ১২:০০ পর্যন্ত — timer চলছে"));
-      tmR.append(el("span", "rg-timer-val", ""));
+      var tvR = el("span", "rg-timer-val", "");
+      tvR.setAttribute("data-rg-target", String(end));
+      tmR.append(tvR);
       area.append(tmR);
-      startTimer(area, end, "");
-      return { area: area, state: "return", gift: gift };
+      ensureTimer();
+      wrap.append(area);
+      return wrap;
     }
 
     if (st === "claimable") {
@@ -382,20 +456,24 @@
       cb.addEventListener("click", function () { showClaimForm(area, ctx, gift, onRefresh); });
       area.append(cb);
       area.append(el("div", "rg-note", "শুক্রবার রাত ১২টা বেজে গেছে — gift glow করছে! এখন claim করো।"));
-      return { area: area, state: "claimable", gift: gift, claimBtn: cb };
+      wrap.append(area);
+      return wrap;
     }
 
     // waiting
     var tmW = el("div", "rg-timer");
     tmW.append(el("small", "", "শুক্রবার রাত ১২:০০ পর্যন্ত"));
-    tmW.append(el("span", "rg-timer-val", ""));
+    var tvW = el("span", "rg-timer-val", "");
+    tvW.setAttribute("data-rg-target", String(end));
+    tmW.append(tvW);
     area.append(tmW);
-    startTimer(area, end, "");
+    ensureTimer();
     area.append(el("div", "rg-note", "Gift pin হয়ে আছে। Position ধরে রাখো (Keep your position) — শুক্রবার রাত ১২টায় glow করবে, তখন claim করতে পারবে।"));
-    return { area: area, state: "waiting", gift: gift };
+    wrap.append(area);
+    return wrap;
   }
 
-  // ---------- claim form / confirm ----------
+  // ---------- claim form / confirm (gift page-er vitore) ----------
   function showClaimForm(area, ctx, gift, onRefresh) {
     var g = giftByKey(gift.gift_type);
     area.innerHTML = "";
@@ -488,6 +566,9 @@
   }
 
   // ---------- attach to ranking detail card ----------
+  // Card-e shudhu gift icon + pashe timer thakbe. Gift-er shob
+  // detail (pin/timer/claim/submit) gift page-e — icon-e click
+  // korle khulbe. Inline notun section card-e ar ashbe na.
   async function attachToCard(card, entry, ctx) {
     try {
       var user = await getUser();
@@ -496,85 +577,78 @@
       var c = db();
       if (!c) return;
 
-      var gifts = await loadGifts(user.id, ctx.classNo, ctx.subject);
-      var now = Date.now();
-      var curWeek = weekStartMs(now);
+      var state = { gift: null, inTop3: Number(entry.rank) <= 3 };
 
-      // Relevant gift: age claimable (ager week, week shesh), tarpor current week-er picked.
-      var claimable = null, current = null;
-      gifts.forEach(function (gf) {
-        if (gf.status !== "picked") return;
-        var ws = new Date(gf.week_start).getTime();
-        var end = ws + 7 * 24 * 3600 * 1000;
-        if (now >= end && now < end + 7 * 24 * 3600 * 1000) {
-          if (!claimable || ws > new Date(claimable.week_start).getTime()) claimable = gf;
-        } else if (ws === curWeek) {
-          current = gf;
-        }
-      });
-      var gift = claimable || current;
-      var inTop3 = Number(entry.rank) <= 3;
-
-      // Gift box dekhabe jodi: ekhon Top 3-e ache, ba ei week-e
-      // Top 3-e uthe gift pick koreche (pore gele Return to the rank).
-      var showBox = inTop3 || !!gift;
-      if (!showBox) return;
-
-      var state = { gift: gift, inTop3: inTop3 };
-
-      // Gift box button (X-er pashe)
+      // Header wrap: timer (bam-e) + gift icon (dan-e), X-er pashe
+      var wrap = el("div", "rg-gift-wrap");
+      var timerEl = el("span", "rg-gift-timer", "");
+      timerEl.style.display = "none";
       var btn = el("button", "rg-gift-btn", "");
       btn.type = "button";
       btn.setAttribute("aria-label", "Gift");
       btn.innerHTML = GIFT_SVG;
-      if (!gift && inTop3) btn.classList.add("rg-attn");
-      card.append(btn);
+      wrap.append(timerEl, btn);
+      card.append(wrap);
 
-      var pinnedHost = null;
-      function renderPinned() {
+      function refreshHeader() {
         loadGifts(user.id, ctx.classNo, ctx.subject).then(function (gs) {
-          var now2 = Date.now();
-          var cur2 = weekStartMs(now2);
-          var cl = null, cu = null;
-          gs.forEach(function (gf) {
-            if (gf.status !== "picked") return;
-            var ws = new Date(gf.week_start).getTime();
-            var end = ws + 7 * 24 * 3600 * 1000;
-            if (now2 >= end && now2 < end + 7 * 24 * 3600 * 1000) {
-              if (!cl || ws > new Date(cl.week_start).getTime()) cl = gf;
-            } else if (ws === cur2) cu = gf;
-          });
-          var gf2 = cl || cu;
-          // Claimed gift-o dekhate hobe (status check)
-          if (!gf2) {
-            var done = gs.filter(function (x) { return x.status === "claimed"; })
-              .sort(function (a, b) { return new Date(b.claimed_at) - new Date(a.claimed_at); })[0];
-            if (done) gf2 = done;
+          var now = Date.now();
+          var gf = pickRelevant(gs, now);
+          state.gift = gf;
+          var st = giftState(gf, now);
+          if (!gf) {
+            // Gift nai — Top 3-e thakle icon bounce korbe (picker-er jonno)
+            timerEl.style.display = "none";
+            btn.classList.remove("rg-glow");
+            if (state.inTop3) btn.classList.add("rg-attn");
+            else btn.classList.remove("rg-attn");
+            return;
           }
-          var stats = card.querySelector(".rk-modal-stats");
-          var built = buildPinnedArea(ctx, gf2, entry, renderPinned);
-          if (pinnedHost) pinnedHost.remove();
-          pinnedHost = built.area;
-          if (stats && stats.parentNode) stats.parentNode.insertBefore(pinnedHost, stats.nextSibling);
-          else card.append(pinnedHost);
-          // Glow state gift button-e
-          if (built.state === "claimable") btn.classList.add("rg-glow");
+          btn.classList.remove("rg-attn");
+          if (st === "claimed" || st === "expired") {
+            timerEl.style.display = "none";
+            btn.classList.remove("rg-glow");
+            return;
+          }
+          // waiting / claimable / return — timer icon-er pashe cholbe
+          var end = new Date(gf.week_start).getTime() + 7 * 24 * 3600 * 1000;
+          timerEl.style.display = "";
+          timerEl.setAttribute("data-rg-target", String(end));
+          ensureTimer();
+          if (st === "claimable") btn.classList.add("rg-glow");
           else btn.classList.remove("rg-glow");
-          state.gift = gf2;
+          // Timer-er text ekhuni set koro (1s interval-er age)
+          var left = end - Date.now();
+          if (left <= 0) {
+            timerEl.textContent = "times up";
+            timerEl.classList.add("rg-timesup");
+          } else {
+            timerEl.textContent = fmtCountdown(left);
+            timerEl.classList.remove("rg-timesup");
+          }
         }).catch(function () {});
       }
 
       btn.addEventListener("click", function () {
-        if (pinnedHost) {
-          pinnedHost.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          return;
-        }
-        if (!state.gift && inTop3) {
-          openPicker(ctx, function () { renderPinned(); });
+        if (state.gift) {
+          openGiftPage(ctx, entry, user.id, refreshHeader);
+        } else if (state.inTop3) {
+          openPicker(ctx, function (picked) {
+            if (picked) refreshHeader();
+          });
         }
       });
 
-      renderPinned();
+      // Gift box dekhabe jodi: ekhon Top 3-e ache, ba ei week-e
+      // Top 3-e uthe gift pick koreche (pore gele Return to the rank).
+      var initial = await loadGifts(user.id, ctx.classNo, ctx.subject);
+      var hasGift = !!pickRelevant(initial, Date.now());
+      if (!state.inTop3 && !hasGift) {
+        wrap.remove();
+        return;
+      }
+      state.gift = pickRelevant(initial, Date.now());
+      refreshHeader();
     } catch (e) {
       // Gift table/RPC na thakle (SQL ekhono run hoy nai) chupchap
       // kichu korbo na — ranking modal cholbe.
