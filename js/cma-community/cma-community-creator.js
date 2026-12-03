@@ -21,6 +21,7 @@
 
     let currentUser = null;
     let creatorRole = null;
+    let giftCreatorUntil = null; // Ranking gift: Creator 1 din (claim theke 24h)
     let selectedImage = null;
     let submitting = false;
 
@@ -47,6 +48,24 @@
         creatorRole = allowed.includes(data?.role)
             ? data.role
             : null;
+
+        // Ranking gift: Creator for 1 Day (claim-er somoy theke 24h).
+        // cma_ranking_gifts-e claimed creator gift thakle, claimed_at
+        // theke 24 ghonta Creator Panel-e post korte parbe. Table na
+        // thakle (SQL ekhono run hoy nai) chupchap kichu hobe na.
+        if (!creatorRole) {
+            try {
+                const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+                const g = await db.from("cma_ranking_gifts").select("claimed_at")
+                    .eq("user_id", currentUser.id).eq("gift_type", "creator")
+                    .eq("status", "claimed").gte("claimed_at", since)
+                    .order("claimed_at", { ascending: false }).limit(1).maybeSingle();
+                if (g.data && g.data.claimed_at) {
+                    creatorRole = "creator";
+                    giftCreatorUntil = new Date(new Date(g.data.claimed_at).getTime() + 24 * 3600 * 1000);
+                }
+            } catch (e) { /* gift table na thakle ignore */ }
+        }
 
         return creatorRole;
     }
@@ -79,6 +98,17 @@
             font-size: 12px;
             margin-bottom: 16px;
             text-transform: capitalize;
+        }
+
+        .cma-creator-gift {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #B45309;
+            background: #FFF8E6;
+            border: 1px solid #F5D67B;
+            border-radius: 10px;
+            padding: 8px 11px;
+            margin: 0 0 16px;
         }
 
         .cma-creator-composer {
@@ -551,6 +581,8 @@
                             <span class="cma-creator-role">
                                 ${escapeHTML(creatorRole)}
                             </span>
+
+                            ${giftCreatorUntil ? `<p class="cma-creator-gift">Ranking gift — Creator access ${giftCreatorUntil.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} porjonto</p>` : ""}
 
                             <form class="cma-creator-composer"
                                 id="cmaCreatorForm">

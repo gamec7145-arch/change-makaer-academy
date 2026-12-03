@@ -357,6 +357,16 @@
     pv.href = profileUrl(entry.user_id);
     card.append(pv);
 
+    // Weekly Top-3 Ranking Gift (js/ranking-gift.js): nijer card-e
+    // Top 3-e thakle X-er pashe gift box + pin/timer/claim.
+    try {
+      if (window.CMARankingGift && window.CMARankingGift.attachToCard) {
+        window.CMARankingGift.attachToCard(card, entry, {
+          classNo: state.classNo, subject: state.subject, rank: entry.rank
+        });
+      }
+    } catch (e) {}
+
     overlay.append(card);
     overlay.addEventListener("click", function (e) {
       if (e.target === overlay) closeUserCard();

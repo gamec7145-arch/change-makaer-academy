@@ -2350,3 +2350,7 @@ html body #innerPage:has(.cma-fv-grid) .page-intro{margin-bottom:14px!important;
 .cma-point-earn ul{margin:0;padding-left:18px}
 .cma-point-earn li{font-size:14px;line-height:1.7;color:#1C2236}
 .cma-point-earn li b{color:#16996B}
+
+/* 2026-12-04: "শিক্ষার্থীরা যা বলছে" section-er nicher red CTA button sorano holo.
+   index.html ~13MB, edit/push kora jay na (413) — tai CSS diye hide kora holo. */
+html body .cma-testimonials .cma-st-cta{display:none!important}

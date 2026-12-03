@@ -57,6 +57,17 @@
     document.head.appendChild(rk);
   } catch (e) {}
 
+  // Weekly Top-3 Ranking Gift loader: js/ranking-gift.js
+  // (window.CMARankingGift) — ranking detail card-er gift box,
+  // flip picker, pin, timer, glow/claim. ranking.js openUserCard()
+  // theke hook kora hoy, tai ranking.js-er pore load holei hobe.
+  try {
+    var rg = document.createElement("script");
+    rg.src = "js/ranking-gift.js";
+    rg.defer = true;
+    document.head.appendChild(rg);
+  } catch (e) {}
+
   // Developer page loader: ?page=developer khule — js/developer.js
   // (window.CMADeveloper) ekhan thekei load hoy. Ei file-i
   // hamburger menu-tao sajay (Exam > Guide > Nexa AI > Teachers >

@@ -839,6 +839,126 @@
     await load();
   }
 
+  // ---------- Gift Management: Ranking Top-3 gift claim msg ----------
+  // Student Top 3-e uthe gift claim korle (story video link, banner
+  // profile, creator, discount) cma_gift_claims-e msg ashe. Admin
+  // ekhane review kore status bodlay: Pending → Reviewed → Done.
+  // Story video review kore Homepage-er "শিক্ষার্থীরা যা বলছে"
+  // section-e add korte hoy; banner profile homepage banner-e.
+  async function openGiftManagement() {
+    setWorkspace("Gift Management", "Ranking Top-3 gift claim-er msg-gula ekhane ashe — story video review kore homepage-e add koro, banner profile homepage banner-e boshao.");
+    const host = $("workspace");
+    const GIFT_LABELS = { points50: "50 Points", creator: "Creator for 1 Day", points100: "100 Points", discount50: "50% Off Any Course", story: "Share Your Story", banner: "Profile on Banner" };
+    let filter = "all";
+    async function load() {
+      host.innerHTML = "";
+      const filters = el("div", "subnav");
+      [["all", "Shob"], ["pending", "Pending"], ["reviewed", "Reviewed"], ["done", "Done"]].forEach(function (f) {
+        const b = el("button", "btn small" + (filter === f[0] ? "" : " ghost"), f[1]);
+        b.type = "button";
+        b.addEventListener("click", function () { filter = f[0]; load(); });
+        filters.appendChild(b);
+      });
+      host.appendChild(filters);
+      const list = el("div");
+      host.appendChild(list);
+      list.append(el("div", "loading", "Gift claim load hocche…"));
+      try {
+        let q = db().from("cma_gift_claims").select("*").order("created_at", { ascending: false }).limit(50);
+        if (filter !== "all") q = q.eq("status", filter);
+        const { data, error } = await q;
+        if (error) throw error;
+        list.innerHTML = "";
+        if (!data || !data.length) {
+          list.append(el("div", "empty", "Kono gift claim nai."));
+          return;
+        }
+        for (const r of data) {
+          const card = el("div", "panel");
+          card.style.boxShadow = "none";
+          const title = el("div", "", (r.user_name || "Student") + " • ID: " + (r.member_id || "") + " • " + (r.user_email || ""));
+          title.style.fontWeight = "800";
+          const giftLabel = GIFT_LABELS[r.gift_type] || r.gift_type;
+          const badgeColor = r.status === "done" ? "#12684e" : r.status === "reviewed" ? "#0369A1" : "#8a6d00";
+          const badgeText = r.status === "done" ? "Done" : r.status === "reviewed" ? "Reviewed" : "Pending";
+          const meta = el("div", "tiny", giftLabel + "  •  " + (r.class_no ? "Class " + r.class_no : "") + (r.subject ? " • " + r.subject : "") + (r.rank ? " • Rank #" + r.rank : "") + "  •  " + new Date(r.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + "  •  ");
+          const st = el("span", "", badgeText);
+          st.style.color = badgeColor;
+          st.style.fontWeight = "800";
+          meta.appendChild(st);
+          card.append(title, meta);
+          const det = (r.details && typeof r.details === "object") ? r.details : {};
+          if (r.gift_type === "story" && det.video_url) {
+            const v = el("div", "tiny", "Video link: ");
+            const a = el("a", "", det.video_url);
+            a.href = det.video_url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            v.appendChild(a);
+            card.appendChild(v);
+            card.append(el("div", "tiny", "Video-ta review kore Homepage-er “শিক্ষার্থীরা যা বলছে” section-e add koro, tarpor Done mark koro."));
+          } else if (r.gift_type === "banner") {
+            card.append(el("div", "tiny", "Profile banner-e dekhate hobe — " + (r.user_name || "student") + " (Rank #" + (r.rank || "?") + "). Homepage banner-e profile add kore Done mark koro."));
+          } else if (r.gift_type === "creator") {
+            card.append(el("div", "tiny", "Creator gift claim — claim-er somoy theke 24 ghonta Creator Panel-e post korte parbe (auto)."));
+          } else if (r.gift_type === "discount50") {
+            card.append(el("div", "tiny", "50% off grant — paid course ashle course kinte gele ordhek dam apply hobe."));
+          }
+          if (r.user_id) {
+            const p = el("div", "tiny", "");
+            const pl = el("a", "", "Profile dekho");
+            pl.href = "./?page=community-profile&userId=" + encodeURIComponent(r.user_id);
+            pl.target = "_blank";
+            pl.rel = "noopener";
+            p.appendChild(pl);
+            card.appendChild(p);
+          }
+          if (r.status !== "done") {
+            const acts = el("div", "actions");
+            if (r.status === "pending") {
+              const rvBtn = el("button", "btn", "Reviewed");
+              rvBtn.type = "button";
+              rvBtn.addEventListener("click", async function () {
+                rvBtn.disabled = true;
+                try {
+                  const res = await db().from("cma_gift_claims").update({ status: "reviewed" }).eq("id", r.id);
+                  if (res.error) throw res.error;
+                  notify("Reviewed mark kora hoyeche.", "ok");
+                  load();
+                } catch (e) {
+                  notify("Update kora jayni: " + (e.message || e), "err");
+                  rvBtn.disabled = false;
+                }
+              });
+              acts.append(rvBtn);
+            }
+            const doneBtn = el("button", "btn", "Done");
+            doneBtn.type = "button";
+            doneBtn.addEventListener("click", async function () {
+              doneBtn.disabled = true;
+              try {
+                const res = await db().from("cma_gift_claims").update({ status: "done" }).eq("id", r.id);
+                if (res.error) throw res.error;
+                notify("Done mark kora hoyeche.", "ok");
+                load();
+              } catch (e) {
+                notify("Update kora jayni: " + (e.message || e), "err");
+                doneBtn.disabled = false;
+              }
+            });
+            acts.append(doneBtn);
+            card.appendChild(acts);
+          }
+          list.appendChild(card);
+        }
+      } catch (error) {
+        list.innerHTML = "";
+        list.append(el("div", "empty", "Gift claim load kora jayni: " + error.message + setupHint(error)));
+      }
+    }
+    await load();
+  }
+
   async function openTeachers() {
     openListManager({area:"teachers",table:"cma_teachers",title:"Teacher Management",description:"Photo, Name, Subject ও Community User ID দাও — Teacher নিজে থেকেই Homepage ও Teachers page দুই জায়গায় চলে যাবে।",orderBy:"sort_order",folder:"teachers",active:false,fields:[{key:"photo_url",label:"Teacher Photo",type:"file",accept:"image/*",required:true},{key:"name",label:"Teacher Name",required:true},{key:"subject",label:"Subject",required:true},{key:"community_user_id",label:"Community User ID",placeholder:"না থাকলে ফাঁকা রাখো",validate:v=>!v||/^[0-9a-f]{8}$/i.test(v)||UUID.test(v)?"":"Community User ID সঠিক নয়। Profile-এর ৮ অক্ষরের Member ID দাও, অথবা ফাঁকা রাখো।",resolve:async v=>{if(!v||UUID.test(v))return v;const found=await findProfiles(v);if(found.length!==1)throw new Error("এই Member ID-এর কোনো user পাওয়া যায়নি।");return found[0].user_id;}},{key:"sort_order",type:"number",label:"Sort Order (ছোট সংখ্যা আগে দেখাবে; ফাঁকা/০ দিলে সবার শেষে বসবে)",placeholder:"যেমন: 1"}],transform:(p,record)=>Object.assign({show_on_homepage:true,show_on_teachers_page:true,is_active:true,community_user_id:p.community_user_id||null},{}),fileKeys:["photo_url"],itemTitle:r=>r.name,itemSub:r=>r.subject||""});
   }
@@ -1407,6 +1527,7 @@
       subTile("teachers", openTeachers, "♙", "Teachers", "Homepage ও Teachers page"),
       subTile("notifications", openNotifications, "", "Notifications", "Phone e push notification pathao"),
       subTile("point-exchange", openPointExchange, "৳", "Point Exchange", "Point redeem request approve / cancel koro"),
+      subTile("gift-management", openGiftManagement, "✦", "Gift Management", "Ranking Top-3 gift claim — story video, banner profile"),
       subTile("permissions", openPermissions, "✓", "Permission", "Admin ও Creator যোগ করো"),
       subTile("coaching", openCoaching, "🏫", "Coaching Management", "Batch, student, monthly fee o receipt")
     );
@@ -2154,6 +2275,7 @@
     if(key==="permissions")openPermissions();
     if(key==="notifications")openNotifications();
     if(key==="point-exchange")openPointExchange();
+    if(key==="gift-management")openGiftManagement();
   });
   document.addEventListener("click", event => {
     const tile=event.target.closest("[data-area]"); if(!tile)return;
@@ -2175,6 +2297,7 @@
     if(key==="permissions")openPermissions();
     if(key==="notifications")openNotifications();
     if(key==="point-exchange")openPointExchange();
+    if(key==="gift-management")openGiftManagement();
   });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
