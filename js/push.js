@@ -68,6 +68,18 @@
     document.head.appendChild(rg);
   } catch (e) {}
 
+  // Game Changer 2.0 course price loader: js/course-prices.js
+  // index.html 13MB howay oita edit kora jay na, tai homepage-er
+  // .gc-card gulote course Value (price) JS diye bosano hoy —
+  // card-er vitore, "বিস্তারিত দেখো"-er upore. Game Changer 2.0
+  // heading theke "ফ্রি" lekha-o sorano hoy.
+  try {
+    var cp = document.createElement("script");
+    cp.src = "js/course-prices.js";
+    cp.defer = true;
+    document.head.appendChild(cp);
+  } catch (e) {}
+
   // Developer page loader: ?page=developer khule — js/developer.js
   // (window.CMADeveloper) ekhan thekei load hoy. Ei file-i
   // hamburger menu-tao sajay (Exam > Guide > Nexa AI > Teachers >
