@@ -111,6 +111,9 @@
   .fc-enroll-submit{border:0;background:linear-gradient(135deg,#e74755,#c92a44);color:#fff;box-shadow:0 12px 25px -16px rgba(201,42,68,.7)}
   .fc-enroll-submit:disabled{opacity:.6;cursor:wait}
   .fc-enroll-status{min-height:18px;color:#bd2d43;font-size:13px;font-weight:700}
+  .fc-enroll-whatsapp{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;min-height:54px;padding:12px 18px;border-radius:16px;background:#25d366;color:#fff;text-decoration:none;font-size:16px;font-weight:800;box-shadow:0 12px 25px -16px rgba(37,211,102,.6)}
+  .fc-enroll-whatsapp svg{width:22px;height:22px;flex:0 0 auto}
+  .fc-enroll-whatsapp:active{transform:scale(.98)}
   .fc-video-cards{display:grid;gap:22px}
   .fc-video-card{overflow:hidden;border:1px solid #e7e7ee;border-radius:24px;background:#fff;box-shadow:0 16px 36px -26px rgba(29,37,55,.42)}
   .fc-video-poster-link{display:block;text-decoration:none}
@@ -359,6 +362,10 @@
     phoneInput.pattern = "[0-9+() -]{8,20}";
     phoneInput.title = "৮ থেকে ২০ অক্ষরের একটি বৈধ ফোন নম্বর দাও।";
     const institutionInput = field("Institution", "institution", "তোমার স্কুল বা কলেজের নাম", "text", true);
+    // Game Changer 2.0 course gulotei — Entry pin (optional; thakle dao).
+    const pinInput = field("তোমার এন্ট্রি পিন", "entry_pin", "তোমার এন্ট্রি পিনটি লিখো (যদি থাকে)", "text", false);
+    pinInput.autocomplete = "off";
+    pinInput.maxLength = 50;
     nameInput.maxLength = 120;
     emailInput.maxLength = 254;
     institutionInput.maxLength = 160;
@@ -386,6 +393,17 @@
     submit.type = "submit";
     actions.append(cancel, submit);
     form.appendChild(actions);
+
+    // WhatsApp — Enroll/Cancel-er niche, lomba button. Click korle
+    // 01964923853-te course-er nam shoho Bangla msg ready hoy.
+    const courseName = label + " Free Course";
+    const waMsg = "আমি " + courseName + "-এ জয়েন হতে চাই, আমাকে বিস্তারিত বলুন।";
+    const wa = el("a", "fc-enroll-whatsapp");
+    wa.href = "https://wa.me/8801964923853?text=" + encodeURIComponent(waMsg);
+    wa.target = "_blank";
+    wa.rel = "noopener";
+    wa.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span>WhatsApp-এ মেসেজ করো</span>';
+    form.appendChild(wa);
     panel.appendChild(form);
     wrap.appendChild(panel);
     r.appendChild(wrap);
@@ -415,9 +433,17 @@
           email: emailInput.value.trim(),
           phone_number: phoneInput.value.trim(),
           institution: institutionInput.value.trim(),
+          entry_pin: pinInput.value.trim() || null,
           user_id: defaults.userId || null
         };
-        const { error } = await client.from("free_enrollments").insert(row);
+        let { error } = await client.from("free_enrollments").insert(row);
+        // entry_pin column ekhono toiri hoy nai (SQL run hoy nai) —
+        // pin chara abar cheshta koro, jate enroll na theme.
+        if (error && /entry_pin|column does not exist|42703/i.test(error.message || "")) {
+          const rowWithoutPin = { ...row };
+          delete rowWithoutPin.entry_pin;
+          ({ error } = await client.from("free_enrollments").insert(rowWithoutPin));
+        }
         if (error) throw error;
         try { sessionStorage.setItem(enrollmentKey(batch), "1"); }
         catch (storageError) { console.warn("Could not store enrollment state", storageError); }
