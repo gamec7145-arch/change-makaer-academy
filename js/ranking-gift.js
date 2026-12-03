@@ -3,11 +3,11 @@
 // window.CMARankingGift
 //
 // Ranking detail card (modal) er X-er pashe gol gift box.
-// Gift box-er NICHE time cholbe (countdown) — pashe rakhle
-// phone-e nam dheke jeto, tai icon-er niche bosano.
-// Week shesh hole "times up" dekhabe. Gift box-e click korle
-// gift page khulbe (card-er vitore notun section NA — shob
-// gift page-e).
+// Timer card-e thakbe NA — shudhu gift page-er vitore
+// ("Tomar Gift" page-e, gift-er niche countdown).
+// Week shesh hole timer "times up" dekhabe, gift icon glow
+// korbe. Gift box-e click korle gift page khulbe (card-er
+// vitore notun section NA — shob gift page-e).
 //
 // Top 3-e uthle (oi week-e) gift box dekhabe. Click korle
 // 6-ta card ULTO (face-down) ashbe — ekta chaple flip hoye
@@ -51,13 +51,9 @@
   var css = document.createElement("style");
   css.textContent = [
     // Header: gift icon + timer (X-er bam-e, modal-er upore).
-    // Timer icon-er NICHE (column) — pashe rakhle nam dheke jeto
-    // (390px phone-e nam + timer + icon + X ek line-e dhore na).
-    // Timer border-er sathe lagano (right:12px, X-er dan diker
-    // sathe milano) — cross + gift icon-er NICHE (top:52px).
+    // Gift icon X-er bam-e (top:12px, right:56px). Timer card-e
+    // NA — shudhu gift page-er vitore thake (user ask).
     ".rg-gift-btn{position:absolute;top:12px;right:56px;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#FFE9A8,#F5B301);color:#7A5A00;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -4px rgba(245,179,1,.8);z-index:2}",
-    ".rg-gift-timer{position:absolute;top:52px;right:12px;font-size:12px;font-weight:800;color:#C92A44;background:#FFF0F1;border-radius:20px;padding:6px 9px;white-space:nowrap;line-height:1;z-index:2}",
-    ".rg-gift-timer.rg-timesup{color:#fff;background:linear-gradient(135deg,#F5B301,#D97706)}",
     ".rg-gift-btn svg{width:20px;height:20px}",
     ".rg-gift-btn:active{transform:scale(.92)}",
     "@keyframes rgBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}",
@@ -80,6 +76,7 @@
     ".rg-pinned-label{font-size:15.5px;font-weight:800;color:#1a2238;line-height:1.3}",
     ".rg-pinned-sub{font-size:12.5px;color:#6b7482;margin-top:2px;line-height:1.45}",
     ".rg-timer{font-size:13.5px;font-weight:800;color:#C92A44;margin-top:8px}",
+    ".rg-timer-val.rg-timesup{color:#fff;background:linear-gradient(135deg,#F5B301,#D97706);border-radius:20px;padding:6px 9px;display:inline-block;margin-top:4px}",
     ".rg-timer small{display:block;font-size:11px;color:#6b7482;font-weight:700}",
     ".rg-claim-btn{display:block;width:100%;margin-top:10px;border:0;border-radius:13px;padding:13px;font-size:15.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#F5B301,#D97706);cursor:pointer;box-shadow:0 12px 22px -10px rgba(217,119,6,.7)}",
     ".rg-claim-btn:active{transform:scale(.98)}",
@@ -114,7 +111,7 @@
     ".rg-card-front small{font-size:10.5px;color:#6b7482;line-height:1.35}",
     ".rg-card.dim{opacity:.45;pointer-events:none}",
     ".rg-picker-foot{margin-top:14px}",
-    "@media (max-width:640px){.rg-grid{gap:8px}.rg-card-front b{font-size:11.5px}.rg-card-front small{font-size:10px}.rg-gift-timer{font-size:11px;padding:5px 7px}}"
+    "@media (max-width:640px){.rg-grid{gap:8px}.rg-card-front b{font-size:11.5px}.rg-card-front small{font-size:10px}}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -185,13 +182,11 @@
           if (t.textContent !== "times up") {
             t.textContent = "times up";
             t.classList.add("rg-timesup");
-            // Week shesh — gift icon-ta glow koruk (timer + icon
-            // ekhon card-er direct child)
-            var cardEl = t.parentElement;
-            if (cardEl) {
-              var b = cardEl.querySelector(".rg-gift-btn");
-              if (b) b.classList.add("rg-glow");
-            }
+            // Week shesh — gift icon-ta glow koruk. Timer ekhon
+            // shudhu gift page-e thake, tai shob gift icon-e glow dao.
+            document.querySelectorAll(".rg-gift-btn").forEach(function (b) {
+              b.classList.add("rg-glow");
+            });
           }
         } else {
           t.textContent = fmtCountdown(left);
@@ -585,15 +580,13 @@
 
       var state = { gift: null, inTop3: Number(entry.rank) <= 3 };
 
-      // Gift icon (X-er bam-e) + timer (border-er sathe lagano,
-      // cross + gift-er niche) — card-er direct child hishebe.
-      var timerEl = el("span", "rg-gift-timer", "");
-      timerEl.style.display = "none";
+      // Gift icon (X-er bam-e) — card-er direct child. Timer
+      // card-e thakbe NA — shudhu gift page-er vitore (user ask).
       var btn = el("button", "rg-gift-btn", "");
       btn.type = "button";
       btn.setAttribute("aria-label", "Gift");
       btn.innerHTML = GIFT_SVG;
-      card.append(btn, timerEl);
+      card.append(btn);
 
       function refreshHeader() {
         loadGifts(user.id, ctx.classNo, ctx.subject).then(function (gs) {
@@ -603,34 +596,16 @@
           var st = giftState(gf, now);
           if (!gf) {
             // Gift nai — Top 3-e thakle icon bounce korbe (picker-er jonno)
-            timerEl.style.display = "none";
             btn.classList.remove("rg-glow");
             if (state.inTop3) btn.classList.add("rg-attn");
             else btn.classList.remove("rg-attn");
             return;
           }
           btn.classList.remove("rg-attn");
-          if (st === "claimed" || st === "expired") {
-            timerEl.style.display = "none";
-            btn.classList.remove("rg-glow");
-            return;
-          }
-          // waiting / claimable / return — timer icon-er pashe cholbe
-          var end = new Date(gf.week_start).getTime() + 7 * 24 * 3600 * 1000;
-          timerEl.style.display = "";
-          timerEl.setAttribute("data-rg-target", String(end));
-          ensureTimer();
+          // Week shesh hole (claimable) icon glow korbe. Timer
+          // shudhu gift page-er vitore thake (card-e na).
           if (st === "claimable") btn.classList.add("rg-glow");
           else btn.classList.remove("rg-glow");
-          // Timer-er text ekhuni set koro (1s interval-er age)
-          var left = end - Date.now();
-          if (left <= 0) {
-            timerEl.textContent = "times up";
-            timerEl.classList.add("rg-timesup");
-          } else {
-            timerEl.textContent = fmtCountdown(left);
-            timerEl.classList.remove("rg-timesup");
-          }
         }).catch(function () {});
       }
 
@@ -650,7 +625,6 @@
       var hasGift = !!pickRelevant(initial, Date.now());
       if (!state.inTop3 && !hasGift) {
         btn.remove();
-        timerEl.remove();
         return;
       }
       state.gift = pickRelevant(initial, Date.now());
