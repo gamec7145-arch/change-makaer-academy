@@ -169,7 +169,13 @@
     const r = root();
     const wrap = el("div", "fc-enroll-wrap");
     const panel = el("section", "fc-enroll-card");
-    panel.appendChild(el("h2", "", "Information"));
+    const headRow = el("div", "fc-enroll-head");
+    headRow.appendChild(el("h2", "", "Information"));
+    // Course-er Value (price) form-er upore Dan pashe (shobuj badge, shada lekha).
+    const priceBadge = el("span", "fc-course-price", "");
+    priceBadge.style.display = "none";
+    headRow.appendChild(priceBadge);
+    panel.appendChild(headRow);
     panel.appendChild(el("p", "", "Admission Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।"));
     panel.appendChild(el("div", "fc-enroll-rule"));
 
@@ -213,6 +219,21 @@
     const submit = el("button", "fc-enroll-submit", "Enroll"); submit.type = "submit";
     actions.append(cancel, submit); form.appendChild(actions);
     panel.appendChild(form); wrap.appendChild(panel); r.appendChild(wrap);
+
+    // Course-er Value (price) form-er upore Dan pashe dekhau.
+    // Value 0 / set na hole badge lukano thakbe.
+    (async function () {
+      try {
+        const client = sb();
+        if (!client) return;
+        const { data, error } = await client.from("cma_course_settings").select("value").eq("course", "admission").maybeSingle();
+        if (error || !data) return;
+        const v = Number(data.value);
+        if (isNaN(v) || v <= 0) return;
+        priceBadge.textContent = "৳" + v.toLocaleString("en-US");
+        priceBadge.style.display = "";
+      } catch (e) { /* price na ashle badge lukano thakbe */ }
+    })();
 
     const defaults = await getProfileDefaults();
     if (!ok()) return;

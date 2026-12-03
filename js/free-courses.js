@@ -95,6 +95,9 @@
   .fc-enroll-wrap{max-width:660px;margin:0 auto 28px}
   .fc-enroll-card{background:#fff;border:1px solid #e9e9ef;border-radius:28px;padding:clamp(20px,4vw,38px);box-shadow:0 20px 55px -35px rgba(28,34,54,.35)}
   .fc-enroll-card h2{font-size:clamp(24px,4vw,30px);line-height:1.2;margin:0 0 8px;color:#171e30}
+  .fc-enroll-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .fc-enroll-head h2{margin:0}
+  .fc-course-price{display:inline-flex;align-items:center;min-height:40px;padding:8px 18px;border-radius:99px;background:#16a34a;color:#fff;font-size:18px;font-weight:900;box-shadow:0 8px 18px -8px rgba(22,163,74,.6);white-space:nowrap}
   .fc-enroll-card>p{font-size:15px;color:#747d8a;line-height:1.6;margin:0}
   .fc-enroll-rule{height:1px;background:#eceef2;margin:22px 0}
   .fc-enroll-form{display:grid;gap:15px}
@@ -331,7 +334,13 @@
     const r = root();
     const wrap = el("div", "fc-enroll-wrap");
     const panel = el("section", "fc-enroll-card");
-    panel.appendChild(el("h2", "", "Information"));
+    const headRow = el("div", "fc-enroll-head");
+    headRow.appendChild(el("h2", "", "Information"));
+    // Course-er Value (price) form-er upore Dan pashe (shobuj badge, shada lekha).
+    const priceBadge = el("span", "fc-course-price", "");
+    priceBadge.style.display = "none";
+    headRow.appendChild(priceBadge);
+    panel.appendChild(headRow);
     panel.appendChild(el("p", "", label + " Free Course-এ প্রবেশের জন্য অনুগ্রহ করে তোমার তথ্য নিশ্চিত করো।"));
     panel.appendChild(el("div", "fc-enroll-rule"));
 
@@ -411,6 +420,21 @@
     panel.appendChild(form);
     wrap.appendChild(panel);
     r.appendChild(wrap);
+
+    // Course-er Value (price) form-er upore Dan pashe dekhau.
+    // Value 0 / set na hole badge lukano thakbe.
+    (async function () {
+      try {
+        const client = sb();
+        if (!client) return;
+        const { data, error } = await client.from("cma_course_settings").select("value").eq("course", batch).maybeSingle();
+        if (error || !data) return;
+        const v = Number(data.value);
+        if (isNaN(v) || v <= 0) return;
+        priceBadge.textContent = "৳" + v.toLocaleString("en-US");
+        priceBadge.style.display = "";
+      } catch (e) { /* price na ashle badge lukano thakbe */ }
+    })();
 
     const defaults = await getProfileDefaults();
     if (!ok()) return;
