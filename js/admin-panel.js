@@ -1184,16 +1184,24 @@
     list.append(el("div", "loading", "লোড হচ্ছে…"));
     let all = [];
     const fmt = d => d ? new Date(d).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }) : "—";
+    const fmtDob = d => {
+      if (!d) return "—";
+      const dt = new Date(d + "T00:00:00");
+      if (isNaN(dt.getTime())) return d;
+      return dt.toLocaleDateString("bn-BD", { dateStyle: "medium" });
+    };
     function render(term) {
       list.innerHTML = "";
       const rows = !term ? all : all.filter(u =>
         (u.name || "").toLowerCase().includes(term) ||
         (u.email || "").toLowerCase().includes(term) ||
         (u.id || "").toLowerCase().includes(term) ||
+        (u.dob || "").includes(term) ||
         memberId(u.id).toLowerCase().includes(term));
       if (!rows.length) { list.append(el("div", "empty", term ? "Kono user mileni." : "Kono user pawa jayni.")); return; }
       rows.forEach(u => {
         const lines = ["Mail: " + (u.email || "—")];
+        if (u.dob) lines.push("Date of Birth: " + fmtDob(u.dob));
         if (u.institution) lines.push("প্রতিষ্ঠান: " + u.institution);
         if (u.created_at) lines.push("Sign up: " + fmt(u.created_at) + (u.last_sign_in_at ? " • Last login: " + fmt(u.last_sign_in_at) : ""));
         list.append(userRow(u.profile, u.id, lines));
@@ -1221,8 +1229,19 @@
           } else authStatus = "list-users HTTP " + r.status + " — function deploy check koro";
         }
       } catch (e) { authStatus = "list-users error: " + (e.message || e); }
-      // 2) Community profile: nam, institution, avatar.
-      const { data: profs, error: perr } = await db().from("cma_community_profiles").select("user_id,full_name,avatar_url,institution").order("full_name", { ascending: true }).limit(500);
+      // 2) Community profile: nam, institution, avatar, date of birth.
+      // DOB column ekhono toiri hoy nai (SQL run hoy nai) — tokhon
+      // DOB chara abar cheshta koro, jate Users section na theme.
+      let profs = null;
+      let perr = null;
+      {
+        const r = await db().from("cma_community_profiles").select("user_id,full_name,avatar_url,institution,date_of_birth").order("full_name", { ascending: true }).limit(500);
+        profs = r.data; perr = r.error;
+        if (perr && /date_of_birth|column does not exist|42703/i.test(perr.message || "")) {
+          const r2 = await db().from("cma_community_profiles").select("user_id,full_name,avatar_url,institution").order("full_name", { ascending: true }).limit(500);
+          profs = r2.data; perr = r2.error;
+        }
+      }
       if (perr) throw perr;
       const profById = {}; (profs || []).forEach(p => { profById[p.user_id] = p; });
       // 3) Exam activity: koyta exam dise, shesh kobe.
@@ -1236,6 +1255,7 @@
         name: profById[id] ? profById[id].full_name : "",
         email: emailById[id] ? emailById[id].email : null,
         institution: profById[id] ? profById[id].institution : null,
+        dob: profById[id] ? profById[id].date_of_birth : null,
         created_at: emailById[id] ? emailById[id].created_at : null,
         last_sign_in_at: emailById[id] ? emailById[id].last_sign_in_at : null,
         exams: examCount[id] || 0,

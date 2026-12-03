@@ -268,6 +268,14 @@
             required
           >
 
+          <label for="cmaSignupDob">Date of Birth</label>
+          <input
+            id="cmaSignupDob"
+            type="date"
+            autocomplete="bday"
+            required
+          >
+
           <label for="cmaSignupEmail">Email Address</label>
           <input
             id="cmaSignupEmail"
@@ -282,6 +290,16 @@
             id="cmaSignupPassword"
             type="password"
             placeholder="Create a password"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          >
+
+          <label for="cmaSignupConfirmPassword">Confirm Password</label>
+          <input
+            id="cmaSignupConfirmPassword"
+            type="password"
+            placeholder="Confirm your password"
             autocomplete="new-password"
             minlength="6"
             required
@@ -368,12 +386,31 @@
     }
 
     const fullName = document.getElementById("cmaSignupName").value.trim();
+    const dob = document.getElementById("cmaSignupDob").value;
     const email = document.getElementById("cmaSignupEmail").value.trim();
     const password = document.getElementById("cmaSignupPassword").value;
+    const confirmPassword = document.getElementById("cmaSignupConfirmPassword").value;
     const button = event.submitter;
 
     if (!fullName) {
       showMessage("Please enter your full name.", "error");
+      return;
+    }
+
+    // Date of Birth: valid date hote hobe, future-e na, 1900-er age na.
+    if (!dob) {
+      showMessage("Please enter your date of birth.", "error");
+      return;
+    }
+    const dobDate = new Date(dob + "T00:00:00");
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    if (isNaN(dobDate.getTime()) || dobDate > today || dobDate.getFullYear() < 1900) {
+      showMessage("Please enter a valid date of birth.", "error");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      showMessage("Passwords do not match.", "error");
       return;
     }
 
@@ -386,7 +423,8 @@
         password,
         options: {
           data: {
-            full_name: fullName
+            full_name: fullName,
+            date_of_birth: dob
           }
         }
       });

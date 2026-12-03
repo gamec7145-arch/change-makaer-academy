@@ -73,9 +73,13 @@
       metadata.avatar ||
       "";
 
+    // Sign-up form-er Date of Birth (YYYY-MM-DD).
+    const dob = String(metadata.date_of_birth || "").trim();
+
     return {
       full_name: String(fullName).trim(),
-      avatar_url: String(avatarURL).trim()
+      avatar_url: String(avatarURL).trim(),
+      date_of_birth: dob
     };
   }
 
@@ -107,7 +111,7 @@
       const { data: existing, error: readError } = await db
         .from("cma_community_profiles")
         .select(
-          "user_id,full_name,short_description,institution,avatar_url"
+          "user_id,full_name,short_description,institution,avatar_url,date_of_birth"
         )
         .eq("user_id", user.id)
         .maybeSingle();
@@ -151,6 +155,14 @@
         return false;
       }
 
+      // Date of Birth: Auth metadata (sign-up) theke, na thakle
+      // DB-te ja ache tai thakbe. Column na thakle (SQL ekhono
+      // run hoy nai) upsert fail korbe na — catch-e jabe.
+      const dob =
+        metadata.date_of_birth ||
+        existing?.date_of_birth ||
+        null;
+
       const profileData = {
         user_id: user.id,
         full_name: fullName,
@@ -163,14 +175,30 @@
           existing?.institution || "",
 
         avatar_url: avatarURL,
+        date_of_birth: dob,
         updated_at: new Date().toISOString()
       };
 
-      const { error: saveError } = await db
+      // DOB column ekhono toiri na hole (SQL run hoy nai) upsert
+      // fail korbe — tokhon DOB chara abar cheshta koro, jate
+      // profile sync na theme. SQL run howar por DOB-o jabe.
+      let saveError = null;
+      const upsertRes = await db
         .from("cma_community_profiles")
         .upsert(profileData, {
           onConflict: "user_id"
         });
+      saveError = upsertRes.error;
+      if (saveError && /date_of_birth|column does not exist|42703/i.test(saveError.message || "")) {
+        const withoutDob = { ...profileData };
+        delete withoutDob.date_of_birth;
+        const retryRes = await db
+          .from("cma_community_profiles")
+          .upsert(withoutDob, {
+            onConflict: "user_id"
+          });
+        saveError = retryRes.error;
+      }
 
       if (saveError) throw saveError;
 
