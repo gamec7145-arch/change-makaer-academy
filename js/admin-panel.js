@@ -1548,10 +1548,164 @@
       subTile("notifications", openNotifications, "", "Notifications", "Phone e push notification pathao"),
       subTile("point-exchange", openPointExchange, "৳", "Point Exchange", "Point redeem request approve / cancel koro"),
       subTile("gift-management", openGiftManagement, "✦", "Gift Management", "Ranking Top-3 gift claim — story video, banner profile"),
+      subTile("course-management", openCourseManagement, "▣", "Course Management", "SSC, HSC, Admission — Value o Entry code"),
       subTile("permissions", openPermissions, "✓", "Permission", "Admin ও Creator যোগ করো"),
       subTile("coaching", openCoaching, "🏫", "Coaching Management", "Batch, student, monthly fee o receipt")
     );
     $("workspace").append(grid);
+  }
+  // ---------- Course Management: SSC/HSC/Admission Value + Entry code ----------
+  // Admin ekhane 3-ta course-er Value (price, ৳) set/edit kore,
+  // ar Input new code-te course select kore 6-digit code add kore.
+  // Student course-e dhukar somoy (Entry pin field-e) oi code-ta
+  // likhle tobei entry pabe (check_course_code RPC diye check hoy).
+  async function openCourseManagement() {
+    setWorkspace("Course Management", "SSC, HSC, Admission — course-er Value (price) o Entry code manage koro.");
+    const host = $("workspace");
+    const COURSES = [
+      { key: "ssc", label: "SSC" },
+      { key: "hsc", label: "HSC" },
+      { key: "admission", label: "Admission" }
+    ];
+    const LABEL = { ssc: "SSC", hsc: "HSC", admission: "Admission" };
+
+    function styledInput(placeholder) {
+      const inp = el("input");
+      inp.type = "text";
+      inp.placeholder = placeholder || "";
+      inp.style.cssText = "min-height:44px;padding:10px 14px;border:1px solid #d9dce3;border-radius:12px;font:inherit;font-size:15px;flex:1;min-width:140px;";
+      return inp;
+    }
+
+    async function load() {
+      host.innerHTML = "";
+      host.append(el("div", "loading", "Course Management load hocche…"));
+      try {
+        const { data: settings, error: sErr } = await db().from("cma_course_settings").select("course,value").order("course");
+        if (sErr) throw sErr;
+        const { data: codes, error: cErr } = await db().from("cma_course_codes").select("*").eq("is_active", true).order("created_at", { ascending: false }).limit(200);
+        if (cErr) throw cErr;
+
+        host.innerHTML = "";
+        const valueByCourse = {};
+        (settings || []).forEach(s => { valueByCourse[s.course] = s.value; });
+
+        // ----- 1) Course Value -----
+        const valuePanel = el("div", "panel");
+        const valueTitle = el("div", "", "Course Value (Price)");
+        valueTitle.style.fontWeight = "800";
+        valueTitle.style.fontSize = "17px";
+        valuePanel.append(valueTitle, el("div", "tiny", "Prottek course-er Value (৳) set koro — pore edit kora jabe।"));
+        COURSES.forEach(c => {
+          const row = el("div");
+          row.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;";
+          const lab = el("div", "", c.label);
+          lab.style.cssText = "font-weight:800;min-width:90px;";
+          const inp = styledInput("Value (৳)");
+          inp.type = "number";
+          inp.min = "0";
+          inp.step = "1";
+          inp.value = (valueByCourse[c.key] ?? 0);
+          const save = el("button", "btn small", "Save");
+          save.type = "button";
+          save.addEventListener("click", async () => {
+            const v = Number(inp.value);
+            if (isNaN(v) || v < 0) { notify("Value-ta thik na — 0 ba tar beshi number dao।", "error"); return; }
+            save.disabled = true;
+            const { error } = await db().from("cma_course_settings").upsert({ course: c.key, value: v, updated_at: new Date().toISOString() }, { onConflict: "course" });
+            save.disabled = false;
+            if (error) { notify("Value save hoy nai: " + (error.message || "error"), "error"); return; }
+            notify(c.label + " course-er Value ৳" + v + " save hoise।", "success");
+            load();
+          });
+          const cur = el("div", "tiny", "এখন: ৳" + (valueByCourse[c.key] ?? 0));
+          row.append(lab, inp, save, cur);
+          valuePanel.appendChild(row);
+        });
+        host.appendChild(valuePanel);
+
+        // ----- 2) Input new code -----
+        const codePanel = el("div", "panel");
+        const codeTitle = el("div", "", "Input New Code");
+        codeTitle.style.fontWeight = "800";
+        codeTitle.style.fontSize = "17px";
+        codePanel.append(codeTitle, el("div", "tiny", "Course select kore 6-digit code dao, tarpor Add koro। Student oi code-ta Entry pin-e likhle course-e dhukte parbe।"));
+        const formRow = el("div");
+        formRow.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;";
+        const sel = el("select");
+        sel.style.cssText = "min-height:44px;padding:10px 12px;border:1px solid #d9dce3;border-radius:12px;font:inherit;font-size:15px;";
+        COURSES.forEach(c => {
+          const o = el("option", "", c.label);
+          o.value = c.key;
+          sel.appendChild(o);
+        });
+        const codeInp = styledInput("6-digit code (যেমন: 123456)");
+        codeInp.inputMode = "numeric";
+        codeInp.maxLength = 6;
+        const addBtn = el("button", "btn", "Add");
+        addBtn.type = "button";
+        addBtn.addEventListener("click", async () => {
+          const code = codeInp.value.trim();
+          if (!/^[0-9]{6}$/.test(code)) { notify("Code-ta 6-digit number hote hobe (যেমন: 123456)।", "error"); return; }
+          addBtn.disabled = true;
+          const { error } = await db().from("cma_course_codes").insert({ course: sel.value, code });
+          addBtn.disabled = false;
+          if (error) {
+            if (/duplicate|unique/i.test(error.message || "")) notify("Ei code-ta " + LABEL[sel.value] + " course-er jonno agei add kora ache।", "error");
+            else notify("Code add hoy nai: " + (error.message || "error"), "error");
+            return;
+          }
+          notify(LABEL[sel.value] + " course-er jonno code " + code + " add hoise।", "success");
+          codeInp.value = "";
+          load();
+        });
+        formRow.append(sel, codeInp, addBtn);
+        codePanel.appendChild(formRow);
+        host.appendChild(codePanel);
+
+        // ----- 3) Entry codes list -----
+        const listPanel = el("div", "panel");
+        const listTitle = el("div", "", "Entry Codes");
+        listTitle.style.fontWeight = "800";
+        listTitle.style.fontSize = "17px";
+        listPanel.append(listTitle);
+        if (!codes || !codes.length) {
+          listPanel.append(el("div", "empty", "Ekhono kono code add kora hoy nai।"));
+        } else {
+          COURSES.forEach(c => {
+            const group = (codes || []).filter(x => x.course === c.key);
+            if (!group.length) return;
+            const gTitle = el("div", "", c.label + " — " + group.length + "ta code");
+            gTitle.style.cssText = "font-weight:800;margin-top:14px;";
+            listPanel.appendChild(gTitle);
+            group.forEach(r => {
+              const row = el("div");
+              row.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;";
+              const codeTxt = el("div", "", r.code);
+              codeTxt.style.cssText = "font-weight:800;font-size:18px;letter-spacing:2px;";
+              const meta = el("div", "tiny", new Date(r.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+              const del = el("button", "btn small danger", "Delete");
+              del.type = "button";
+              del.addEventListener("click", async () => {
+                if (!confirm("Code " + r.code + " (" + c.label + ") delete korbo?")) return;
+                const { error } = await db().from("cma_course_codes").delete().eq("id", r.id);
+                if (error) { notify("Delete hoy nai: " + (error.message || "error"), "error"); return; }
+                notify("Code " + r.code + " delete hoise।", "success");
+                load();
+              });
+              row.append(codeTxt, meta, del);
+              listPanel.appendChild(row);
+            });
+          });
+        }
+        host.appendChild(listPanel);
+      } catch (e) {
+        console.error("Course Management load failed:", e);
+        host.innerHTML = "";
+        host.append(el("div", "empty", "Course Management load hoy nai। Database setup (course-management-setup.sql) run kora ache kina dekho।"));
+      }
+    }
+    load();
   }
   function openVideoManagement() {
     setWorkspace("Video Management", "Homepage video, Game Changer o Free Class — shob video content ekhane.");
@@ -2296,6 +2450,7 @@
     if(key==="notifications")openNotifications();
     if(key==="point-exchange")openPointExchange();
     if(key==="gift-management")openGiftManagement();
+    if(key==="course-management")openCourseManagement();
   });
   document.addEventListener("click", event => {
     const tile=event.target.closest("[data-area]"); if(!tile)return;
@@ -2318,6 +2473,7 @@
     if(key==="notifications")openNotifications();
     if(key==="point-exchange")openPointExchange();
     if(key==="gift-management")openGiftManagement();
+    if(key==="course-management")openCourseManagement();
   });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

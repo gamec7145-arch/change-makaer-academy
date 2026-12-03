@@ -190,6 +190,12 @@
     phoneI.inputMode = "tel"; phoneI.pattern = "[0-9+() -]{8,20}";
     phoneI.title = "৮ থেকে ২০ অক্ষরের একটি বৈধ ফোন নম্বর দাও।";
     const instI = field("Institution", "institution", "তোমার স্কুল বা কলেজের নাম", "text");
+    // Admission course-er jonno Entry pin (REQUIRED) — Admin Course
+    // Management-e dewa 6-digit code likhte hobe.
+    const pinI = field("তোমার এন্ট্রি পিন", "entry_pin", "তোমার এন্ট্রি পিনটি লিখো", "text");
+    pinI.inputMode = "numeric"; pinI.pattern = "[0-9]{6}"; pinI.maxLength = 6;
+    pinI.title = "৬ অঙ্কের Entry pin লিখো।";
+    pinI.autocomplete = "off";
     nameI.maxLength = 120; emailI.maxLength = 254; instI.maxLength = 160;
 
     form.appendChild(el("p", "fc-enroll-privacy", "তোমার দেওয়া তথ্য কোর্সে নিবন্ধনের জন্য সংরক্ষণ করা হবে এবং কেবল অনুমোদিত অ্যাডমিন দেখতে পারবে।"));
@@ -217,6 +223,27 @@
       ev.preventDefault();
       status.textContent = "";
       if (!form.reportValidity()) return;
+
+      // Entry code check — Admission course-er jonno dewa 6-digit code thik kina.
+      // Code thik na hole enroll hobe na.
+      try {
+        const client = sb();
+        if (!client) { status.textContent = "সার্ভারের সঙ্গে সংযোগ পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করো।"; return; }
+        const { data: codeOk, error: codeErr } = await client.rpc("check_course_code", { p_course: "admission", p_code: pinI.value.trim() });
+        if (codeErr) {
+          if (/function.*does not exist|Could not find the function/i.test(codeErr.message || "")) {
+            console.warn("check_course_code RPC not ready yet; skipping code check.");
+          } else throw codeErr;
+        } else if (!codeOk) {
+          status.textContent = "Entry pin-টি সঠিক নয়। কোর্সের জন্য দেওয়া সঠিক কোডটি লিখো।";
+          return;
+        }
+      } catch (codeError) {
+        console.error("Entry code check failed:", codeError);
+        status.textContent = "সার্ভারের সঙ্গে সংযোগ পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করো।";
+        return;
+      }
+
       submit.disabled = true; submit.textContent = "Saving...";
 
       // Registration save kora hoy. Table reject korleo student ke dhukte dewa hoy
@@ -224,14 +251,23 @@
       try {
         const client = sb();
         if (client) {
-          const { error } = await client.from("free_enrollments").insert({
+          const row = {
             batch: "admission",
             student_name: nameI.value.trim(),
             email: emailI.value.trim(),
             phone_number: phoneI.value.trim(),
             institution: instI.value.trim(),
+            entry_pin: pinI.value.trim() || null,
             user_id: defaults.userId || null
-          });
+          };
+          let { error } = await client.from("free_enrollments").insert(row);
+          // entry_pin column ekhono toiri hoy nai (SQL run hoy nai) —
+          // pin chara abar cheshta koro, jate enrollment record na haray.
+          if (error && /entry_pin|column does not exist|42703/i.test(error.message || "")) {
+            const rowWithoutPin = { ...row };
+            delete rowWithoutPin.entry_pin;
+            ({ error } = await client.from("free_enrollments").insert(rowWithoutPin));
+          }
           if (error) console.warn("Admission enrollment was not saved:", error);
         }
       } catch (e) { console.warn("Admission enrollment was not saved:", e); }

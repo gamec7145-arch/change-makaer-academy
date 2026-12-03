@@ -362,10 +362,14 @@
     phoneInput.pattern = "[0-9+() -]{8,20}";
     phoneInput.title = "৮ থেকে ২০ অক্ষরের একটি বৈধ ফোন নম্বর দাও।";
     const institutionInput = field("Institution", "institution", "তোমার স্কুল বা কলেজের নাম", "text", true);
-    // Game Changer 2.0 course gulotei — Entry pin (optional; thakle dao).
-    const pinInput = field("তোমার এন্ট্রি পিন", "entry_pin", "তোমার এন্ট্রি পিনটি লিখো (যদি থাকে)", "text", false);
+    // Game Changer 2.0 course gulotei — Entry pin (REQUIRED).
+    // Admin Course Management-e dewa 6-digit code likhte hobe.
+    const pinInput = field("তোমার এন্ট্রি পিন", "entry_pin", "তোমার এন্ট্রি পিনটি লিখো", "text", true);
     pinInput.autocomplete = "off";
-    pinInput.maxLength = 50;
+    pinInput.maxLength = 6;
+    pinInput.inputMode = "numeric";
+    pinInput.pattern = "[0-9]{6}";
+    pinInput.title = "৬ অঙ্কের Entry pin লিখো।";
     nameInput.maxLength = 120;
     emailInput.maxLength = 254;
     institutionInput.maxLength = 160;
@@ -421,6 +425,25 @@
       const client = sb();
       if (!client) {
         status.textContent = "সার্ভারের সঙ্গে সংযোগ পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করো।";
+        return;
+      }
+
+      // Entry code check — course-er jonno dewa 6-digit code thik kina.
+      // RPC ekhono toiri hoy nai (SQL run hoy nai) — tokhon check
+      // chara enroll hote dao (transition window).
+      try {
+        const { data: codeOk, error: codeErr } = await client.rpc("check_course_code", { p_course: batch, p_code: pinInput.value.trim() });
+        if (codeErr) {
+          if (/function.*does not exist|Could not find the function/i.test(codeErr.message || "")) {
+            console.warn("check_course_code RPC not ready yet; skipping code check.");
+          } else throw codeErr;
+        } else if (!codeOk) {
+          status.textContent = "Entry pin-টি সঠিক নয়। কোর্সের জন্য দেওয়া সঠিক কোডটি লিখো।";
+          return;
+        }
+      } catch (codeError) {
+        console.error("Entry code check failed:", codeError);
+        status.textContent = "সার্ভারের সঙ্গে সংযোগ পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করো।";
         return;
       }
 
