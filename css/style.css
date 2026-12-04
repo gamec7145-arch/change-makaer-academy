@@ -633,6 +633,98 @@ section{
  display:block;
 }
 
+/* =================================
+   FACEBOOK-STYLE PAGE TRANSITION
+   Notun page dan theke slide kore dhuke (back-e bam theke),
+   ar load howar shomoy grey skeleton dekhay — blank sada
+   page ar ashe na. (js/router.js: cmaStartPageTransition)
+================================= */
+.inner-page{
+ position:relative;
+}
+#innerPage.cma-anim-fwd,
+#homePage.cma-anim-fwd{
+ animation:cmaSlideFwd .3s cubic-bezier(.32,.72,.24,1);
+}
+#innerPage.cma-anim-back,
+#homePage.cma-anim-back{
+ animation:cmaSlideBack .3s cubic-bezier(.32,.72,.24,1);
+}
+@keyframes cmaSlideFwd{
+ from{transform:translateX(100%);opacity:.5;}
+ to{transform:translateX(0);opacity:1;}
+}
+@keyframes cmaSlideBack{
+ from{transform:translateX(-100%);opacity:.5;}
+ to{transform:translateX(0);opacity:1;}
+}
+
+/* ---- Loading skeleton (Facebook-er grey placeholder-er moto) ---- */
+#cmaPageSkeleton{
+ position:absolute;
+ top:0;
+ left:0;
+ right:0;
+ min-height:70vh;
+ z-index:5;
+ display:none;
+ background:#fff;
+ transition:opacity .18s ease;
+}
+#cmaPageSkeleton.cma-sk-hide{
+ opacity:0;
+}
+#cmaPageSkeleton .cma-sk-wrap{
+ width:min(100% - 40px,1100px);
+ margin-inline:auto;
+ padding:30px 0 55px;
+}
+#cmaPageSkeleton .cma-sk{
+ border-radius:12px;
+ background:linear-gradient(90deg,#e9edf2 25%,#f5f7fa 50%,#e9edf2 75%);
+ background-size:200% 100%;
+ animation:cmaSkShimmer 1.15s linear infinite;
+}
+#cmaPageSkeleton .cma-sk-banner{
+ aspect-ratio:16/7;
+ border-radius:17px;
+ margin-bottom:22px;
+}
+#cmaPageSkeleton .cma-sk-line{
+ height:14px;
+ margin-bottom:12px;
+}
+#cmaPageSkeleton .cma-sk-card{
+ margin-top:22px;
+}
+#cmaPageSkeleton .cma-sk-img{
+ height:190px;
+ border-radius:14px;
+ margin-bottom:12px;
+}
+@keyframes cmaSkShimmer{
+ from{background-position:200% 0;}
+ to{background-position:-200% 0;}
+}
+html[data-theme="dark"] #cmaPageSkeleton{
+ background:#070d1f;
+}
+html[data-theme="dark"] #cmaPageSkeleton .cma-sk{
+ background:linear-gradient(90deg,#1a2438 25%,#25324d 50%,#1a2438 75%);
+ background-size:200% 100%;
+}
+@media (prefers-reduced-motion: reduce){
+ #innerPage.cma-anim-fwd,
+ #innerPage.cma-anim-back,
+ #homePage.cma-anim-fwd,
+ #homePage.cma-anim-back{
+  animation:none !important;
+ }
+ #cmaPageSkeleton .cma-sk{
+  animation:none !important;
+ }
+}
+
 .back-home{
  display:inline-block;
  color:var(--mint);

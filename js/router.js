@@ -41,6 +41,12 @@ const cmaCommunityScriptPromises = {};
 // প্রতিটি navigation-এর আলাদা revision
 let cmaNavigationRevision = 0;
 
+// Page transition direction: "fwd" (dan theke slide-in) / "back" (bam theke)
+let cmaNavDirection = "fwd";
+let cmaNavIndex = 0;
+let cmaHasNavigated = false;
+try { cmaNavIndex = (history.state && history.state.cmaIdx) || 0; } catch (e) {}
+
 function getCommunityModuleName(src) {
   const names = {
     "cma-community-core.js": "CMACommunityCore",
@@ -183,6 +189,109 @@ function loadCommunityFile(src) {
 
   cmaCommunityScriptPromises[src] = promise;
   return promise;
+}
+
+
+// ==================================================
+// FACEBOOK-STYLE PAGE TRANSITION + SKELETON
+// ==================================================
+// Facebook-e page bodle gele notun page dan dik theke slide
+// kore dhuke, ar load howar shomoy grey skeleton (placeholder)
+// dekhay — blank sada page kokhono ashe na. CMA-te age
+// clearContent() korlei pageContent khali hoye jeto, ar async
+// render (Supabase fetch / module load) shesh na howa porjonto
+// sada blank thakto. Ekhon:
+//  1. Prottek navigation-e notun page slide-in animation pay
+//     (samne gele dan theke, back-e gele bam theke).
+//  2. pageContent-e ashol content na asha porjonto skeleton
+//     overlay dekhay — render-er innerHTML="" skeleton-ke
+//     muchte pare na, karon skeleton pageContent-er BAIRE
+//     (#innerPage-er vitore, absolute overlay).
+//  3. pageContent-e prothom ashol child elei (MutationObserver)
+//     skeleton fade-out hoye jay.
+
+let cmaSkeletonEl = null;
+let cmaSkeletonTimer = null;
+let cmaSkeletonHideTimer = null;
+
+function cmaEnsureSkeleton() {
+  if (cmaSkeletonEl) return cmaSkeletonEl;
+  const inner = document.getElementById("innerPage");
+  if (!inner) return null;
+  const sk = document.createElement("div");
+  sk.id = "cmaPageSkeleton";
+  sk.setAttribute("aria-hidden", "true");
+  sk.innerHTML =
+    '<div class="cma-sk-wrap">' +
+      '<div class="cma-sk cma-sk-banner"></div>' +
+      '<div class="cma-sk cma-sk-line" style="width:56%"></div>' +
+      '<div class="cma-sk cma-sk-line" style="width:82%"></div>' +
+      '<div class="cma-sk-card"><div class="cma-sk cma-sk-img"></div>' +
+        '<div class="cma-sk cma-sk-line" style="width:72%"></div>' +
+        '<div class="cma-sk cma-sk-line" style="width:48%"></div></div>' +
+      '<div class="cma-sk-card"><div class="cma-sk cma-sk-img"></div>' +
+        '<div class="cma-sk cma-sk-line" style="width:64%"></div>' +
+        '<div class="cma-sk cma-sk-line" style="width:40%"></div></div>' +
+    '</div>';
+  inner.appendChild(sk);
+  cmaSkeletonEl = sk;
+  return sk;
+}
+
+function cmaShowSkeleton() {
+  const sk = cmaEnsureSkeleton();
+  if (!sk) return;
+  if (cmaSkeletonHideTimer) { clearTimeout(cmaSkeletonHideTimer); cmaSkeletonHideTimer = null; }
+  sk.classList.remove("cma-sk-hide");
+  sk.style.display = "block";
+  if (cmaSkeletonTimer) clearTimeout(cmaSkeletonTimer);
+  // Safety: kono renderer content na dileo 6s-er beshi skeleton thakbe na
+  cmaSkeletonTimer = setTimeout(cmaHideSkeleton, 6000);
+}
+
+function cmaHideSkeleton() {
+  if (cmaSkeletonTimer) { clearTimeout(cmaSkeletonTimer); cmaSkeletonTimer = null; }
+  const sk = cmaSkeletonEl;
+  if (!sk || sk.style.display === "none") return;
+  sk.classList.add("cma-sk-hide");
+  if (cmaSkeletonHideTimer) clearTimeout(cmaSkeletonHideTimer);
+  cmaSkeletonHideTimer = setTimeout(function () {
+    sk.style.display = "none";
+    sk.classList.remove("cma-sk-hide");
+  }, 180);
+}
+
+// Ashol content elei skeleton sorbe — prottek renderer-e
+// alada kore code na boshiye ekbar observer diyei hobe.
+(function cmaWatchPageContent() {
+  const pc = document.getElementById("pageContent");
+  if (!pc || typeof MutationObserver === "undefined") return;
+  new MutationObserver(function () {
+    if (pc.childElementCount > 0) cmaHideSkeleton();
+  }).observe(pc, { childList: true });
+})();
+
+// Slide-in animation: class khule abar lagale prottek bar cholbe.
+function cmaAnimatePage(el, dir) {
+  if (!el) return;
+  el.classList.remove("cma-anim-fwd", "cma-anim-back");
+  void el.offsetWidth;
+  el.classList.add(dir === "back" ? "cma-anim-back" : "cma-anim-fwd");
+  const done = function () {
+    el.classList.remove("cma-anim-fwd", "cma-anim-back");
+    el.removeEventListener("animationend", done);
+  };
+  el.addEventListener("animationend", done);
+  setTimeout(done, 450);
+}
+
+// openPage theke daka hoy: skeleton + slide ekshathe.
+function cmaStartPageTransition() {
+  const dir = cmaNavDirection;
+  cmaNavDirection = "fwd";
+  const inner = document.getElementById("innerPage");
+  cmaAnimatePage(inner, dir);
+  cmaShowSkeleton();
 }
 
 
@@ -699,6 +808,10 @@ function openPage(page) {
   // নতুন navigation শুরু
   const navigationRevision = ++cmaNavigationRevision;
 
+  // history.state-er cmaIdx sync rakho, jate popstate-e back/forward bojha jay.
+  try { cmaNavIndex = (history.state && history.state.cmaIdx) || 0; } catch (e) {}
+  cmaHasNavigated = true;
+
   const homePageElement = document.getElementById("homePage");
   const innerPageElement = document.getElementById("innerPage");
 
@@ -749,6 +862,10 @@ function openPage(page) {
   if (typeof clearContent === "function") {
     clearContent();
   }
+
+  // Facebook-style: notun page slide-in + load howa porjonto
+  // grey skeleton (blank sada page ar na).
+  cmaStartPageTransition();
 
   // COMMUNITY ROUTES
   if (CMA_COMMUNITY_ROUTES[page]) {
@@ -1405,6 +1522,16 @@ function renderRoute() {
       homePageElement.style.display = "block";
     }
 
+    // Home-e fira: back hole bam theke slide-in; prothom load-e na.
+    try { cmaNavIndex = (history.state && history.state.cmaIdx) || 0; } catch (e) {}
+    cmaHideSkeleton();
+    if (cmaHasNavigated) {
+      const homeDir = cmaNavDirection;
+      cmaNavDirection = "fwd";
+      cmaAnimatePage(homePageElement, homeDir);
+    }
+    cmaHasNavigated = true;
+
     document.title =
       "Change Maker Academy | Learn. Grow. Lead.";
   }
@@ -1454,6 +1581,7 @@ function renderRoute() {
 
   // Ek click-e back: ager page thakle history.back(), na hole fallback URL e jao
   window.cmaGoBack = function (fallback) {
+    cmaNavDirection = "back";
     if (window.cmaCanGoBackInApp()) {
       history.back();
       return;
@@ -1477,6 +1605,11 @@ function renderRoute() {
 // ==================================================
 
 window.addEventListener("popstate", function() {
+  // Back gele cmaIdx kome, forward gele bare — shei hishebe slide direction.
+  let idx = 0;
+  try { idx = (history.state && history.state.cmaIdx) || 0; } catch (e) {}
+  cmaNavDirection = idx < cmaNavIndex ? "back" : "fwd";
+  cmaNavIndex = idx;
   renderRoute();
 });
 
@@ -1517,6 +1650,7 @@ document.addEventListener("click", event => {
   // Home links: "?" ba "?#section" — full reload na kore router diye
   if (href === "?" || href.startsWith("?#")) {
     event.preventDefault();
+    cmaNavDirection = "back";
     history.pushState({}, "", href.split("#")[0] || "?");
     renderRoute();
 
@@ -1552,6 +1686,7 @@ document.addEventListener("click", event => {
     const targetId = href.slice(1);
 
     event.preventDefault();
+    cmaNavDirection = "back";
 
     // চলমান Community navigation বাতিল
     cmaNavigationRevision++;
@@ -1572,6 +1707,11 @@ document.addEventListener("click", event => {
     if (homePageElement) {
       homePageElement.style.display = "block";
     }
+
+    // Home-e fira: bam theke slide-in, skeleton off.
+    cmaHideSkeleton();
+    if (cmaHasNavigated) cmaAnimatePage(homePageElement, "back");
+    cmaHasNavigated = true;
 
     history.pushState({}, "", href);
 
