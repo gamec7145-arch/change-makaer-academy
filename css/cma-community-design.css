@@ -990,7 +990,7 @@ body.community-active #pageContent {
   border: 0;
   background: none;
   padding: 0;
-  color: var(--cma-mint);
+  color: var(--cma-muted);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
