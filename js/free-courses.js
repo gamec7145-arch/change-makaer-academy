@@ -812,9 +812,6 @@
       const name = meta.full_name || meta.name || (user.email || "User").split("@")[0];
       const ta = document.createElement("textarea"); ta.placeholder = "Write a comment…"; ta.maxLength = 1000;
       const bt = el("button", "post", "Post"); bt.type = "button";
-      const hint = el("small", "", "Video puro dekhe + comment korle 100 point");
-      hint.style.cssText = "display:block;color:#16996B;font-weight:700;font-size:12px;margin-bottom:6px";
-      form.appendChild(hint);
       bt.addEventListener("click", async () => {
         const text = ta.value.trim(); if (!text) return;
         bt.disabled = true;

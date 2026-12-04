@@ -461,11 +461,6 @@
     title.textContent = "Comments";
     hostEl.appendChild(title);
 
-    var hint = document.createElement("div");
-    hint.className = "cma-comment-hint";
-    hint.textContent = "Video puro dekhe + comment korle 100 point";
-    hostEl.appendChild(hint);
-
     var list = document.createElement("div");
     list.className = "cma-video-comments-list";
     hostEl.appendChild(list);
