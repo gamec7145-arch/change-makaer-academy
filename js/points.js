@@ -538,7 +538,7 @@
         }).select("id").single();
         if (ins.error) throw ins.error;
         ta.value = "";
-        // Comment alada 20 point ar na — video bundle-er (watch+like+comment=100) ongsho
+        // Comment alada 20 point ar na — video bundle-er (watch+comment=100) ongsho
         markVideoCommented(videoKey);
         refresh();
       } catch (e) {
