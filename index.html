@@ -1492,7 +1492,7 @@ els.forEach(function(el){el.classList.add('rv');io.observe(el)});})();
   count=list.length;idx=0;
   track.innerHTML=list.map(function(b,i){
    if(b.html)return '<div class="bn-slide">'+b.html+'</div>';
-   var img='<img src="'+esc(safeUrl(b.image_url))+'" alt="'+esc(b.alt_text||'Banner')+'" draggable="false"'+(i?' loading="lazy"':'')+'>';
+   var img='<img src="'+esc(safeUrl(b.image_url))+'" alt="'+esc(b.alt_text||'Banner')+'" draggable="false">';
    var l=safeUrl(b.link_url);
    return '<div class="bn-slide">'+(l?'<a href="'+esc(l)+'" style="display:block;width:100%;height:100%">'+img+'</a>':img)+'</div>';
   }).join('');
@@ -1500,13 +1500,41 @@ els.forEach(function(el){el.classList.add('rv');io.observe(el)});})();
   Array.prototype.forEach.call(dots.children,function(d,i){d.addEventListener('click',function(){go(i);restart()})});
   go(0,true);bindSwipe();restart();
  }
+ /* Preload + gate: never slide to an image that is not yet decoded.
+    Slides 2+ used to be loading="lazy", so on 4G the browser only started
+    fetching the next image when it slid into view — the 1.1s transition then
+    showed the empty #25151b track. All images now load eagerly at render,
+    and go() waits (max WAIT_MS) for the incoming image to load+decode before
+    moving the track; a failed image is swapped for the CSS art slide. */
+ var waiting=false,WAIT_MS=4000;
+ function slideImg(i){var s=track&&track.children[i];return s?s.querySelector('img'):null}
+ function imgReady(im){return !!(im&&im.complete&&im.naturalWidth>0)}
+ function swapArt(i){var s=track&&track.children[i];if(s)s.innerHTML=FALLBACK[0].html}
+ function whenReady(i,cb){
+  var im=slideImg(i);
+  if(!im){cb('ok');return}
+  if(imgReady(im)){cb('ok');return}
+  if(im.complete){cb('fail');return} /* loaded but broken */
+  var done=false,t=setTimeout(function(){fin('timeout')},WAIT_MS);
+  function fin(r){if(done)return;done=true;clearTimeout(t);cb(r)}
+  im.addEventListener('load',function(){var d=(im.decode?im.decode():Promise.resolve());d.then(function(){fin('ok')},function(){fin('ok')})},{once:true});
+  im.addEventListener('error',function(){fin('fail')},{once:true});
+ }
  function go(i,instant){
-  idx=(i+count)%count;
-  if(instant){track.classList.add('dragging')}
-  track.style.transform='translate3d('+(-idx*100)+'%,0,0)';
-  if(instant){track.offsetWidth;track.classList.remove('dragging')}
-  if(dots)Array.prototype.forEach.call(dots.children,function(d,k){d.classList.toggle('active',k===idx)});
-  Array.prototype.forEach.call(track.children,function(e,k){e.classList.toggle('on',k===idx)});
+  var target=(i+count)%count;
+  function apply(){
+   idx=target;
+   if(instant){track.classList.add('dragging')}
+   track.style.transform='translate3d('+(-idx*100)+'%,0,0)';
+   if(instant){track.offsetWidth;track.classList.remove('dragging')}
+   if(dots)Array.prototype.forEach.call(dots.children,function(d,k){d.classList.toggle('active',k===idx)});
+   Array.prototype.forEach.call(track.children,function(e,k){e.classList.toggle('on',k===idx)});
+  }
+  if(instant||!count){apply();return}
+  if(waiting)return; /* a transition is already queued — the next 4s tick advances */
+  if(imgReady(slideImg(target))){apply();return}
+  waiting=true;
+  whenReady(target,function(r){waiting=false;if(r==='fail')swapArt(target);apply()});
  }
  function restart(){clearInterval(timer);if(count>1)timer=setInterval(function(){go(idx+1)},INTERVAL)}
 
