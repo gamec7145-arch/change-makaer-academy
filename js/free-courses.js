@@ -24,6 +24,7 @@
   const PERSON_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
   const CAP_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/></svg>';
   const CHECK_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  const GIFT_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>';
 
   // ---------- styles ----------
   const css = document.createElement("style");
@@ -60,18 +61,18 @@
   .fc-hero{aspect-ratio:16/9;border-radius:24px;overflow:hidden;position:relative;display:grid;place-items:center;box-shadow:0 18px 40px -22px rgba(0,0,0,.5);background:linear-gradient(135deg,#7b1a30,#ec5560)}
   .fc-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .fc-page{display:grid;gap:18px}
-  .fc-player{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 18px 40px -22px rgba(0,0,0,.6)}
+  .fc-player{position:relative;aspect-ratio:16/9;border-radius:0;overflow:hidden;background:#000;box-shadow:0 18px 40px -22px rgba(0,0,0,.6)}
   .fc-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .fc-soon{display:grid;place-items:center;align-content:center;gap:10px;text-align:center;color:#fff;background:radial-gradient(70% 70% at 100% 0%,rgba(255,255,255,.2),transparent 60%),linear-gradient(135deg,#1a2238,#7b1a30)}
   .fc-soon b{font-size:22px}.fc-soon small{opacity:.8;font-size:14px}
-  .fc-video-page{background:#f6f3ff;border-radius:24px;padding:18px 14px 24px}
-  html[data-theme="dark"] .fc-video-page{background:transparent}
   .fc-title-row{display:flex;align-items:flex-start;gap:12px}
   .fc-title-row .fc-title{flex:1;min-width:0}
   .fc-gift-host{flex:none;display:flex;align-items:center;padding-top:4px}
   .fc-gift-host:empty{display:none}
   .fc-gift-host .cma-video-gift-wrap{margin:0}
   .fc-gift-host .cma-video-gift{white-space:nowrap}
+  .fc-gift-locked{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#F6C453,#E8A100);color:#5B3A00;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:800;opacity:.55;box-shadow:0 10px 22px -10px rgba(232,161,0,.8)}
+  .fc-gift-locked svg{width:18px;height:18px;flex:none}
   .fc-title{margin:4px 0 0;font-size:24px;font-weight:800;color:#1a2238}
   .fc-box{background:#fff;border:1px solid #f3dcdf;border-radius:22px;padding:16px 18px}
   .fc-teacher{display:flex;align-items:center;gap:14px;border-radius:16px;box-shadow:0 14px 30px -20px rgba(64,56,140,.35)}
@@ -88,7 +89,7 @@
   .fc-list{display:grid;gap:12px}
   .fc-item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:#fff;border:1px solid #f3dcdf;text-decoration:none;color:#1a2238;box-shadow:0 10px 24px -18px rgba(40,30,50,.3)}
   .fc-item.on{background:#fff;border-color:#dbe4f7;box-shadow:inset 4px 0 0 #2f6fed,0 10px 24px -16px rgba(47,111,237,.35)}
-  .fc-item .t{position:relative;flex:0 0 112px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#243b63,#6d8bb0);display:grid;place-items:center;color:#fff}
+  .fc-item .t{position:relative;flex:0 0 112px;aspect-ratio:16/9;border-radius:0;overflow:hidden;background:linear-gradient(135deg,#243b63,#6d8bb0);display:grid;place-items:center;color:#fff}
   .fc-item .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .fc-item .t i{position:relative;width:44px;height:44px;border-radius:50%;background:#2f6fed;display:grid;place-items:center;font-style:normal;box-shadow:0 6px 14px -6px rgba(47,111,237,.7)}
   .fc-item .t .fc-num{position:absolute;left:6px;bottom:6px;z-index:2;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800}
@@ -755,8 +756,21 @@
       titleRow.appendChild(el("h2", "fc-title", v.title));
       const giftHost = el("div", "fc-gift-host");
       giftHost.setAttribute("data-cma-gift-host", "");
+      // Gift box shob shomoy oi jaygay dekhabe — khola obosthay
+      // halka (locked); bundle puron hole ashol claim button eshe
+      // eita shoriye dibe. Age theke claim kora thakle lukiye jabe.
+      const locked = el("div", "fc-gift-locked");
+      locked.innerHTML = GIFT_SVG + "<span>100 point</span>";
+      giftHost.appendChild(locked);
       titleRow.appendChild(giftHost);
       w.appendChild(titleRow);
+      if (window.CMAPointsReady) {
+        window.CMAPointsReady.then(function (CP) {
+          if (CP && CP.isClaimed) CP.isClaimed("video", "free:" + v.id).then(function (claimed) {
+            if (claimed) { const l = giftHost.querySelector(".fc-gift-locked"); if (l) l.remove(); }
+          }).catch(function () {});
+        });
+      }
       if (v.teacher_name) w.appendChild(teacherBox(v.teacher_name, v.teacher_photo_url));
 
       const listHost = el("div"); w.appendChild(listHost);

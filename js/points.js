@@ -260,7 +260,7 @@
     // Free video page-e gift button title-er pashe boshe
     // (data-cma-gift-host); na thakle ager moto player-er niche.
     var host = document.querySelector(".fc-video-page [data-cma-gift-host]");
-    if (host) host.appendChild(wrap);
+    if (host) { var locked = host.querySelector(".fc-gift-locked"); if (locked) locked.remove(); host.appendChild(wrap); }
     else if (parent) {
       if (mediaEl.nextSibling) parent.insertBefore(wrap, mediaEl.nextSibling);
       else parent.appendChild(wrap);
@@ -508,6 +508,8 @@
         rows.forEach(function (cm) {
           var row = document.createElement("div");
           row.className = "cma-video-comment";
+          var head = document.createElement("div");
+          head.className = "cma-video-comment-head";
           var nm = document.createElement("b");
           nm.textContent = cm.user_name || "User";
           var tm = document.createElement("small");
@@ -516,7 +518,8 @@
             : "";
           var tx = document.createElement("p");
           tx.textContent = cm.content || "";
-          row.append(nm, tm, tx);
+          head.append(nm, tm);
+          row.append(head, tx);
           list.appendChild(row);
         });
       } catch (e) {
