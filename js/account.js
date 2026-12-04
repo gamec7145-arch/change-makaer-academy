@@ -603,14 +603,14 @@
       <div class="cma-account-wrap">
         <button class="cma-point-back" id="cmaRedeemBack" type="button">← Account</button>
         <h2>Redeem your point</h2>
-        <div class="cma-account-subtitle">
+        <div class="cma-account-subtitle" id="cmaRedeemSubtitle">
           Point jomiye taka nao — 500 point minimum.
         </div>
 
         <div class="cma-point-redeem" id="cmaPointRedeem">
           <h3>Point Redeem</h3>
           <p class="cma-point-balance" id="cmaPointBalance">Tomar point: …</p>
-          <p class="cma-point-note">500 point minimum • 10 point = ৳1</p>
+          <p class="cma-point-note" id="cmaRedeemNote">500 point minimum • 10 point = ৳1</p>
           <label>Point likho
             <input id="cmaRedeemPoints" type="number" min="500" step="10" value="500">
           </label>
@@ -633,9 +633,9 @@
           <h3>How to earn points</h3>
           <ul>
             <li><b>Exam:</b> 100% paile 100 point — joto percent, toto point.</li>
-            <li><b>Video:</b> puro video dekho + comment korle 100 point.</li>
-            <li><b>Community:</b> post korle 20 point, comment korle 10 point.</li>
-            <li><b>Redeem:</b> 500 point hole redeem korte parba — 10 point = ৳1.</li>
+            <li id="cmaEarnVideo"><b>Video:</b> puro video dekho + comment korle 100 point.</li>
+            <li id="cmaEarnCommunity"><b>Community:</b> post korle 20 point, comment korle 10 point.</li>
+            <li id="cmaEarnRedeem"><b>Redeem:</b> 500 point hole redeem korte parba — 10 point = ৳1.</li>
           </ul>
         </div>
       </div>
@@ -645,9 +645,11 @@
   }
 
   // ---------- POINT REDEEM ----------
-  // Redeem page-e — balance, 500 minimum, 10 point = ৳1,
-  // bKash/Nagad beche number diye request. Request gele Admin Panel >
-  // Point Exchange-e jabe, approve/cancel hole notification ashe.
+  // Redeem page-e — balance, minimum, rate, bKash/Nagad beche number
+  // diye request. Minimum + rate Admin > Point Management > Point Value
+  // theke ashe (cma_point_settings). Request gele Admin Panel >
+  // Point Management > Point Exchange-e jabe, approve/cancel hole
+  // notification ashe.
   async function bindPointRedeem(user) {
     var box = document.getElementById("cmaPointRedeem");
     if (!box) return;
@@ -661,13 +663,38 @@
     var histEl = document.getElementById("cmaRedeemHistory");
     var method = "";
     var balance = 0;
+    // Point Value (DB) theke ashe; load na howa porjonto default
+    var S = { video_points: 100, post_points: 20, comment_points: 10, redeem_min_points: 500, redeem_points_per_taka: 10 };
+    async function applySettings() {
+      try {
+        var CP = window.CMAPoints;
+        if (!CP && window.CMAPointsReady) CP = await window.CMAPointsReady;
+        if (CP) S = await CP.getSettings();
+      } catch (e) {}
+      var note = document.getElementById("cmaRedeemNote");
+      if (note) note.textContent = S.redeem_min_points + " point minimum • " + S.redeem_points_per_taka + " point = ৳1";
+      var sub = document.getElementById("cmaRedeemSubtitle");
+      if (sub) sub.textContent = "Point jomiye taka nao — " + S.redeem_min_points + " point minimum.";
+      var ev = document.getElementById("cmaEarnVideo");
+      if (ev) ev.innerHTML = "<b>Video:</b> puro video dekho + comment korle " + S.video_points + " point.";
+      var ec = document.getElementById("cmaEarnCommunity");
+      if (ec) ec.innerHTML = "<b>Community:</b> post korle " + S.post_points + " point, comment korle " + S.comment_points + " point.";
+      var er = document.getElementById("cmaEarnRedeem");
+      if (er) er.innerHTML = "<b>Redeem:</b> " + S.redeem_min_points + " point hole redeem korte parba — " + S.redeem_points_per_taka + " point = ৳1.";
+      if (ptsInput) {
+        ptsInput.min = String(S.redeem_min_points);
+        ptsInput.step = String(S.redeem_points_per_taka);
+        if (!ptsInput.value || Number(ptsInput.value) < S.redeem_min_points) ptsInput.value = String(S.redeem_min_points);
+      }
+      refreshTaka();
+    }
 
     function showMsg(text, ok) {
       if (!msgEl) return;
       msgEl.textContent = text;
       msgEl.style.color = ok ? "#16996B" : "#D63044";
     }
-    function takaFor(pts) { return Math.floor((Number(pts) || 0) / 10); }
+    function takaFor(pts) { return Math.floor((Number(pts) || 0) / (S.redeem_points_per_taka || 10)); }
     function refreshTaka() {
       if (takaInput) takaInput.value = "৳" + (window.CMAPoints ? CMAPoints.fmt(takaFor(ptsInput.value)) : takaFor(ptsInput.value));
     }
@@ -728,7 +755,7 @@
         if (!CP) { showMsg("Point system load hocche — ektu pore abar chap dao.", false); return; }
         var pts = Math.floor(Number(ptsInput.value) || 0);
         var num = (numInput.value || "").trim();
-        if (pts < 500) { showMsg("500 point-er kom redeem kora jabe na.", false); return; }
+        if (pts < S.redeem_min_points) { showMsg(S.redeem_min_points + " point-er kom redeem kora jabe na.", false); return; }
         if (pts > balance) { showMsg("Tomar balance-e eto point nai.", false); return; }
         if (!method) { showMsg("bKash ba Nagad beche nao.", false); return; }
         if (!/^01[3-9]\d{8}$/.test(num)) { showMsg("Sothik 11 digit-er number dao (01 diye shuru).", false); return; }
@@ -739,7 +766,7 @@
         submitBtn.textContent = "Redeem Request Pathao";
         if (res && res.ok) {
           showMsg("Request geche! Admin approve korle ৳" + CP.fmt(takaFor(pts)) + " tomar number-e jabe.", true);
-          ptsInput.value = "500";
+          ptsInput.value = String(S.redeem_min_points);
           numInput.value = "";
           method = "";
           methodsBox.querySelectorAll(".cma-point-method").forEach(function (m) { m.classList.remove("selected"); });
@@ -767,6 +794,8 @@
         loadHistory();
       });
     }
+    // Point Value ashle note/subtitle/earn-list/input update hobe
+    applySettings();
   }
 
   async function handleLogout() {

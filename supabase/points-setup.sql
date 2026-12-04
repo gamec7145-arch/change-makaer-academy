@@ -185,7 +185,9 @@ end;
 $$;
 
 -- ---------- 7) RPC: request_redeem ----------
--- 500 point minimum; 10 point = ৳1 (taka server-ei hisab kore milay);
+-- Redeem minimum + rate Admin > Point Management > Point Value theke
+-- ashe (cma_point_settings: redeem_min_points / redeem_points_per_taka);
+-- table na thakle default 500 / 10. Taka server-ei hisab kore milay;
 -- number 11 digit, 01 diye shuru; balance kom hole error.
 -- Point ekhanei kete newa hoy (ledger-e -points) — admin approve
 -- korle ar kata hoy na, cancel korle ferot jay.
@@ -206,11 +208,22 @@ declare
   v_name text;
   v_balance int := 0;
   v_redeem_id uuid;
+  v_min int := 500;
+  v_rate numeric := 10;
 begin
   if v_user is null then
     return jsonb_build_object('ok', false, 'error', 'login-lagbe');
   end if;
-  if p_points is null or p_points < 500 then
+  -- Point Value theke min/rate poro (table na thakle default thakbe)
+  begin
+    select coalesce((select value from public.cma_point_settings where key = 'redeem_min_points'), 500) into v_min;
+  exception when undefined_table then v_min := 500;
+  end;
+  begin
+    select coalesce((select value from public.cma_point_settings where key = 'redeem_points_per_taka'), 10) into v_rate;
+  exception when undefined_table then v_rate := 10;
+  end;
+  if p_points is null or p_points < v_min then
     return jsonb_build_object('ok', false, 'error', 'min-500');
   end if;
   if p_method is null or p_method not in ('bkash', 'nagad') then
@@ -219,7 +232,7 @@ begin
   if p_number is null or p_number !~ '^01[3-9][0-9]{8}$' then
     return jsonb_build_object('ok', false, 'error', 'number-thik-na');
   end if;
-  if p_taka is null or p_taka <> floor(p_points / 10.0) then
+  if p_taka is null or p_taka <> floor(p_points / v_rate) then
     return jsonb_build_object('ok', false, 'error', 'taka-thik-na');
   end if;
 

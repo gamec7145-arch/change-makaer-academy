@@ -2149,13 +2149,15 @@
                 await this.loadRandomComment(postId);
 
                 var claimedPts = false;
+                var commentPts = 10;
                 if (newComment && newComment.id && window.CMAPoints) {
                     try {
-                        var cr = await window.CMAPoints.claim("comment", String(newComment.id), 10);
+                        commentPts = await window.CMAPoints.getSetting("comment_points", 10);
+                        var cr = await window.CMAPoints.claim("comment", String(newComment.id), commentPts);
                         claimedPts = !!(cr && cr.ok);
                     } catch (e) { console.warn("comment point:", e); }
                 }
-                Core.showNotice(claimedPts ? "Comment posted successfully! +10 point" : "Comment posted successfully!");
+                Core.showNotice(claimedPts ? "Comment posted successfully! +" + commentPts + " point" : "Comment posted successfully!");
 
             } catch (error) {
                 console.error("Comment sending error:", error);

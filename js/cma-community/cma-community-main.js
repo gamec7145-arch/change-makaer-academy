@@ -427,15 +427,17 @@
                     await window.CMACommunityProfile.refreshPosts();
                 }
 
-                // Post-e 20 point — silent (fail hole kichu dekhabe na)
+                // Post-er point Admin > Point Management > Point Value theke ashe
                 var claimedPts = false;
+                var postPts = 20;
                 if (newPost && newPost.id && window.CMAPoints) {
                     try {
-                        var cr = await window.CMAPoints.claim("post", String(newPost.id), 20);
+                        postPts = await window.CMAPoints.getSetting("post_points", 20);
+                        var cr = await window.CMAPoints.claim("post", String(newPost.id), postPts);
                         claimedPts = !!(cr && cr.ok);
                     } catch (e) { console.warn("post point:", e); }
                 }
-                notify(claimedPts ? "Post published successfully. +20 point!" : "Post published successfully.", "success");
+                notify(claimedPts ? "Post published successfully. +" + postPts + " point!" : "Post published successfully.", "success");
                 return true;
 
             } catch (error) {

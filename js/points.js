@@ -41,6 +41,45 @@
 
   function db() { return window.cmaSupabase || null; }
 
+  // ---------- point settings (Admin > Point Management > Point Value) ----------
+  // Kun section-e koto point — DB theke ashe (cma_point_settings),
+  // admin bodlate pare. Table na thakle ba load na hole DEFAULTS use hobe,
+  // tai purano code kokhono vangbe na.
+  var POINT_DEFAULTS = { video_points: 100, post_points: 20, comment_points: 10, redeem_min_points: 500, redeem_points_per_taka: 10 };
+  var settingsCache = null;
+  var settingsPromise = null;
+  function loadSettings() {
+    if (settingsCache) return Promise.resolve(settingsCache);
+    if (settingsPromise) return settingsPromise;
+    settingsPromise = (async function () {
+      var out = {};
+      Object.keys(POINT_DEFAULTS).forEach(function (k) { out[k] = POINT_DEFAULTS[k]; });
+      try {
+        var c = db();
+        if (c) {
+          var r = await c.from("cma_point_settings").select("key,value");
+          if (!r.error && r.data) r.data.forEach(function (row) {
+            if (row.key in out) { var v = Number(row.value); if (v > 0) out[row.key] = v; }
+          });
+        }
+      } catch (e) {}
+      settingsCache = out;
+      return out;
+    })();
+    return settingsPromise;
+  }
+  async function getSetting(key, fallback) {
+    var s = await loadSettings();
+    var v = s[key];
+    if (typeof v === "number" && v > 0) return v;
+    return (fallback !== undefined && fallback !== null) ? fallback : POINT_DEFAULTS[key];
+  }
+  function refreshSettings() {
+    settingsCache = null;
+    settingsPromise = null;
+    return loadSettings();
+  }
+
   // ---------- user / balance ----------
   async function getUser() {
     var c = db();
@@ -198,7 +237,10 @@
 
   function redeemErrorText(code) {
     code = String(code || "");
-    if (code === "min-500") return "500 point-er kom redeem kora jabe na.";
+    if (code === "min-500") {
+      var min = (settingsCache && settingsCache.redeem_min_points) || 500;
+      return min + " point-er kom redeem kora jabe na.";
+    }
     if (code === "balance-kom") return "Tomar balance-e eto point nai.";
     if (code === "number-thik-na") return "Sothik 11 digit-er number dao (01 diye shuru).";
     if (code === "method-thik-na") return "bKash ba Nagad beche nao.";
@@ -226,8 +268,8 @@
     if (s) s.textContent = text;
   }
 
-  // ---------- video bundle: watch + comment = 100 point ----------
-  // Ek video-r 100 point ekbar-i — gift tokhon-i khulbe jokhon 2 ta
+  // ---------- video bundle: watch + comment = video_points ----------
+  // Ek video-r point ekbar-i — gift tokhon-i khulbe jokhon 2 ta
   // shart-i puron hobe: puro dekha + comment. Flag localStorage-e
   // thake (device onujayi); claim server-e UNIQUE(user, "video", key).
   var videoGiftCtx = {};
@@ -331,7 +373,8 @@
     if (!mediaEl || !videoKey) return false;
     if (mediaEl.dataset && mediaEl.dataset.cmaWatchBound === "1") return false;
     if (mediaEl.dataset) mediaEl.dataset.cmaWatchBound = "1";
-    points = Number(points) || 100;
+    // Video bundle-er point Admin > Point Management > Point Value theke
+    points = await getSetting("video_points", Number(points) || 100);
 
     var user = await getUser();
     if (!user) return false; // login chara gift nai
@@ -560,6 +603,9 @@
   P.getUserBalance = getUserBalance;
   P.claim = claim;
   P.isClaimed = isClaimed;
+  P.getSetting = getSetting;
+  P.getSettings = loadSettings;
+  P.refreshSettings = refreshSettings;
   P.waitForExamResult = waitForExamResult;
   P.requestRedeem = requestRedeem;
   P.decideRedeem = decideRedeem;

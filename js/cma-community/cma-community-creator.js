@@ -388,13 +388,15 @@
             if (fileInput) fileInput.value = "";
 
             var claimedPts = false;
+            var postPts = 20;
             if (newPost && newPost.id && window.CMAPoints) {
                 try {
-                    var cr = await window.CMAPoints.claim("post", String(newPost.id), 20);
+                    postPts = await window.CMAPoints.getSetting("post_points", 20);
+                    var cr = await window.CMAPoints.claim("post", String(newPost.id), postPts);
                     claimedPts = !!(cr && cr.ok);
                 } catch (e) { console.warn("creator post point:", e); }
             }
-            notice(claimedPts ? "Creator post published successfully. +20 point!" : "Creator post published successfully.", "success");
+            notice(claimedPts ? "Creator post published successfully. +" + postPts + " point!" : "Creator post published successfully.", "success");
 
             await loadCreatorPosts(root);
 

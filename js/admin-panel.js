@@ -728,10 +728,116 @@
       send.disabled=false;
     });
   }
-  // ---------- Point Exchange: redeem request approve / cancel ----------
-  async function openPointExchange() {
-    setWorkspace("Point Exchange", "Student ra point redeem chaile ekhane request ashe — taka pathiye Approve, ba Cancel koro (cancel korle point ferot jabe).");
+  // ---------- Point Management: Point Exchange + Point Value ----------
+  // Management-er "Point Exchange" ekhon "Point Management" — vitor-e
+  // 2-ta tab: (1) Point Exchange — redeem approve/cancel (ager system);
+  // (2) Point Value — kun section-e koto point pawa jabe, oita bodlano.
+  async function openPointManagement() {
+    setWorkspace("Point Management", "Point Exchange (redeem approve / cancel) o Point Value (kun section-e koto point) — 2-ta ekhane.");
     const host = $("workspace");
+    let tab = "exchange";
+    const nav = el("div", "subnav");
+    const body = el("div");
+    host.append(nav, body);
+    function renderNav() {
+      nav.innerHTML = "";
+      [["exchange", "Point Exchange"], ["value", "Point Value"]].forEach(function (t) {
+        const b = el("button", "btn small" + (tab === t[0] ? "" : " ghost"), t[1]);
+        b.type = "button";
+        b.addEventListener("click", function () { tab = t[0]; renderNav(); renderBody(); });
+        nav.appendChild(b);
+      });
+    }
+    async function renderBody() {
+      body.innerHTML = "";
+      if (tab === "exchange") await renderPointExchange(body);
+      else await renderPointValues(body);
+    }
+    renderNav();
+    await renderBody();
+  }
+
+  // ---------- Point Value: kun section-e koto point ----------
+  // 5-ta value bodlano jay (cma_point_settings table): video bundle,
+  // post, comment, redeem minimum, redeem rate. Save korle shob jaygay
+  // (video gift, post/comment claim, redeem form + RPC) notun value
+  // kaj korbe. Exam (percent = point) ar Ranking gift fixed — bodlano
+  // jay na, niche sudhu janano ache.
+  async function renderPointValues(host) {
+    host.append(el("div", "tiny", "Kun section-e koto point pawa jabe — ekhane bodle dile shob jaygay (video, post, comment, redeem) notun value kaj korbe."));
+    const list = el("div");
+    host.appendChild(list);
+    list.append(el("div", "loading", "Point value load hocche…"));
+    let rows;
+    try {
+      const res = await db().from("cma_point_settings").select("key,value,label").order("key");
+      if (res.error) throw res.error;
+      rows = res.data || [];
+    } catch (e) {
+      list.innerHTML = "";
+      list.append(el("div", "empty", "Point value load kora jayni: " + (e.message || e) + " — SQL chalao: supabase/point-settings-setup.sql"));
+      return;
+    }
+    const FIELDS = [
+      { key: "video_points", label: "Video — puro video + comment korle", suffix: "point" },
+      { key: "post_points", label: "Community post korle", suffix: "point" },
+      { key: "comment_points", label: "Community comment korle", suffix: "point" },
+      { key: "redeem_min_points", label: "Redeem minimum", suffix: "point" },
+      { key: "redeem_points_per_taka", label: "Redeem — ৳1-er jonno", suffix: "point" }
+    ];
+    const byKey = {};
+    rows.forEach(function (r) { byKey[r.key] = Number(r.value); });
+    list.innerHTML = "";
+    const inputs = {};
+    FIELDS.forEach(function (f) {
+      const row = el("div", "panel");
+      row.style.boxShadow = "none";
+      const lab = el("label", "", f.label);
+      lab.style.display = "block";
+      lab.style.fontWeight = "700";
+      lab.style.marginBottom = "6px";
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = "1";
+      inp.step = "1";
+      inp.value = String(byKey[f.key] != null ? byKey[f.key] : "");
+      inp.style.cssText = "width:140px;padding:10px 12px;border:1.5px solid #E8DEDD;border-radius:12px;font:inherit;font-size:15px;font-weight:800";
+      inputs[f.key] = inp;
+      row.append(lab, inp, el("span", "tiny", " " + f.suffix));
+      list.appendChild(row);
+    });
+    const fixed = el("div", "panel");
+    fixed.style.boxShadow = "none";
+    fixed.innerHTML = "<b>Exam:</b> joto percent, toto point (100% = 100 point) — eta fixed niyom, bodlano jay na.<br><b>Ranking gift:</b> Top-3 gift-er point (50 / 100) gift option-e fixed.";
+    list.appendChild(fixed);
+    const save = el("button", "btn", "Save Point Value");
+    save.type = "button";
+    save.style.marginTop = "12px";
+    save.addEventListener("click", async function () {
+      const vals = {};
+      for (const f of FIELDS) {
+        const v = Math.floor(Number(inputs[f.key].value) || 0);
+        if (v <= 0) { notify(f.label + " — 1 ba tar beshi point dao.", "err"); return; }
+        vals[f.key] = v;
+      }
+      save.disabled = true;
+      try {
+        const upserts = Object.keys(vals).map(function (k) { return { key: k, value: vals[k] }; });
+        const res = await db().from("cma_point_settings").upsert(upserts, { onConflict: "key" });
+        if (res.error) throw res.error;
+        if (window.CMAPoints && window.CMAPoints.refreshSettings) await window.CMAPoints.refreshSettings();
+        notify("Point value save hoyeche — notun value ekhon theke kaj korbe.", "ok");
+      } catch (e) {
+        notify("Save kora jayni: " + (e.message || e), "err");
+      }
+      save.disabled = false;
+    });
+    list.appendChild(save);
+  }
+
+  // ---------- Point Exchange: redeem request approve / cancel ----------
+  // Point Management-er 1st tab theke call hoy (host = tab-er body).
+  async function renderPointExchange(host) {
     let filter = "all";
     async function load() {
       host.innerHTML = "";
@@ -1558,7 +1664,7 @@
       subTile("banners", openBanners, "▧", "Banner Management", "Homepage banner upload, sorting, delete"),
       subTile("teachers", openTeachers, "♙", "Teachers", "Homepage ও Teachers page"),
       subTile("notifications", openNotifications, "", "Notifications", "Phone e push notification pathao"),
-      subTile("point-exchange", openPointExchange, "৳", "Point Exchange", "Point redeem request approve / cancel koro"),
+      subTile("point-management", openPointManagement, "৳", "Point Management", "Point Exchange o Point Value — kun section-e koto point"),
       subTile("gift-management", openGiftManagement, "✦", "Gift Management", "Ranking Top-3 gift claim — story video, banner profile"),
       subTile("course-management", openCourseManagement, "▣", "Course Management", "SSC, HSC, Admission — Value o Entry code"),
       subTile("permissions", openPermissions, "✓", "Permission", "Admin ও Creator যোগ করো"),
@@ -2460,7 +2566,7 @@
     if(key==="guides")openGuides();
     if(key==="permissions")openPermissions();
     if(key==="notifications")openNotifications();
-    if(key==="point-exchange")openPointExchange();
+    if(key==="point-management"||key==="point-exchange")openPointManagement();
     if(key==="gift-management")openGiftManagement();
     if(key==="course-management")openCourseManagement();
   });
@@ -2483,7 +2589,7 @@
     if(key==="guides")openGuides();
     if(key==="permissions")openPermissions();
     if(key==="notifications")openNotifications();
-    if(key==="point-exchange")openPointExchange();
+    if(key==="point-management"||key==="point-exchange")openPointManagement();
     if(key==="gift-management")openGiftManagement();
     if(key==="course-management")openCourseManagement();
   });

@@ -769,6 +769,10 @@
           if (CP && CP.isClaimed) CP.isClaimed("video", "free:" + v.id).then(function (claimed) {
             if (claimed) { const l = giftHost.querySelector(".fc-gift-locked"); if (l) l.remove(); }
           }).catch(function () {});
+          // Locked pill-er "100 point" label-tao Point Value theke ashe
+          if (CP && CP.getSetting) CP.getSetting("video_points", 100).then(function (pts) {
+            const sp = locked.querySelector("span"); if (sp) sp.textContent = pts + " point";
+          }).catch(function () {});
         });
       }
       if (v.teacher_name) w.appendChild(teacherBox(v.teacher_name, v.teacher_photo_url));
