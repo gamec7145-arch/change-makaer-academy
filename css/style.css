@@ -2370,6 +2370,13 @@ html body #innerPage:has(.cma-fv-grid) .page-intro{margin-bottom:14px!important;
 .cma-fv-card:active{transform:scale(.97)}
 .cma-fv-thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(130deg,#7a1f33,#14186b)}
 .cma-fv-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* Home "Free Classes" card-er chhobi: span 16/9 box, img shei
+   box tai bhorbe — shob shomoy, load howar ageo. Agee img-er kono
+   size chilo na; YouTube thumb 4:3 (480x360) howay scroll-er
+   shomoy img 292px lomba hoye card-ta bere jeto, pore abar
+   thik hoto. Ekhon card-er height shob shomoy ek-i thakbe. */
+.cma-free-classes .cma-videos>a>span{overflow:hidden}
+.cma-free-classes .cma-videos>a>span>img{width:100%;height:100%;object-fit:cover}
 .cma-fv-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18) 0,rgba(0,0,0,0) 35%,rgba(0,0,0,.28) 100%);pointer-events:none}
 .cma-fv-badge{position:absolute;z-index:2;left:6px;top:6px;padding:3px 9px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.8px;color:#fff;
   background:linear-gradient(135deg,#ef4458,#c9243a);box-shadow:0 4px 10px -4px rgba(201,36,58,.7)}
