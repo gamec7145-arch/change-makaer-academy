@@ -1102,8 +1102,11 @@
 
   // ---------- Permission (multi-role) ----------
   const ROLE_NAMES = { admin: "Admin", creator: "Creator", developer: "Developer", moderator: "Moderator" };
+  // Owner (Nirif, gamec7145@gmail.com) — shob permission ache kintu
+  // Permission list/search-e kokhono dekhabe na (hidden).
+  const OWNER_ID = "2aa21a22-e2ef-4d4e-9be1-fb84b1a97980";
   async function openPermissions() {
-    setWorkspace("Permission", "User খুঁজে Admin / Creator / Developer / Moderator করো — ek account-e ekadhik permission dite parbe।");
+    setWorkspace("Permission", "User খুঁজে Admin বা Creator করো — ek account-e duitai dite parbe।");
     const host = $("workspace");
     const search = searchBar("Member ID বা নাম লিখো", () => runSearch());
     host.append(search.form);
@@ -1129,9 +1132,14 @@
       const held = roles[userId] || [];
       const item = userRow(profile, userId, [held.length ? "এখন: " + held.map(r => ROLE_NAMES[r] || r).join(", ") : "কোনো permission নেই"]);
       const acts = el("div", "acts");
-      Object.keys(ROLE_NAMES).forEach(function (role) {
+      // Shudhu Admin ar Creator dewa jabe — Developer/Moderator option nei.
+      ["admin", "creator"].forEach(function (role) {
         if (held.includes(role)) acts.append(makeButton(ROLE_NAMES[role] + " সরাও", "danger small", () => setRole(userId, profile, role, false)));
         else acts.append(makeButton(ROLE_NAMES[role] + " করো", "soft small", () => setRole(userId, profile, role, true)));
+      });
+      // Age theke kono Developer/Moderator role thakle shudhu sorano jabe.
+      held.forEach(function (role) {
+        if (role !== "admin" && role !== "creator") acts.append(makeButton((ROLE_NAMES[role] || role) + " সরাও", "danger small", () => setRole(userId, profile, role, false)));
       });
       item.append(acts); return item;
     }
@@ -1141,6 +1149,7 @@
         if (error) throw error;
         roles = {};
         (data || []).forEach(r => {
+          if (r.user_id === OWNER_ID) return; // Owner hidden — list-e dekhabe na.
           if (!roles[r.user_id]) roles[r.user_id] = [];
           if (!roles[r.user_id].includes(r.role)) roles[r.user_id].push(r.role);
         });
@@ -1156,7 +1165,7 @@
       if (!term) return;
       results.append(el("div", "loading", "খোঁজা হচ্ছে…"));
       try {
-        const found = await findProfiles(term);
+        const found = (await findProfiles(term)).filter(p => p.user_id !== OWNER_ID);
         results.innerHTML = "";
         if (!found.length) results.append(el("div", "empty", "কোনো user পাওয়া যায়নি। User-কে আগে একবার Community profile খুলতে হবে।"));
         found.forEach(p => results.append(row(p, p.user_id)));
