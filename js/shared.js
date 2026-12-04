@@ -874,3 +874,60 @@ window.onlineExamPosts = [
  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
  else init();
 })();
+
+// ==================================================
+// ACTIVE TRACKING HEARTBEAT (app-wide)
+// ==================================================
+// Facebook/Messenger-er moto "Active X ago" dekhate prottek
+// user-er shesh active shomoy (last_seen) dorkar. App-r
+// jekono page khula thaklei (Home, Course, Community — shob)
+// 60s por por nijer cma_community_profiles.last_seen update
+// hoy; tab lukano thakle lekha hoy na, jate "active" shotti
+// thake. Supabase client (window.cmaSupabase) deri-te ashle
+// boot retry kore. Login na thakle kichu kore na.
+(function cmaActiveHeartbeat() {
+  let started = false;
+  let myId = null;
+
+  function tick() {
+    try {
+      const sb = window.cmaSupabase;
+      if (!sb || !myId) return;
+      if (document.visibilityState !== "visible") return;
+      sb.from("cma_community_profiles")
+        .update({ last_seen: new Date().toISOString() })
+        .eq("user_id", myId)
+        .then(function () {}, function () {});
+    } catch (e) {}
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    tick();
+    setInterval(tick, 60000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) tick();
+    });
+  }
+
+  function boot() {
+    try {
+      const sb = window.cmaSupabase;
+      if (!sb || !sb.auth) {
+        setTimeout(boot, 5000);
+        return;
+      }
+      sb.auth.getUser().then(function (res) {
+        const u = res && res.data && res.data.user;
+        if (u && u.id) {
+          myId = u.id;
+          start();
+        }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  if (document.readyState === "complete") setTimeout(boot, 2000);
+  else window.addEventListener("load", function () { setTimeout(boot, 2000); });
+})();

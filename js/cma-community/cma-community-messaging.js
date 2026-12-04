@@ -109,6 +109,7 @@
 
   let presenceChannel = null;
   let onlineSet = new Set();
+  let lastSeenById = {}; // user_id -> last_seen (Active X ago-r jonno)
 
   let channelReady = false;
   let peerTyping = false;
@@ -218,6 +219,32 @@
 
   function isOnline(userId) {
     return !!userId && onlineSet.has(userId);
+  }
+
+  // Active status text, Facebook/Messenger-er moto:
+  // online hole "Active now", offline hole shesh active shomoy
+  // ("Active 2 hours ago" / short-e "Active 2h ago"). last_seen
+  // na thakle "Offline" — andaje kichu dekhano hobe na.
+  function presenceText(userId, short) {
+    if (!userId) return "";
+
+    if (isOnline(userId)) return "Active now";
+
+    const seen = lastSeenById[userId];
+    if (!seen) return "Offline";
+
+    if (short) {
+      const t = timeAgo(seen);
+      if (t === "Just now") return "Active now";
+      if (/m$|h$/.test(t)) return "Active " + t + " ago";
+      return "Active " + t;
+    }
+
+    const rel = (Core && typeof Core.formatRelativeTime === "function")
+      ? Core.formatRelativeTime(seen)
+      : timeAgo(seen);
+    if (!rel) return "Offline";
+    return "Active " + (rel === "Just now" ? "just now" : rel);
   }
 
   /* ---------- Icons (SVG) ---------- */
@@ -487,6 +514,17 @@
       }
 
       .cma-msg-presence.on {
+        color:var(--cma-accl);
+      }
+
+      .cma-msg-active {
+        font-size:11px;
+        color:var(--cma-muted);
+        margin-top:3px;
+        white-space:nowrap;
+      }
+
+      .cma-msg-active.on {
         color:var(--cma-accl);
       }
 
@@ -1496,7 +1534,7 @@
       .cma-msg-avatar-wrap.on { border-color:var(--cma-accl); }
       .cma-msg-avatar-wrap .cma-msg-avatar { width:48px; height:48px; display:flex; }
       .cma-chat-person .cma-msg-avatar-wrap .cma-msg-avatar { width:36px; height:36px; font-size:16px; }
-      .cma-msg-dot, .cma-msg-presence, .cma-chat-status { display:none !important; }
+      .cma-msg-dot, .cma-msg-presence { display:none !important; }
 
       .cma-chat-page { background:var(--cma-pop); }
       .cma-chat-page > header {
@@ -1638,7 +1676,9 @@
       });
   }
 
-  function refreshPresenceUI() {
+  // Shob [data-presence-user] node-r ring/text update kore:
+  // avatar ring (.on), chat header status + inbox-er active line.
+  function updatePresenceNodes() {
     const el = root();
     if (!el) return;
 
@@ -1650,12 +1690,23 @@
         node.classList.toggle("on", online);
       } else {
         node.classList.toggle("on", online);
-        node.textContent = online ? "Online" : "Offline";
+        node.textContent = presenceText(
+          node.dataset.presenceUser,
+          node.dataset.presenceFormat === "short"
+        );
       }
     });
+  }
+
+  function refreshPresenceUI() {
+    updatePresenceNodes();
 
     if (activeConversation) markDeliveredForMe();
   }
+
+  // "Active 17m ago" jeno purono na hoye jay — 60s por por
+  // presence text-gulo nutun kore hisheb koro (ring-e hat dio na).
+  setInterval(updatePresenceNodes, 60000);
 
   /* ---------- Data ---------- */
 
@@ -1666,7 +1717,7 @@
 
     const { data, error } = await db
       .from("cma_community_profiles")
-      .select("user_id,full_name,avatar_url")
+      .select("user_id,full_name,avatar_url,last_seen")
       .in("user_id", unique);
 
     if (error) throw error;
@@ -1675,6 +1726,9 @@
 
     (data || []).forEach(profile => {
       map[profile.user_id] = profile;
+      if (profile.last_seen) {
+        lastSeenById[profile.user_id] = profile.last_seen;
+      }
     });
 
     return map;
@@ -1954,6 +2008,9 @@
                     <div class="cma-msg-time">
                       ${esc(timeAgo(item.lastTime))}
                     </div>
+                    <div class="cma-msg-active ${isOnline(item.userId) ? "on" : ""}"
+                      data-presence-user="${esc(item.userId)}"
+                      data-presence-format="short">${presenceText(item.userId, true)}</div>
                     ${item.unread
                       ? `<div class="cma-msg-unread">${item.unread > 99 ? "99+" : item.unread}</div>`
                       : ""}
@@ -2307,6 +2364,8 @@
                 <div class="cma-chat-person-name" id="cmaChatName">
                   ${esc(displayName(item))}
                 </div>
+                <div class="cma-chat-status ${isOnline(item.userId) ? "on" : ""}"
+                  data-presence-user="${esc(item.userId)}">${presenceText(item.userId)}</div>
               </div>
             </div>
 

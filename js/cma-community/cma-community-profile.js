@@ -203,6 +203,39 @@
         pointer-events: none;
       }
 
+      /* Active badge: profile pic-er kunay — online hole shobuj
+         dot, offline hole dhushor pill-e shesh active shomoy
+         (2h / 17m), Facebook-er moto. */
+      .cma-profile-active {
+        position: absolute;
+        left: 90px;
+        bottom: -30px;
+        z-index: 21;
+        transform: translate(-50%, 50%);
+        min-width: 24px;
+        height: 22px;
+        padding: 0 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        border: 2px solid var(--cma-bg);
+        background: #8A94A3;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1;
+        pointer-events: none;
+      }
+
+      .cma-profile-active.on {
+        background: #22C55E;
+        min-width: 14px;
+        width: 14px;
+        height: 14px;
+        padding: 0;
+      }
+
       .cma-photo-sheet {
         position: fixed;
         inset: 0;
@@ -650,6 +683,45 @@
     `;
   }
 
+  // Shesh active shomoy, choto kore: 1m / 17m / 2h / 3d.
+  function shortAgo(value) {
+    if (!value) return "";
+    const s = Math.max(
+      0,
+      Math.floor((Date.now() - new Date(value).getTime()) / 1000)
+    );
+    if (s < 90) return "1m";
+    if (s < 3600) return Math.floor(s / 60) + "m";
+    if (s < 86400) return Math.floor(s / 3600) + "h";
+    return Math.floor(s / 86400) + "d";
+  }
+
+  // Profile badge live update: keu online ele shobuj dot,
+  // offline gele dhushor pill + shomoy; 60s por por "17m"→"18m".
+  function updateProfileBadge() {
+    const badge = document.querySelector(
+      ".cma-profile-active[data-presence-user]"
+    );
+    if (!badge || typeof Core.isUserOnline !== "function") return;
+
+    const online = Core.isUserOnline(badge.dataset.presenceUser);
+    badge.classList.toggle("on", online);
+
+    if (online) {
+      badge.textContent = "";
+      badge.style.display = "";
+    } else {
+      const t = shortAgo(badge.dataset.lastSeen);
+      badge.textContent = t;
+      badge.style.display = t ? "" : "none";
+    }
+  }
+
+  if (typeof Core.onPresenceChange === "function") {
+    Core.onPresenceChange(updateProfileBadge);
+  }
+  setInterval(updateProfileBadge, 60000);
+
   function renderProfileContent(user, isOwnProfile) {
     const metadata = getMetadata(user);
     const fullName = metadata.full_name || "Community Member";
@@ -663,6 +735,16 @@
     const memberId = user.id
       ? String(user.id).slice(0, 8).toUpperCase()
       : "MEMBER";
+
+    // Profile pic-er kunar badge: online hole shobuj dot,
+    // offline hole shesh active shomoy (2h / 17m).
+    const lastSeen = metadata.last_seen || "";
+    const profileOnline =
+      typeof Core.isUserOnline === "function" &&
+      !!user.id &&
+      Core.isUserOnline(user.id);
+    const badgeText = profileOnline ? "" : shortAgo(lastSeen);
+    const showBadge = profileOnline || !!badgeText;
 
     const mobilePublic = metadata.mobile_number_is_public === true;
     const addressPublic = metadata.address_is_public === true;
@@ -710,6 +792,12 @@
         : `<span>${escape(fullName.charAt(0).toUpperCase())}</span>`
     }
   </div>
+
+  ${showBadge ? `
+  <span class="cma-profile-active${profileOnline ? " on" : ""}"
+    data-presence-user="${escape(user.id)}"
+    data-last-seen="${escape(lastSeen)}">${profileOnline ? "" : escape(badgeText)}</span>
+  ` : ""}
 
 </div>
 
@@ -1312,6 +1400,7 @@
         institution,
         avatar_url,
         cover_url,
+        last_seen,
         mobile_number_is_public,
         address_is_public
       `)
@@ -1333,6 +1422,7 @@
         institution: profile.institution || "",
         avatar_url: profile.avatar_url || "",
         cover_url: profile.cover_url || "",
+        last_seen: profile.last_seen || "",
 
         mobile_number_is_public:
           profile.mobile_number_is_public === true,
