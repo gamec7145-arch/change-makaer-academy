@@ -50,8 +50,8 @@ BEGIN
     WHERE username IS NULL
     ORDER BY user_id
   LOOP
-    v_base := lower(
-      regexp_replace(COALESCE(r.full_name, ''), '[^a-z0-9]+', '_', 'g')
+    v_base := regexp_replace(
+      lower(COALESCE(r.full_name, '')), '[^a-z0-9]+', '_', 'g'
     );
     v_base := regexp_replace(v_base, '^_+|_+$', '', 'g');
 
