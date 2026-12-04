@@ -76,9 +76,15 @@
     // Sign-up form-er Date of Birth (YYYY-MM-DD).
     const dob = String(metadata.date_of_birth || "").trim();
 
+    // Sign-up-e neowa @username.
+    const username = String(metadata.username || "")
+      .trim()
+      .toLowerCase();
+
     return {
       full_name: String(fullName).trim(),
       avatar_url: String(avatarURL).trim(),
+      username: username,
       date_of_birth: dob
     };
   }
@@ -111,7 +117,7 @@
       const { data: existing, error: readError } = await db
         .from("cma_community_profiles")
         .select(
-          "user_id,full_name,short_description,institution,avatar_url,date_of_birth"
+          "user_id,full_name,short_description,institution,avatar_url,username,date_of_birth"
         )
         .eq("user_id", user.id)
         .maybeSingle();
@@ -166,6 +172,10 @@
       const profileData = {
         user_id: user.id,
         full_name: fullName,
+        username:
+          metadata.username ||
+          existing?.username ||
+          null,
 
         // Preserve existing profile information.
         short_description:
@@ -179,9 +189,11 @@
         updated_at: new Date().toISOString()
       };
 
-      // DOB column ekhono toiri na hole (SQL run hoy nai) upsert
-      // fail korbe — tokhon DOB chara abar cheshta koro, jate
-      // profile sync na theme. SQL run howar por DOB-o jabe.
+      // DOB ba username column ekhono toiri na hole (SQL run hoy
+      // nai) upsert fail korbe — tokhon oi column chara abar
+      // cheshta koro, jate profile sync na theme. Username
+      // arekjon niye nile (unique violation) sheshe random
+      // number jure abar cheshta koro.
       let saveError = null;
       const upsertRes = await db
         .from("cma_community_profiles")
@@ -189,15 +201,37 @@
           onConflict: "user_id"
         });
       saveError = upsertRes.error;
-      if (saveError && /date_of_birth|column does not exist|42703/i.test(saveError.message || "")) {
-        const withoutDob = { ...profileData };
-        delete withoutDob.date_of_birth;
-        const retryRes = await db
-          .from("cma_community_profiles")
-          .upsert(withoutDob, {
-            onConflict: "user_id"
-          });
-        saveError = retryRes.error;
+      if (saveError) {
+        const msg = saveError.message || "";
+        const retryData = { ...profileData };
+        let canRetry = false;
+
+        if (/column does not exist|42703/i.test(msg)) {
+          delete retryData.date_of_birth;
+          delete retryData.username;
+          canRetry = true;
+        }
+
+        if (
+          /duplicate key|23505/i.test(msg) &&
+          retryData.username
+        ) {
+          retryData.username = (
+            retryData.username +
+            "_" +
+            Math.floor(1000 + Math.random() * 9000)
+          ).slice(0, 30);
+          canRetry = true;
+        }
+
+        if (canRetry) {
+          const retryRes = await db
+            .from("cma_community_profiles")
+            .upsert(retryData, {
+              onConflict: "user_id"
+            });
+          saveError = retryRes.error;
+        }
       }
 
       if (saveError) throw saveError;

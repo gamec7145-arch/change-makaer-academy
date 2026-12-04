@@ -187,7 +187,7 @@
             const { data, error } = await db
                 .from("cma_community_profiles")
                 .select(
-                    "user_id, full_name, short_description, institution, avatar_url"
+                    "user_id, full_name, short_description, institution, avatar_url, username"
                 )
                 .in("user_id", uniqueIds);
 
@@ -210,6 +210,7 @@
         if (profile) {
             return {
                 author_name: profile.full_name || "Community Member",
+                author_username: profile.username || "",
                 avatar_url: profile.avatar_url || "",
                 user_id: userId
             };
@@ -218,6 +219,7 @@
         if (currentUser?.id === userId) {
             return {
                 author_name: getDisplayName(currentUser),
+                author_username: "",
                 avatar_url: getAvatar(currentUser),
                 user_id: userId
             };
@@ -225,6 +227,7 @@
 
         return {
             author_name: "Community Member",
+            author_username: "",
             avatar_url: "",
             user_id: userId
         };

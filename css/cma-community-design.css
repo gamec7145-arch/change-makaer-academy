@@ -529,6 +529,46 @@ body.community-active #pageContent {
   font-size: 10px;
 }
 
+/* @username — post/comment/preview/who-reacted; tap korle profile-e jay. */
+.cma-post-user {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cma-cc-user {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+  flex-shrink: 1;
+}
+
+.cma-who-user {
+  color: var(--cma-muted);
+  font-size: 12px;
+}
+
+.cma-cp-user {
+  color: var(--cma-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .cma-post-badge {
   display: inline-block;
   margin-left: 6px;

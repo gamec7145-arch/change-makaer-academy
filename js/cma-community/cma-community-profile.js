@@ -739,6 +739,7 @@
     // Profile pic-er kunar badge: online hole shobuj dot,
     // offline hole shesh active shomoy (2h / 17m).
     const lastSeen = metadata.last_seen || "";
+    const username = metadata.username || "";
     const profileOnline =
       typeof Core.isUserOnline === "function" &&
       !!user.id &&
@@ -816,7 +817,7 @@
           <div>
             <div class="cma-profile-name">${escape(fullName)}</div>
             <div class="cma-profile-id">
-              Member ID: ${escape(memberId)}
+              ${username ? `@${escape(username)}` : `Member ID: ${escape(memberId)}`}
             </div>
             ${
               description
@@ -1400,6 +1401,7 @@
         institution,
         avatar_url,
         cover_url,
+        username,
         last_seen,
         mobile_number_is_public,
         address_is_public
@@ -1422,6 +1424,7 @@
         institution: profile.institution || "",
         avatar_url: profile.avatar_url || "",
         cover_url: profile.cover_url || "",
+        username: profile.username || "",
         last_seen: profile.last_seen || "",
 
         mobile_number_is_public:

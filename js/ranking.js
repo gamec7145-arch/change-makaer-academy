@@ -25,6 +25,29 @@
   var ANON_KEY = "sb_publishable_5PuGPLVHz9J6oy5aKdgnYg_hsJDg6T8";
   var FN_URL = SUPABASE_URL + "/functions/v1/ranking";
 
+  // @username cache (user_id -> username) — Ranking-e "ID: XXXX"-er
+  // bodle @username dekhano hoy; na thakle ager ID-i thakbe.
+  var usernameById = {};
+
+  function idLabel(entry) {
+    var u = entry && usernameById[entry.user_id];
+    return u ? "@" + u : "ID: " + (entry ? entry.memberId : "");
+  }
+
+  async function loadUsernames(ids) {
+    try {
+      var sb = window.cmaSupabase;
+      if (!sb || !ids || !ids.length) return;
+      var res = await sb
+        .from("cma_community_profiles")
+        .select("user_id,username")
+        .in("user_id", ids);
+      (res.data || []).forEach(function (p) {
+        if (p.username) usernameById[p.user_id] = p.username;
+      });
+    } catch (e) {}
+  }
+
   // Class-wise subject (Bengali nam) — admin-er CLASS_SUBJECTS
   // thekei neowa. "11" mane একাদশ–দ্বাদশ (Class 12-o eikhanei).
   var CLASS_SUBJECTS = {
@@ -238,6 +261,8 @@
       var top = list.slice(0, 3);
       var rest = list.slice(3);
 
+      await loadUsernames(list.map(function (e) { return e.user_id; }));
+
       if (top.length) {
         var podium = el("div", "rk-podium");
         // Bam-e 2, majhkhane 1, dan-e 3
@@ -259,7 +284,7 @@
           card.append(el("span", "rk-rank", String(entry.rank)));
           card.append(avatarNode(entry));
           card.append(el("div", "rk-name", entry.name));
-          card.append(el("div", "rk-id", "ID: " + entry.memberId));
+          card.append(el("div", "rk-id", idLabel(entry)));
           var pt = el("div", "rk-point", pointText(entry.point));
           pt.append(el("small", "", "পয়েন্ট"));
           card.append(pt);
@@ -284,7 +309,7 @@
           row.append(avatarNode(entry));
           var body = el("div", "rk-row-body");
           body.append(el("div", "rk-name", entry.name));
-          body.append(el("div", "rk-id", "ID: " + entry.memberId));
+          body.append(el("div", "rk-id", idLabel(entry)));
           row.append(body);
           var pt = el("div", "rk-row-point");
           pt.append(el("b", "", pointText(entry.point)));
@@ -331,7 +356,7 @@
     head.append(avatarNode(entry));
     var headBody = el("div", "");
     headBody.append(el("div", "rk-name", entry.name));
-    headBody.append(el("div", "rk-id", "ID: " + entry.memberId));
+    headBody.append(el("div", "rk-id", idLabel(entry)));
     head.append(headBody);
     card.append(head);
 

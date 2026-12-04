@@ -54,6 +54,13 @@
           margin-bottom: 22px;
         }
 
+        .cma-account-hint {
+          color: var(--muted, #69728A);
+          font-size: 12px;
+          margin: 6px 0 2px;
+          line-height: 1.5;
+        }
+
         .cma-account-wrap label {
           display: block;
           margin: 14px 0 7px;
@@ -201,12 +208,12 @@
         </div>
 
         <form id="cmaLoginForm">
-          <label for="cmaLoginEmail">Email Address</label>
+          <label for="cmaLoginUsername">Username</label>
           <input
-            id="cmaLoginEmail"
-            type="email"
-            placeholder="Enter your email"
-            autocomplete="email"
+            id="cmaLoginUsername"
+            type="text"
+            placeholder="nirif_khan"
+            autocomplete="username"
             required
           >
 
@@ -267,6 +274,20 @@
             maxlength="100"
             required
           >
+
+          <label for="cmaSignupUsername">Username</label>
+          <input
+            id="cmaSignupUsername"
+            type="text"
+            placeholder="nirif_khan"
+            autocomplete="username"
+            maxlength="30"
+            required
+          >
+          <div class="cma-account-hint">
+            @username — shudhu choto hater okkhor, shonkha ar _ (3-30 okkhor).
+            Ekbar nile ar keu nite parbe na.
+          </div>
 
           <label for="cmaSignupDob">Date of Birth</label>
           <input
@@ -340,14 +361,37 @@
       return;
     }
 
-    const email = document.getElementById("cmaLoginEmail").value.trim();
+    const loginId = document.getElementById("cmaLoginUsername").value.trim();
     const password = document.getElementById("cmaLoginPassword").value;
     const button = event.submitter;
+
+    if (!loginId) {
+      showMessage("Please enter your username.", "error");
+      return;
+    }
 
     button.disabled = true;
     button.textContent = "Please wait...";
 
     try {
+      // Login username + password diye. Supabase Auth-er bhitore
+      // email lage, tai username theke email RPC diye ber kora hoy.
+      // Keu email likhle (age theke jara email-e login korto) shetao
+      // cholbe — @ thakle sorasori email hishebe use hobe.
+      let email = loginId;
+      if (!loginId.includes("@")) {
+        const { data: foundEmail, error: lookupError } =
+          await supabaseClient.rpc("get_email_for_username", { p_username: loginId.toLowerCase() });
+        if (lookupError) throw new Error("Login kora jacche na — abar try koro.");
+        if (!foundEmail) {
+          showMessage("Ei username-e kono account pai nai. Username-ta check kore abar try koro.", "error");
+          button.disabled = false;
+          button.textContent = "Login";
+          return;
+        }
+        email = foundEmail;
+      }
+
       const { data, error } = await supabaseClient.auth.signInWithPassword({
         email,
         password
@@ -386,6 +430,7 @@
     }
 
     const fullName = document.getElementById("cmaSignupName").value.trim();
+    const username = document.getElementById("cmaSignupUsername").value.trim().toLowerCase();
     const dob = document.getElementById("cmaSignupDob").value;
     const email = document.getElementById("cmaSignupEmail").value.trim();
     const password = document.getElementById("cmaSignupPassword").value;
@@ -396,6 +441,24 @@
       showMessage("Please enter your full name.", "error");
       return;
     }
+
+    // Username: choto hater okkhor diye shuru, shudhu a-z, 0-9, _ ; 3-30.
+    if (!/^[a-z][a-z0-9_]{2,29}$/.test(username)) {
+      showMessage("Username-ta thik na — choto hater okkhor diye shuru koro, shudhu a-z, 0-9 ar _ use koro (3-30 okkhor).", "error");
+      return;
+    }
+
+    // Username khali ache kina — RPC na thakle (SQL ekhono run hoy
+    // nai) check skip kore egiye jao; UNIQUE constraint-i shesh
+    // pahara, ar profile sync-e na mille number jora hobe.
+    try {
+      const { data: available, error: availError } =
+        await supabaseClient.rpc("check_username_available", { p_username: username });
+      if (!availError && available === false) {
+        showMessage("Ei username-ta already newa hoye gese. Arekta try koro.", "error");
+        return;
+      }
+    } catch (e) {}
 
     // Date of Birth: valid date hote hobe, future-e na, 1900-er age na.
     if (!dob) {
@@ -424,6 +487,7 @@
         options: {
           data: {
             full_name: fullName,
+            username: username,
             date_of_birth: dob
           }
         }

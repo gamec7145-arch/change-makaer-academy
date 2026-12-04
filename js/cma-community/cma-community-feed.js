@@ -506,6 +506,7 @@
                 "";
 
             const author = Core.escapeHTML(authorName);
+            const authorUsername = Core.escapeHTML(item.author_username || "");
             const caption = Core.escapeHTML(postContent);
 
             const time = Core.escapeHTML(
@@ -570,6 +571,14 @@
                                 text-align:left;">
                                 <strong>${author}</strong>
                             </button>
+                            ${authorUsername ? `
+                            <button
+                                type="button"
+                                data-cma-open-profile="${authorId}"
+                                class="cma-post-user"
+                                aria-label="Open ${author}'s profile">
+                                @${authorUsername}
+                            </button>` : ""}
 
                             <span>${time}</span>
                         </div>
@@ -1108,7 +1117,7 @@
                 if (userIds.length) {
                     const { data: rows } = await db
                         .from("cma_community_profiles")
-                        .select("user_id,full_name,avatar_url")
+                        .select("user_id,full_name,avatar_url,username")
                         .in("user_id", userIds);
 
                     (rows || []).forEach(p => { profiles[p.user_id] = p; });
@@ -1117,6 +1126,7 @@
                 list.innerHTML = data.map(r => {
                     const p = profiles[r.user_id] || {};
                     const name = Core.escapeHTML(p.full_name || "Community Member");
+                    const username = Core.escapeHTML(p.username || "");
                     const avatar = Core.safeImageURL(p.avatar_url);
                     const emoji = REACTION_EMOJI[r.reaction_type] || "👍";
 
@@ -1126,6 +1136,7 @@
                                 ? `<img src="${avatar}" alt="" class="cma-who-avatar">`
                                 : `<div class="cma-who-avatar cma-who-avatar--empty"></div>`}
                             <span class="cma-who-name">${name}</span>
+                            ${username ? `<span class="cma-who-user">@${username}</span>` : ""}
                             <span class="cma-who-emoji">${emoji}</span>
                         </div>
                     `;
@@ -1197,7 +1208,7 @@
                     const { data: profileRows, error: profileError } =
                         await db
                             .from("cma_community_profiles")
-                            .select("user_id,full_name,avatar_url")
+                            .select("user_id,full_name,avatar_url,username")
                             .in("user_id", userIds);
 
                     if (!profileError) {
@@ -1210,6 +1221,9 @@
                 preview.innerHTML = data.reverse().map(comment => {
                     const name = Core.escapeHTML(
                         profiles[comment.user_id]?.full_name || "Member"
+                    );
+                    const username = Core.escapeHTML(
+                        profiles[comment.user_id]?.username || ""
                     );
 
                     const content = Core.escapeHTML(
@@ -1228,6 +1242,7 @@
                             ${avatarHTML}
                             <div class="cma-cp-bubble">
                                 <strong>${name}</strong>
+                                ${username ? `<span class="cma-cp-user">@${username}</span>` : ""}
                                 <span>${content}</span>
                             </div>
                         </div>
@@ -1701,7 +1716,7 @@
                     const { data: profileRows, error: profileError } =
                         await db
                             .from("cma_community_profiles")
-                            .select("user_id,full_name,avatar_url")
+                            .select("user_id,full_name,avatar_url,username")
                             .in("user_id", userIds);
 
                     if (profileError) {
@@ -1725,6 +1740,7 @@
                         ...item,
                         author_name:
                             profile.full_name || "Community Member",
+                        author_username: profile.username || "",
                         avatar_url: profile.avatar_url || "",
                         children: []
                     });
@@ -1816,6 +1832,10 @@
                         comment.author_name
                     );
 
+                    const authorUsername = Core.escapeHTML(
+                        comment.author_username || ""
+                    );
+
                     const content = Core.escapeHTML(
                         comment.content || ""
                     );
@@ -1884,6 +1904,13 @@
                                         class="cma-cc-name">
                                         ${author}
                                     </button>
+                                    ${authorUsername ? `
+                                    <button type="button"
+                                        data-cma-open-profile="${authorId}"
+                                        class="cma-cc-user"
+                                        aria-label="Open ${author}'s profile">
+                                        @${authorUsername}
+                                    </button>` : ""}
                                     <span class="cma-cc-time">${Core.escapeHTML(createdTime)}${updatedTime ? ` • Edited ${Core.escapeHTML(updatedTime)}` : ""}</span>
                                 </div>
 
