@@ -1921,13 +1921,6 @@
             <span class="cma-green">Community</span>
           </a>
         </header>
-        <header class="cma-msg-header">
-          <button class="cma-msg-back"
-            data-msg-action="home"
-            aria-label="Back">${ico("back", 26)}</button>
-          <div class="cma-msg-title">Messages</div>
-        </header>
-
         <div class="cma-msg-search">
           <input type="search"
             id="cmaMsgSearch"
@@ -3542,16 +3535,28 @@
     const user = await getUser();
     if (!user) return;
 
-    const { error } = await db
+    const { data: deleted, error } = await db
       .from("cma_conversation_participants")
       .delete()
       .eq("conversation_id", conversationId)
-      .eq("user_id", user.id);
+      .eq("user_id", user.id)
+      .select("conversation_id");
 
     if (error) {
       notify(
         "Could not delete conversation: " +
         (error.message || "unknown error"),
+        "error"
+      );
+      return;
+    }
+
+    // RLS-blocked delete kono error dey na, 0 row muche — tai
+    // asole row muchse kina check koro. Na muchle fake delete
+    // dekhabe na (inbox theke chole giye back-e abar ashto).
+    if (!deleted || !deleted.length) {
+      notify(
+        "Could not delete conversation. Please try again.",
         "error"
       );
       return;
@@ -4723,12 +4728,6 @@
             <span class="cma-green">Community</span>
           </a>
         </header>
-        <header class="cma-msg-header">
-          <button class="cma-msg-back"
-            data-msg-action="home"
-            aria-label="Back">${ico("back", 26)}</button>
-          <div class="cma-msg-title">Messages</div>
-        </header>
         <div class="cma-msg-empty">Loading conversations...</div>
       </div>
     `;
@@ -4741,10 +4740,12 @@
 
       rootElement.innerHTML = `
         <div class="cma-msg-page">
-          <header class="cma-msg-header">
-            <button class="cma-msg-back"
-              data-msg-action="home">${ico("back", 26)}</button>
-            <div class="cma-msg-title">Messages</div>
+          <header class="cma-header cma-header--start">
+            <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+            <a href="?" class="cma-header-title" style="color:inherit;text-decoration:none;" aria-label="Back to main page">
+              <span>Change Maker</span>
+              <span class="cma-green">Community</span>
+            </a>
           </header>
           <div class="cma-msg-empty">
             Could not load conversations.
