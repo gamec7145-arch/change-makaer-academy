@@ -2941,7 +2941,7 @@
       }, 1000);
     } catch (error) {
       recorder = null;
-      notify("Please allow microphone permission.", "error");
+      notifyPermError(error, "Please allow microphone permission.", false);
     }
   }
 
@@ -3743,6 +3743,22 @@
       .subscribe();
   }
 
+  // Permission block hoye gele browser ar prompt dekhay na — tokhon
+  // user-ke settings theke Allow korte hoy. Tai deny hole clear
+  // instruction dekhau, shudhu "allow koro" na.
+  function notifyPermError(error, fallback, video) {
+    if (error && error.name === "NotAllowedError") {
+      notify(
+        video
+          ? "Microphone/camera is blocked for this site. Tap the lock icon in the address bar, go to Site settings, and allow Microphone and Camera — then try again."
+          : "Microphone is blocked for this site. Tap the lock icon in the address bar, go to Site settings, and allow Microphone — then try again.",
+        "error"
+      );
+    } else if (fallback) {
+      notify(fallback, "error");
+    }
+  }
+
   function getMedia(video) {
     if (!navigator.mediaDevices?.getUserMedia) {
       return Promise.reject(new Error("Calls need HTTPS and a supported browser."));
@@ -4042,7 +4058,7 @@
       // Profile fetch fail hole (call set hoy nai) stream-ta bondho koro.
       if (stream) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
       cleanupCall();
-      notify("Could not start the call. Please allow microphone/camera permission.", "error");
+      notifyPermError(error, "Could not start the call. Please allow microphone/camera permission.", true);
     }
   }
 
@@ -4057,7 +4073,7 @@
     } catch (error) {
       sendSignal(call.peerId, { kind: "decline", callId: call.id });
       cleanupCall();
-      notify("Please allow microphone/camera permission to answer calls.", "error");
+      notifyPermError(error, "Please allow microphone/camera permission to answer calls.", true);
       return;
     }
 
