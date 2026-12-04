@@ -18,6 +18,24 @@
 
     const db = Core.db;
 
+    // Facebook-style reactions: 6 emoji (post + comment — ek-i set).
+    const REACTION_TYPES = [
+        { type: "like", emoji: "👍", label: "Like" },
+        { type: "love", emoji: "❤️", label: "Love" },
+        { type: "haha", emoji: "😂", label: "Haha" },
+        { type: "wow", emoji: "😮", label: "Wow" },
+        { type: "sad", emoji: "😢", label: "Sad" },
+        { type: "angry", emoji: "😡", label: "Angry" }
+    ];
+
+    const REACTION_EMOJI = {};
+    REACTION_TYPES.forEach(r => { REACTION_EMOJI[r.type] = r.emoji; });
+
+    // Long-press (Like dhore rakha) picker-er jonno shared state.
+    let longPressTimer = null;
+    let longPressFired = false;
+    let suppressNextClick = false;
+
     const Icons = {
         home: `<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>`,
         profile: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`,
@@ -256,7 +274,8 @@
 
                 const button = event.target.closest(
                     "[data-cma-action], [data-cma-page], " +
-                    "[data-cma-post-menu], [data-reaction], " +
+                    "[data-cma-post-menu], [data-cma-like], " +
+                    "[data-cma-react-summary], " +
                     "[data-cma-comments], [data-cma-remove-photo]"
                 );
 
@@ -333,21 +352,76 @@
                     return;
                 }
 
-                if (button.dataset.reaction) {
-                    const postId = button.closest(
-                        "[data-post-id]"
-                    )?.dataset.postId;
+                if (button.dataset.cmaLike) {
+                    // Long-press-er por click ashle sheta ignore koro.
+                    if (suppressNextClick) {
+                        suppressNextClick = false;
+                        return;
+                    }
 
+                    // Choto tap = Like toggle (age like thakle sorbe,
+                    // onno react thakle like-e bodlabe, na thakle like hobe).
                     await this.toggleReaction(
-                        postId,
-                        button.dataset.reaction
+                        button.dataset.cmaLike,
+                        "like"
                     );
+                    return;
+                }
+
+                if (button.dataset.cmaReactSummary !== undefined) {
+                    const postId = button.dataset.cmaReactSummary;
+
+                    this.openWhoReacted("post", postId);
                     return;
                 }
 
                 if (button.dataset.cmaComments) {
                     this.openComments(button.dataset.cmaComments);
                     return;
+                }
+            });
+
+            // Long-press: Like dhore rakhle 6 emoji-r picker khulbe.
+            // (Post + comment — duitar Like button-ei kaj korbe.)
+            root.addEventListener("pointerdown", event => {
+                const likeBtn = event.target.closest(
+                    "[data-cma-like], [data-cma-clike]"
+                );
+
+                if (!likeBtn) return;
+
+                longPressFired = false;
+
+                clearTimeout(longPressTimer);
+
+                longPressTimer = setTimeout(() => {
+                    longPressFired = true;
+                    suppressNextClick = true;
+
+                    const kind = likeBtn.hasAttribute("data-cma-like")
+                        ? "post"
+                        : "comment";
+
+                    const targetId = kind === "post"
+                        ? likeBtn.dataset.cmaLike
+                        : likeBtn.dataset.cmaClike;
+
+                    this.openReactPicker(likeBtn, kind, targetId);
+                }, 500);
+            });
+
+            const cancelLongPress = () => {
+                clearTimeout(longPressTimer);
+            };
+
+            root.addEventListener("pointerup", cancelLongPress);
+            root.addEventListener("pointercancel", cancelLongPress);
+            root.addEventListener("pointerleave", cancelLongPress);
+
+            // Long-press-e phone-er context menu jeno na khole.
+            root.addEventListener("contextmenu", event => {
+                if (event.target.closest("[data-cma-like], [data-cma-clike]")) {
+                    event.preventDefault();
                 }
             });
         },
@@ -496,15 +570,14 @@
                             : ""
                     }
 
-                    <div class="cma-reactions">
-                        <button type="button" data-reaction="like"
-                            aria-pressed="false">👍</button>
-                        <button type="button" data-reaction="love"
-                            aria-pressed="false">❤️</button>
-                        <button type="button" data-reaction="haha"
-                            aria-pressed="false">😂</button>
-                        <button type="button" data-reaction="wow"
-                            aria-pressed="false">😮</button>
+                    <div class="cma-react-summary" data-cma-react-summary="${postId}"></div>
+
+                    <div class="cma-react-bar">
+                        <button type="button" class="cma-like-btn"
+                            data-cma-like="${postId}" aria-pressed="false">
+                            <span class="cma-like-emoji">👍</span>
+                            <span class="cma-like-label">Like</span>
+                        </button>
                     </div>
 
                     <div
@@ -529,7 +602,7 @@
             `;
 
             if (item.id) {
-                this.loadMyReaction(item.id);
+                this.loadPostReactions(item.id);
             }
 
             return cardHTML;
@@ -541,7 +614,7 @@
             const user = Core.getCurrentUser();
             if (!user) return;
 
-            const allowed = ["like", "love", "haha", "wow"];
+            const allowed = REACTION_TYPES.map(r => r.type);
             if (!allowed.includes(reactionType)) return;
 
             try {
@@ -562,7 +635,6 @@
                         .eq("user_id", user.id);
 
                     if (error) throw error;
-                    this.updateReactionUI(postId, null);
 
                 } else if (existing) {
                     const { error } = await db
@@ -572,7 +644,6 @@
                         .eq("user_id", user.id);
 
                     if (error) throw error;
-                    this.updateReactionUI(postId, reactionType);
 
                 } else {
                     const { error } = await db
@@ -584,8 +655,10 @@
                         });
 
                     if (error) throw error;
-                    this.updateReactionUI(postId, reactionType);
                 }
+
+                // Summary + Like button notun kore load koro.
+                await this.loadPostReactions(postId);
 
             } catch (error) {
                 console.error("Reaction error:", error);
@@ -596,56 +669,392 @@
             }
         },
 
-        updateReactionUI(postId, activeType) {
-            document.querySelectorAll("[data-post-id]").forEach(card => {
-                if (card.dataset.postId !== postId) return;
-
-                card.querySelectorAll("[data-reaction]").forEach(button => {
-                    const active =
-                        button.dataset.reaction === activeType;
-
-                    button.setAttribute(
-                        "aria-pressed",
-                        active ? "true" : "false"
-                    );
-
-                    button.style.opacity = active ? "1" : "";
-                    button.style.filter = active
-                        ? "brightness(1.2)"
-                        : "";
-                });
-            });
-        },
-
-        async loadMyReaction(postId) {
-            if (!postId) return;
+        async toggleCommentReaction(commentId, reactionType) {
+            if (!Core.requireLogin() || !commentId) return;
 
             const user = Core.getCurrentUser();
             if (!user) return;
 
+            const allowed = REACTION_TYPES.map(r => r.type);
+            if (!allowed.includes(reactionType)) return;
+
             try {
-                const { data, error } = await db
-                    .from("cma_community_reactions")
-                    .select("reaction_type")
-                    .eq("post_id", postId)
+                const { data: existing, error: readError } = await db
+                    .from("cma_community_comment_reactions")
+                    .select("id,reaction_type")
+                    .eq("comment_id", commentId)
                     .eq("user_id", user.id)
                     .maybeSingle();
 
-                if (error) throw error;
+                if (readError) throw readError;
 
-                this.updateReactionUI(
-                    postId,
-                    data?.reaction_type || null
-                );
+                if (existing && existing.reaction_type === reactionType) {
+                    const { error } = await db
+                        .from("cma_community_comment_reactions")
+                        .delete()
+                        .eq("id", existing.id)
+                        .eq("user_id", user.id);
+
+                    if (error) throw error;
+
+                } else if (existing) {
+                    const { error } = await db
+                        .from("cma_community_comment_reactions")
+                        .update({ reaction_type: reactionType })
+                        .eq("id", existing.id)
+                        .eq("user_id", user.id);
+
+                    if (error) throw error;
+
+                } else {
+                    const { error } = await db
+                        .from("cma_community_comment_reactions")
+                        .insert({
+                            comment_id: commentId,
+                            user_id: user.id,
+                            reaction_type: reactionType
+                        });
+
+                    if (error) throw error;
+                }
+
+                await this.loadCommentReactions(commentId);
 
             } catch (error) {
-                console.error("My reaction loading error:", error);
+                console.error("Comment reaction error:", error);
+                Core.showNotice(
+                    "Reaction দেওয়া যায়নি। আবার চেষ্টা করো।",
+                    "error"
+                );
             }
         },
 
-        async loadReactionCounts(postId) {
-            // Reaction counts are intentionally not displayed.
-            return;
+        // Ekta post-er shob reaction load kore Like button + summary boshao.
+        async loadPostReactions(postId) {
+            if (!postId) return;
+
+            try {
+                const { data, error } = await db
+                    .from("cma_community_reactions")
+                    .select("reaction_type,user_id")
+                    .eq("post_id", postId);
+
+                if (error) throw error;
+
+                this.updatePostReactionUI(postId, data || []);
+
+            } catch (error) {
+                console.error("Post reactions loading error:", error);
+            }
+        },
+
+        updatePostReactionUI(postId, rows) {
+            const myId = Core.getCurrentUser()?.id || null;
+            const mine = myId
+                ? rows.find(r => r.user_id === myId)
+                : null;
+
+            this.myPostReactions = this.myPostReactions || {};
+            this.myPostReactions[postId] = mine?.reaction_type || null;
+
+            const counts = {};
+            rows.forEach(r => {
+                counts[r.reaction_type] = (counts[r.reaction_type] || 0) + 1;
+            });
+
+            const total = rows.length;
+
+            // Top 3 emoji (beshi count age, soman hole fixed order).
+            const top = Object.entries(counts)
+                .sort((a, b) => {
+                    if (b[1] !== a[1]) return b[1] - a[1];
+                    return REACTION_TYPES.findIndex(r => r.type === a[0]) -
+                        REACTION_TYPES.findIndex(r => r.type === b[0]);
+                })
+                .slice(0, 3)
+                .map(([type]) => REACTION_EMOJI[type] || "👍");
+
+            document.querySelectorAll("[data-post-id]").forEach(card => {
+                if (card.dataset.postId !== postId) return;
+
+                const likeBtn = card.querySelector("[data-cma-like]");
+                if (likeBtn) {
+                    const myType = mine?.reaction_type || null;
+                    const emojiEl = likeBtn.querySelector(".cma-like-emoji");
+                    const labelEl = likeBtn.querySelector(".cma-like-label");
+
+                    if (emojiEl) emojiEl.textContent = myType ? REACTION_EMOJI[myType] : "👍";
+                    if (labelEl) {
+                        labelEl.textContent = myType
+                            ? (REACTION_TYPES.find(r => r.type === myType)?.label || "Like")
+                            : "Like";
+                    }
+
+                    likeBtn.setAttribute("aria-pressed", myType ? "true" : "false");
+                    likeBtn.classList.toggle("cma-liked", !!myType);
+                }
+
+                const summary = card.querySelector("[data-cma-react-summary]");
+                if (summary) {
+                    summary.innerHTML = total
+                        ? `
+                            <span class="cma-rs-emojis">${top.map(e => `<span>${e}</span>`).join("")}</span>
+                            <span class="cma-rs-count">${total}</span>
+                        `
+                        : "";
+                    summary.style.display = total ? "" : "none";
+                }
+            });
+        },
+
+        // Ekta comment-er shob reaction load kore Like button + badge boshao.
+        async loadCommentReactions(commentId) {
+            if (!commentId) return;
+
+            try {
+                const { data, error } = await db
+                    .from("cma_community_comment_reactions")
+                    .select("reaction_type,user_id")
+                    .eq("comment_id", commentId);
+
+                if (error) throw error;
+
+                this.updateCommentReactionUI(commentId, data || []);
+
+            } catch (error) {
+                console.error("Comment reactions loading error:", error);
+            }
+        },
+
+        updateCommentReactionUI(commentId, rows) {
+            const myId = Core.getCurrentUser()?.id || null;
+            const mine = myId
+                ? rows.find(r => r.user_id === myId)
+                : null;
+
+            this.myCommentReactions = this.myCommentReactions || {};
+            this.myCommentReactions[commentId] = mine?.reaction_type || null;
+
+            const counts = {};
+            rows.forEach(r => {
+                counts[r.reaction_type] = (counts[r.reaction_type] || 0) + 1;
+            });
+
+            const total = rows.length;
+
+            const top = Object.entries(counts)
+                .sort((a, b) => {
+                    if (b[1] !== a[1]) return b[1] - a[1];
+                    return REACTION_TYPES.findIndex(r => r.type === a[0]) -
+                        REACTION_TYPES.findIndex(r => r.type === b[0]);
+                })
+                .slice(0, 3)
+                .map(([type]) => REACTION_EMOJI[type] || "👍");
+
+            const wrap = document.querySelector(
+                `[data-comment-id="${CSS.escape(commentId)}"]`
+            );
+            if (!wrap) return;
+
+            const likeBtn = wrap.querySelector("[data-cma-clike]");
+            if (likeBtn) {
+                const myType = mine?.reaction_type || null;
+                const emojiEl = likeBtn.querySelector(".cma-clike-emoji");
+                const labelEl = likeBtn.querySelector(".cma-clike-label");
+
+                if (emojiEl) emojiEl.textContent = myType ? REACTION_EMOJI[myType] : "👍";
+                if (labelEl) {
+                    labelEl.textContent = myType
+                        ? (REACTION_TYPES.find(r => r.type === myType)?.label || "Like")
+                        : "Like";
+                }
+
+                likeBtn.setAttribute("aria-pressed", myType ? "true" : "false");
+                likeBtn.classList.toggle("cma-liked", !!myType);
+            }
+
+            const badge = wrap.querySelector("[data-cma-creact-summary]");
+            if (badge) {
+                badge.innerHTML = total
+                    ? `
+                        <span class="cma-rs-emojis">${top.map(e => `<span>${e}</span>`).join("")}</span>
+                        <span class="cma-rs-count">${total}</span>
+                    `
+                    : "";
+                badge.style.display = total ? "" : "none";
+            }
+        },
+
+        // Long-press picker: 6 emoji-r popup, Like button-er upore boshe.
+        openReactPicker(anchorBtn, kind, targetId) {
+            this.closeReactPicker();
+
+            if (!anchorBtn || !targetId) return;
+
+            const myType = kind === "post"
+                ? (this.myPostReactions || {})[targetId]
+                : (this.myCommentReactions || {})[targetId];
+
+            const pop = document.createElement("div");
+            pop.id = "cmaReactPicker";
+            pop.className = "cma-react-picker";
+            pop.innerHTML = REACTION_TYPES.map(r => `
+                <button type="button"
+                    class="${r.type === myType ? "sel" : ""}"
+                    data-cma-pick-react="${r.type}"
+                    data-cma-pick-kind="${kind}"
+                    data-cma-pick-id="${Core.escapeHTML(targetId)}"
+                    aria-label="${r.label}">${r.emoji}</button>
+            `).join("");
+
+            document.body.appendChild(pop);
+
+            // Picker-er emoji-te chaple sei react-ta boshao.
+            pop.addEventListener("click", async event => {
+                const pickBtn = event.target.closest(
+                    "[data-cma-pick-react]"
+                );
+
+                if (!pickBtn) return;
+
+                const kind = pickBtn.dataset.cmaPickKind;
+                const targetId = pickBtn.dataset.cmaPickId;
+                const type = pickBtn.dataset.cmaPickReact;
+
+                this.closeReactPicker();
+
+                if (kind === "post") {
+                    await this.toggleReaction(targetId, type);
+                } else {
+                    await this.toggleCommentReaction(targetId, type);
+                }
+            });
+
+            const rect = anchorBtn.getBoundingClientRect();
+            const w = pop.offsetWidth;
+            const h = pop.offsetHeight;
+
+            let top = rect.top - h - 10;
+            if (top < 8) top = rect.bottom + 10;
+
+            let left = rect.left + rect.width / 2 - w / 2;
+            left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+
+            pop.style.top = top + "px";
+            pop.style.left = left + "px";
+
+            // Bahire chaple picker bondho.
+            setTimeout(() => {
+                document.addEventListener("click", this._closePickerOnOutside, true);
+            }, 0);
+        },
+
+        _closePickerOnOutside(event) {
+            // Long-press-er click-ta picker bondho korbe na.
+            if (suppressNextClick) return;
+
+            const pop = document.getElementById("cmaReactPicker");
+            if (pop && !pop.contains(event.target)) {
+                Feed.closeReactPicker();
+            }
+        },
+
+        closeReactPicker() {
+            const pop = document.getElementById("cmaReactPicker");
+            if (pop) pop.remove();
+
+            document.removeEventListener("click", this._closePickerOnOutside, true);
+        },
+
+        // Ke ke react dise — modal-e nam + emoji-r list.
+        async openWhoReacted(kind, targetId) {
+            if (!targetId) return;
+
+            this.closeWhoReacted();
+
+            const table = kind === "post"
+                ? "cma_community_reactions"
+                : "cma_community_comment_reactions";
+
+            const idCol = kind === "post" ? "post_id" : "comment_id";
+
+            const modal = document.createElement("div");
+            modal.id = "cmaWhoReacted";
+            modal.className = "cma-who-reacted";
+            modal.innerHTML = `
+                <div class="cma-who-backdrop" data-cma-close-who></div>
+                <div class="cma-who-card">
+                    <div class="cma-who-head">
+                        <strong>Reactions</strong>
+                        <button type="button" data-cma-close-who aria-label="Close">×</button>
+                    </div>
+                    <div class="cma-who-list">Loading...</div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            modal.addEventListener("click", event => {
+                if (event.target.closest("[data-cma-close-who]")) {
+                    this.closeWhoReacted();
+                }
+            });
+
+            try {
+                const { data, error } = await db
+                    .from(table)
+                    .select("reaction_type,user_id")
+                    .eq(idCol, targetId)
+                    .order("created_at", { ascending: true });
+
+                if (error) throw error;
+
+                const list = modal.querySelector(".cma-who-list");
+
+                if (!data?.length) {
+                    list.innerHTML = `<p class="cma-who-empty">No reactions yet.</p>`;
+                    return;
+                }
+
+                const userIds = [...new Set(data.map(r => r.user_id).filter(Boolean))];
+
+                let profiles = {};
+                if (userIds.length) {
+                    const { data: rows } = await db
+                        .from("cma_community_profiles")
+                        .select("user_id,full_name,avatar_url")
+                        .in("user_id", userIds);
+
+                    (rows || []).forEach(p => { profiles[p.user_id] = p; });
+                }
+
+                list.innerHTML = data.map(r => {
+                    const p = profiles[r.user_id] || {};
+                    const name = Core.escapeHTML(p.full_name || "Community Member");
+                    const avatar = Core.safeImageURL(p.avatar_url);
+                    const emoji = REACTION_EMOJI[r.reaction_type] || "👍";
+
+                    return `
+                        <div class="cma-who-row">
+                            ${avatar
+                                ? `<img src="${avatar}" alt="" class="cma-who-avatar">`
+                                : `<div class="cma-who-avatar cma-who-avatar--empty"></div>`}
+                            <span class="cma-who-name">${name}</span>
+                            <span class="cma-who-emoji">${emoji}</span>
+                        </div>
+                    `;
+                }).join("");
+
+            } catch (error) {
+                console.error("Who reacted error:", error);
+                const list = modal.querySelector(".cma-who-list");
+                if (list) list.innerHTML = `<p class="cma-who-empty">Load করা যায়নি।</p>`;
+            }
+        },
+
+        closeWhoReacted() {
+            const modal = document.getElementById("cmaWhoReacted");
+            if (modal) modal.remove();
         },
 
         async loadRandomComment(postId) {
@@ -1044,6 +1453,37 @@
                         return;
                     }
 
+                    const clikeBtn = event.target.closest(
+                        "[data-cma-clike]"
+                    );
+
+                    if (clikeBtn) {
+                        // Long-press-er por click ashle sheta ignore koro.
+                        if (suppressNextClick) {
+                            suppressNextClick = false;
+                            return;
+                        }
+
+                        // Choto tap = Like toggle.
+                        await this.toggleCommentReaction(
+                            clikeBtn.dataset.cmaClike,
+                            "like"
+                        );
+                        return;
+                    }
+
+                    const creactSummary = event.target.closest(
+                        "[data-cma-creact-summary]"
+                    );
+
+                    if (creactSummary) {
+                        this.openWhoReacted(
+                            "comment",
+                            creactSummary.dataset.cmaCreactSummary
+                        );
+                        return;
+                    }
+
                     const send = event.target.closest(
                         "[data-cma-send-comment]"
                     );
@@ -1192,7 +1632,72 @@
                 });
 
                 this.commentNodes = nodes;
+
+                // Shob comment-er reaction ek query-te ano.
+                let commentReactions = {};
+                const allCommentIds = [...nodes.keys()];
+
+                if (allCommentIds.length) {
+                    try {
+                        const { data: reactRows, error: reactError } =
+                            await db
+                                .from("cma_community_comment_reactions")
+                                .select("comment_id,reaction_type,user_id")
+                                .in("comment_id", allCommentIds);
+
+                        if (reactError) {
+                            console.error(
+                                "Comment reactions error:",
+                                reactError
+                            );
+                        } else {
+                            (reactRows || []).forEach(row => {
+                                (commentReactions[row.comment_id] =
+                                    commentReactions[row.comment_id] || [])
+                                    .push(row);
+                            });
+                        }
+                    } catch (reactError) {
+                        console.error(
+                            "Comment reactions error:",
+                            reactError
+                        );
+                    }
+                }
+
+                this.commentReactions = commentReactions;
                 const myUserId = Core.getCurrentUser()?.id || null;
+
+                // Comment-er badge HTML (top emoji + count).
+                const reactionBadgeHTML = (commentId) => {
+                    const rows = commentReactions[commentId] || [];
+                    if (!rows.length) return "";
+
+                    const counts = {};
+                    rows.forEach(r => {
+                        counts[r.reaction_type] =
+                            (counts[r.reaction_type] || 0) + 1;
+                    });
+
+                    const top = Object.entries(counts)
+                        .sort((a, b) => {
+                            if (b[1] !== a[1]) return b[1] - a[1];
+                            return REACTION_TYPES.findIndex(x => x.type === a[0]) -
+                                REACTION_TYPES.findIndex(x => x.type === b[0]);
+                        })
+                        .slice(0, 3)
+                        .map(([type]) => REACTION_EMOJI[type] || "👍");
+
+                    return `<span class="cma-rs-emojis">${top.map(e => `<span>${e}</span>`).join("")}</span><span class="cma-rs-count">${rows.length}</span>`;
+                };
+
+                const myCommentReaction = (commentId) => {
+                    const rows = commentReactions[commentId] || [];
+                    const mine = myUserId
+                        ? rows.find(r => r.user_id === myUserId)
+                        : null;
+                    return mine?.reaction_type || null;
+                };
 
                 const renderComment = (comment, level = 0) => {
                     const author = Core.escapeHTML(
@@ -1288,6 +1793,7 @@
                                         border-radius:12px;
                                         padding:7px 10px;
                                         vertical-align:top;
+                                        position:relative;
                                     ">
 
                                         <button type="button"
@@ -1315,6 +1821,13 @@
                                             overflow-wrap:anywhere;
                                             word-break:break-word;
                                         ">${content}</div>
+
+                                        <button type="button"
+                                            class="cma-creact-badge"
+                                            data-cma-creact-summary="${Core.escapeHTML(comment.id)}"
+                                            style="display:${(commentReactions[comment.id] || []).length ? "" : "none"};">
+                                            ${reactionBadgeHTML(comment.id)}
+                                        </button>
                                     </div>
 
                                     <div style="
@@ -1349,6 +1862,15 @@
                                                 cursor:pointer;
                                             ">
                                             Reply
+                                        </button>
+
+                                        <button type="button"
+                                            class="cma-clike-btn${myCommentReaction(comment.id) ? " cma-liked" : ""}"
+                                            data-cma-clike="${Core.escapeHTML(comment.id)}"
+                                            aria-pressed="${myCommentReaction(comment.id) ? "true" : "false"}"
+                                            style="${miniBtn}display:inline-flex;align-items:center;gap:3px;color:var(--cma-muted);">
+                                            <span class="cma-clike-emoji">${myCommentReaction(comment.id) ? REACTION_EMOJI[myCommentReaction(comment.id)] : "👍"}</span>
+                                            <span class="cma-clike-label">${myCommentReaction(comment.id) ? (REACTION_TYPES.find(r => r.type === myCommentReaction(comment.id))?.label || "Like") : "Like"}</span>
                                         </button>
 
                                         ${
