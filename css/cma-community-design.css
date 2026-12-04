@@ -892,6 +892,140 @@ body.community-active #pageContent {
   font-weight: 700;
 }
 
+/* 8c. COMMENT CARD — Option 2 (CMA Card): prottek comment
+   alada white card — avatar (laal ring) + naam + time header,
+   niche comment text, tar niche action row (Like / Reply /
+   Edit / Delete, ar dan dike reaction badge pill). */
+.cma-comment-card {
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 2px 10px rgba(15, 27, 51, 0.06);
+}
+
+.cma-cc-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.cma-cc-avatar-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cma-cc-avatar {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: var(--cma-avatar);
+  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px #E11D48;
+}
+
+.cma-cc-avatar--empty {
+  display: block;
+}
+
+.cma-cc-name {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.cma-cc-time {
+  margin-left: auto;
+  color: var(--cma-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cma-cc-body {
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.cma-cc-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--cma-border);
+}
+
+.cma-cc-actions .cma-clike-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cma-cc-reply {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-mint);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-cc-edit {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-cc-delete {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-danger);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Badge ekhon bubble-er konay absolute na — action row-er
+   dan dike pill hishebe boshe. */
+.cma-cc-actions .cma-creact-badge {
+  position: static;
+  margin-left: auto;
+}
+
 /* 9. COMMENT PREVIEW */
 
 .cma-comment-preview {

@@ -1347,7 +1347,7 @@
                 <section id="cmaCommentsSheet"
                     style="position:fixed;bottom:0;left:0;right:0;
                     height:75vh;max-height:650px;z-index:9999;
-                    background:var(--cma-bg);color:white;
+                    background:var(--cma-bg);color:var(--cma-text);
                     border-radius:20px 20px 0 0;padding:16px;
                     display:flex;flex-direction:column;
                     box-shadow:0 -8px 30px #0005;">
@@ -1367,7 +1367,7 @@
                         <button type="button"
                             data-cma-close-comments
                             style="background:none;border:0;
-                            color:white;font-size:24px;">
+                            color:var(--cma-muted);font-size:24px;">
                             ×
                         </button>
                     </div>
@@ -1810,15 +1810,10 @@
 
                     const avatarHTML = avatar
                         ? `
-                            <img src="${avatar}" alt="Profile picture"
-                                style="width:28px;height:28px;
-                                border-radius:50%;object-fit:cover;
-                                display:block;">
+                            <img class="cma-cc-avatar" src="${avatar}" alt="Profile picture">
                         `
                         : `
-                            <div style="width:28px;height:28px;
-                                border-radius:50%;background:var(--cma-border);">
-                            </div>
+                            <span class="cma-cc-avatar cma-cc-avatar--empty"></span>
                         `;
 
                     const repliesHTML = comment.children
@@ -1828,149 +1823,64 @@
                     const isMine =
                         !!myUserId && comment.user_id === myUserId;
 
-                    const miniBtn =
-                        "border:0;background:none;font-size:11px;" +
-                        "line-height:1.4;padding:0;cursor:pointer;";
-
                     return `
                         <div data-comment-id="${Core.escapeHTML(comment.id)}"
                             style="
-                            margin-bottom:8px;
+                            margin-bottom:10px;
                             margin-left:${Math.min(level * 18, 54)}px;
                             min-width:0;
                         ">
+                            <div class="cma-comment-card">
 
-                            <div style="
-                                display:flex;
-                                gap:7px;
-                                align-items:flex-start;
-                                min-width:0;
-                            ">
+                                <div class="cma-cc-head">
+                                    <button type="button"
+                                        data-cma-open-profile="${authorId}"
+                                        aria-label="Open ${author}'s profile"
+                                        class="cma-cc-avatar-btn">
+                                        ${avatarHTML}
+                                    </button>
+                                    <button type="button"
+                                        data-cma-open-profile="${authorId}"
+                                        class="cma-cc-name">
+                                        ${author}
+                                    </button>
+                                    <span class="cma-cc-time">${Core.escapeHTML(createdTime)}${updatedTime ? ` • Edited ${Core.escapeHTML(updatedTime)}` : ""}</span>
+                                </div>
 
-                                <button type="button"
-                                    data-cma-open-profile="${authorId}"
-                                    aria-label="Open ${author}'s profile"
-                                    style="
-                                        border:0;
-                                        background:none;
-                                        padding:0;
-                                        cursor:pointer;
-                                        flex-shrink:0;
-                                    ">
-                                    ${avatarHTML}
-                                </button>
+                                <div data-cma-comment-content class="cma-cc-body">${content}</div>
 
-                                <div style="
-                                    flex:1;
-                                    min-width:0;
-                                ">
-
-                                    <div style="
-                                        display:inline-block;
-                                        width:fit-content;
-                                        max-width:100%;
-                                        box-sizing:border-box;
-                                        background:var(--cma-card);
-                                        border-radius:12px;
-                                        padding:7px 10px;
-                                        vertical-align:top;
-                                        position:relative;
-                                    ">
-
+                                <div class="cma-cc-actions">
+                                    <button type="button"
+                                        class="cma-clike-btn"
+                                        data-cma-clike="${Core.escapeHTML(comment.id)}"
+                                        aria-pressed="false">
+                                        <span class="cma-clike-emoji">${Icons.thumb}</span>
+                                        <span class="cma-clike-label">Like</span>
+                                    </button>
+                                    <button type="button"
+                                        data-cma-reply="${Core.escapeHTML(comment.id)}"
+                                        data-reply-name="${Core.escapeHTML(comment.author_name)}"
+                                        class="cma-cc-reply">
+                                        Reply
+                                    </button>
+                                    ${isMine ? `
                                         <button type="button"
-                                            data-cma-open-profile="${authorId}"
-                                            style="
-                                                border:0;
-                                                background:none;
-                                                padding:0;
-                                                color:inherit;
-                                                font-size:12px;
-                                                line-height:1.3;
-                                                font-weight:700;
-                                                cursor:pointer;
-                                                text-align:left;
-                                                overflow-wrap:anywhere;
-                                            ">
-                                            ${author}
+                                            data-cma-comment-edit="${Core.escapeHTML(comment.id)}"
+                                            class="cma-cc-edit">
+                                            Edit
                                         </button>
-
-                                        <div data-cma-comment-content style="
-                                            font-size:13px;
-                                            line-height:1.4;
-                                            margin-top:3px;
-                                            white-space:pre-wrap;
-                                            overflow-wrap:anywhere;
-                                            word-break:break-word;
-                                        ">${content}</div>
-
                                         <button type="button"
-                                            class="cma-creact-badge"
-                                            data-cma-creact-summary="${Core.escapeHTML(comment.id)}"
-                                            style="display:${(commentReactions[comment.id] || []).length ? "" : "none"};">
-                                            ${reactionBadgeHTML(comment.id)}
+                                            data-cma-comment-delete="${Core.escapeHTML(comment.id)}"
+                                            class="cma-cc-delete">
+                                            Delete
                                         </button>
-                                    </div>
-
-                                    <div style="
-                                        display:flex;
-                                        flex-wrap:wrap;
-                                        gap:8px;
-                                        align-items:center;
-                                        padding:3px 3px 0;
-                                        font-size:10px;
-                                        line-height:1.4;
-                                        color:var(--cma-muted);
-                                    ">
-
-                                        <span>${Core.escapeHTML(createdTime)}</span>
-
-                                        ${
-                                            updatedTime
-                                                ? `<span>Edited: ${Core.escapeHTML(updatedTime)}</span>`
-                                                : ""
-                                        }
-
-                                        <button type="button"
-                                            data-cma-reply="${Core.escapeHTML(comment.id)}"
-                                            data-reply-name="${Core.escapeHTML(comment.author_name)}"
-                                            style="
-                                                border:0;
-                                                background:none;
-                                                color:var(--cma-mint);
-                                                font-size:11px;
-                                                line-height:1.4;
-                                                padding:0;
-                                                cursor:pointer;
-                                            ">
-                                            Reply
-                                        </button>
-
-                                        <button type="button"
-                                            class="cma-clike-btn"
-                                            data-cma-clike="${Core.escapeHTML(comment.id)}"
-                                            aria-pressed="false"
-                                            style="${miniBtn}display:inline-flex;align-items:center;gap:3px;color:var(--cma-muted);">
-                                            <span class="cma-clike-emoji">${Icons.thumb}</span>
-                                            <span class="cma-clike-label">Like</span>
-                                        </button>
-
-                                        ${
-                                            isMine
-                                                ? `
-                                                    <button type="button"
-                                                        data-cma-comment-edit="${Core.escapeHTML(comment.id)}"
-                                                        style="${miniBtn}color:var(--cma-muted);">
-                                                        Edit
-                                                    </button>
-                                                    <button type="button"
-                                                        data-cma-comment-delete="${Core.escapeHTML(comment.id)}"
-                                                        style="${miniBtn}color:var(--cma-danger);">
-                                                        Delete
-                                                    </button>
-                                                `
-                                                : ""
-                                        }
-                                    </div>
+                                    ` : ""}
+                                    <button type="button"
+                                        class="cma-creact-badge"
+                                        data-cma-creact-summary="${Core.escapeHTML(comment.id)}"
+                                        style="display:${(commentReactions[comment.id] || []).length ? "" : "none"};">
+                                        ${reactionBadgeHTML(comment.id)}
+                                    </button>
                                 </div>
                             </div>
 
