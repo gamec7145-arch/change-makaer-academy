@@ -18,6 +18,25 @@
 
     const db = Core.db;
 
+    // Presence ring live update: keu online/offline hole feed-o
+    // comment-er avatar ring-er rong sathe sathe bodle jabe.
+    // (Core.onPresenceChange na thakle — purono core cache —
+    // render-er shomoy-er class-i thakbe.)
+    function refreshFeedPresence() {
+        const rootEl = document.getElementById("pageContent");
+        if (!rootEl || typeof Core.isUserOnline !== "function") return;
+
+        rootEl.querySelectorAll("[data-presence-user]").forEach(function (node) {
+            const online = Core.isUserOnline(node.dataset.presenceUser);
+            node.classList.toggle("cma-presence-on", online);
+            node.classList.toggle("cma-presence-off", !online);
+        });
+    }
+
+    if (typeof Core.onPresenceChange === "function") {
+        Core.onPresenceChange(refreshFeedPresence);
+    }
+
     // Facebook-style reactions: 6 emoji (post + comment — ek-i set).
     const REACTION_TYPES = [
         { type: "like", emoji: "👍", label: "Like" },
@@ -504,14 +523,26 @@
             const postId = Core.escapeHTML(item.id || "");
             const authorId = Core.escapeHTML(item.user_id || "");
 
+            // Avatar ring = presence: active hole theme accent
+            // (light-e lal, dark-e nil), offline hole dhushor.
+            // Na jana thakle offline (dhushor) — vul kore active na.
+            const authorOnline =
+                typeof Core.isUserOnline === "function" &&
+                !!item.user_id &&
+                Core.isUserOnline(item.user_id);
+            const presenceCls = authorOnline
+                ? "cma-presence-on"
+                : "cma-presence-off";
+
             const avatarHTML = avatarURL
                 ? `
                     <img
-                        class="cma-avatar"
+                        class="cma-avatar ${presenceCls}"
+                        data-presence-user="${authorId}"
                         src="${avatarURL}"
                         alt="Profile picture">
                 `
-                : `<div class="cma-avatar"></div>`;
+                : `<div class="cma-avatar ${presenceCls}" data-presence-user="${authorId}"></div>`;
 
             const cardHTML = `
                 <article
@@ -1801,6 +1832,15 @@
                         comment.user_id || ""
                     );
 
+                    // Avatar ring = presence (post-er motoi).
+                    const commentOnline =
+                        typeof Core.isUserOnline === "function" &&
+                        !!comment.user_id &&
+                        Core.isUserOnline(comment.user_id);
+                    const presenceCls = commentOnline
+                        ? "cma-presence-on"
+                        : "cma-presence-off";
+
                     const updatedTime =
                         comment.updated_at &&
                         new Date(comment.updated_at).getTime() >
@@ -1810,10 +1850,10 @@
 
                     const avatarHTML = avatar
                         ? `
-                            <img class="cma-cc-avatar" src="${avatar}" alt="Profile picture">
+                            <img class="cma-cc-avatar ${presenceCls}" data-presence-user="${authorId}" src="${avatar}" alt="Profile picture">
                         `
                         : `
-                            <span class="cma-cc-avatar cma-cc-avatar--empty"></span>
+                            <span class="cma-cc-avatar cma-cc-avatar--empty ${presenceCls}" data-presence-user="${authorId}"></span>
                         `;
 
                     const repliesHTML = comment.children

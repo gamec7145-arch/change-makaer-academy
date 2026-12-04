@@ -15,6 +15,7 @@
   --cma-accl: #EF4A52;
   --cma-acc-rgb: 217, 58, 74;
   --cma-mint: #C92A44;
+  --cma-presence-off: #9AA3AD;
   --cma-text: #1C2236;
   --cma-white: #1C2236;
   --cma-muted: #6B7482;
@@ -40,6 +41,7 @@ html[data-theme="dark"] {
   --cma-accl: #4C93FF;
   --cma-acc-rgb: 59, 130, 246;
   --cma-mint: #7DB1FF;
+  --cma-presence-off: #5F6E85;
   --cma-text: #FFFFFF;
   --cma-white: #FFFFFF;
   --cma-muted: #9FB0D0;
@@ -498,8 +500,14 @@ body.community-active #pageContent {
   padding: 0 14px;
 }
 
-.cma-post-header .cma-avatar {
-  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px #E11D48;
+/* Avatar ring = presence: active hole theme accent (light-e lal,
+   dark-e nil — var(--cma-mint)), offline hole dhushor. */
+.cma-post-header .cma-avatar.cma-presence-on {
+  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px var(--cma-mint);
+}
+
+.cma-post-header .cma-avatar.cma-presence-off {
+  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px var(--cma-presence-off);
 }
 
 .cma-post-author {
@@ -926,6 +934,15 @@ body.community-active #pageContent {
   object-fit: cover;
   display: block;
   background: var(--cma-avatar);
+}
+
+/* Comment avatar ring = presence (post-er motoi). */
+.cma-cc-avatar.cma-presence-on {
+  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px var(--cma-mint);
+}
+
+.cma-cc-avatar.cma-presence-off {
+  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px var(--cma-presence-off);
 }
 
 .cma-cc-avatar--empty {

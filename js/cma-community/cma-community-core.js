@@ -261,6 +261,8 @@
       currentUser = data.user || null;
       sessionReady = true;
 
+      ensurePresence();
+
       if (currentUser) {
         await syncPublicProfile(
           currentUser,
@@ -318,6 +320,8 @@
 
     currentUser = user || null;
     sessionReady = true;
+
+    ensurePresence();
   }
 
   function isSessionReady() {
@@ -520,6 +524,86 @@
   }
 
   // =========================================
+  // ONLINE PRESENCE (Supabase Realtime)
+  // =========================================
+  // Messaging-er motoi "cma-online" channel: je user Community
+  // khule rakhse, she realtime-e online dekhabe. Feed/comment-er
+  // avatar ring ei state diye rong hoy — active hole theme
+  // accent (light-e lal, dark-e nil: var(--cma-mint)), offline
+  // hole dhushor. Messaging-er alada channel thakleo khoti nai:
+  // duita channel-e eki user-ke online dekhay. Default OFF
+  // (dhushor) — presence sync na howa porjonto kawke vul
+  // kore active dekhano hobe na.
+  let presenceChannel = null;
+  let onlineSet = new Set();
+  const presenceListeners = new Set();
+
+  function notifyPresenceChange() {
+    presenceListeners.forEach(function (cb) {
+      try { cb(new Set(onlineSet)); } catch (e) {}
+    });
+  }
+
+  function isUserOnline(userId) {
+    return !!userId && onlineSet.has(userId);
+  }
+
+  function onPresenceChange(cb) {
+    if (typeof cb !== "function") return function () {};
+    presenceListeners.add(cb);
+    return function () { presenceListeners.delete(cb); };
+  }
+
+  function startPresence() {
+    if (presenceChannel || !currentUser || !db) return;
+
+    try {
+      presenceChannel = db.channel("cma-online", {
+        config: { presence: { key: currentUser.id } }
+      });
+
+      presenceChannel
+        .on("presence", { event: "sync" }, function () {
+          try {
+            onlineSet = new Set(
+              Object.keys(presenceChannel.presenceState())
+            );
+          } catch (e) {
+            onlineSet = new Set();
+          }
+          notifyPresenceChange();
+        })
+        .subscribe(function (status) {
+          if (status === "SUBSCRIBED") {
+            presenceChannel
+              .track({ at: Date.now() })
+              .catch(function () {});
+          }
+        });
+    } catch (e) {
+      presenceChannel = null;
+    }
+  }
+
+  function stopPresence() {
+    if (presenceChannel && db) {
+      try { db.removeChannel(presenceChannel); } catch (e) {}
+    }
+
+    presenceChannel = null;
+
+    if (onlineSet.size) {
+      onlineSet = new Set();
+      notifyPresenceChange();
+    }
+  }
+
+  function ensurePresence() {
+    if (currentUser) startPresence();
+    else stopPresence();
+  }
+
+  // =========================================
   // CORE PUBLIC API
   // =========================================
 
@@ -535,6 +619,10 @@
     getCurrentUser,
     setCurrentUser,
     isSessionReady,
+
+    isUserOnline,
+    onPresenceChange,
+    ensurePresence,
 
     formatRelativeTime,
     showNotice,
@@ -563,6 +651,8 @@
 
       currentUser = session?.user || null;
       sessionReady = true;
+
+      ensurePresence();
 
       // Capture the user associated with this event.
       const userToSync = currentUser;
