@@ -778,20 +778,26 @@
       const cmHost = el("div"); w.appendChild(cmHost);
       r.appendChild(w);
 
-      if (v.chapter_id) loadRelated(v, listHost, ok);
+      loadRelated(v, listHost, ok);
       loadComments(v.id, cmHost, ok);
     } catch (e) { if (ok()) { r.innerHTML = ""; msg(r, "ভিডিও লোড করা যায়নি।"); } console.error(e); }
   }
 
   async function loadRelated(v, host, ok) {
     try {
-      const rows = await query(c => c.from("free_videos").select("id,title,thumbnail_url,home_thumbnail_url,teacher_name").eq("chapter_id", v.chapter_id).eq("is_active", true).order("sort_order", { ascending: true }).order("id", { ascending: true }));
+      let rows, chName = "";
+      if (v.chapter_id) {
+        rows = await query(c => c.from("free_videos").select("id,title,thumbnail_url,home_thumbnail_url,teacher_name").eq("chapter_id", v.chapter_id).eq("is_active", true).order("sort_order", { ascending: true }).order("id", { ascending: true }));
+        try {
+          const ch = await query(c => c.from("free_chapters").select("name").eq("id", v.chapter_id).maybeSingle());
+          if (ch && ch.name) chName = ch.name;
+        } catch (e) {}
+      } else {
+        // Chapter set kora nai — onno free video gulo dekhabe, list khali thakbe na
+        rows = await query(c => c.from("free_videos").select("id,title,thumbnail_url,home_thumbnail_url,teacher_name").eq("is_active", true).neq("id", v.id).order("sort_order", { ascending: true }).order("id", { ascending: true }));
+        chName = "আরও ফ্রি ভিডিও";
+      }
       if (!ok() || !rows.length) return;
-      let chName = "";
-      try {
-        const ch = await query(c => c.from("free_chapters").select("name").eq("id", v.chapter_id).maybeSingle());
-        if (ch && ch.name) chName = ch.name;
-      } catch (e) {}
       const h = el("div", "fc-h fc-chapter-h");
       h.appendChild(el("span", "fc-chapter-dot", ""));
       h.appendChild(document.createTextNode(chName || "এই চ্যাপ্টারের ভিডিও"));
