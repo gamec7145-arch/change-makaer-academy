@@ -252,14 +252,19 @@
     ctx.giftShown = true;
     var mediaEl = ctx.mediaEl;
     var parent = mediaEl && mediaEl.parentNode;
-    if (!parent) return;
     var wrap = document.createElement("div");
     wrap.className = "cma-video-gift-wrap";
     var btn = giftButton("Gift khulo — " + fmt(ctx.points) + " point!");
     btn.classList.add("cma-video-gift");
     wrap.appendChild(btn);
-    if (mediaEl.nextSibling) parent.insertBefore(wrap, mediaEl.nextSibling);
-    else parent.appendChild(wrap);
+    // Free video page-e gift button title-er pashe boshe
+    // (data-cma-gift-host); na thakle ager moto player-er niche.
+    var host = document.querySelector(".fc-video-page [data-cma-gift-host]");
+    if (host) host.appendChild(wrap);
+    else if (parent) {
+      if (mediaEl.nextSibling) parent.insertBefore(wrap, mediaEl.nextSibling);
+      else parent.appendChild(wrap);
+    } else return;
     btn.addEventListener("click", async function () {
       if (btn.disabled) return;
       btn.disabled = true;

@@ -21,6 +21,9 @@
   function safeUrl(u) { u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
   const PLAY_SVG = '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.86l11-6.5a1 1 0 000-1.72l-11-6.5A1 1 0 008 5.5z"/></svg>';
   const CLOCK_SVG = '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  const PERSON_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
+  const CAP_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/></svg>';
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
 
   // ---------- styles ----------
   const css = document.createElement("style");
@@ -61,21 +64,38 @@
   .fc-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .fc-soon{display:grid;place-items:center;align-content:center;gap:10px;text-align:center;color:#fff;background:radial-gradient(70% 70% at 100% 0%,rgba(255,255,255,.2),transparent 60%),linear-gradient(135deg,#1a2238,#7b1a30)}
   .fc-soon b{font-size:22px}.fc-soon small{opacity:.8;font-size:14px}
+  .fc-video-page{background:#f6f3ff;border-radius:24px;padding:18px 14px 24px}
+  html[data-theme="dark"] .fc-video-page{background:transparent}
+  .fc-title-row{display:flex;align-items:flex-start;gap:12px}
+  .fc-title-row .fc-title{flex:1;min-width:0}
+  .fc-gift-host{flex:none;display:flex;align-items:center;padding-top:4px}
+  .fc-gift-host:empty{display:none}
+  .fc-gift-host .cma-video-gift-wrap{margin:0}
+  .fc-gift-host .cma-video-gift{white-space:nowrap}
   .fc-title{margin:4px 0 0;font-size:24px;font-weight:800;color:#1a2238}
   .fc-box{background:#fff;border:1px solid #f3dcdf;border-radius:22px;padding:16px 18px}
-  .fc-teacher{display:flex;align-items:center;gap:14px}
-  .fc-teacher img,.fc-ava{width:56px;height:56px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#ec5560,#c92a44);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;flex:0 0 auto}
-  .fc-teacher b{display:block;font-size:18px}.fc-teacher small{color:#6b7482}
+  .fc-teacher{display:flex;align-items:center;gap:14px;border-radius:16px;box-shadow:0 14px 30px -20px rgba(64,56,140,.35)}
+  .fc-teacher img,.fc-ava{width:56px;height:56px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#ec5560,#c92a44);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;flex:0 0 auto;box-shadow:0 0 0 3px #e9e5ff}
+  .fc-teacher b{display:flex;align-items:center;gap:8px;font-size:18px}
+  .fc-teacher b svg{width:20px;height:20px;flex:none;color:#2f6fed}
+  .fc-teacher small{display:flex;align-items:center;gap:8px;color:#6b7482}
+  .fc-teacher small svg{width:18px;height:18px;flex:none}
   .fc-h{margin:6px 0 0;font-size:20px;font-weight:800;color:#1a2238}
   .fc-h small{font-weight:600;color:#6b7482;font-size:14px;margin-left:6px}
+  .fc-chapter-h{display:flex;align-items:center;gap:10px}
+  .fc-chapter-dot{width:14px;height:14px;border-radius:50%;background:#2f6fed;flex:none}
   .fc-sheet{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:16px;background:#fff0f1;color:#c92a44;font-weight:800;text-decoration:none;margin:6px 8px 0 0}
-  .fc-list{display:grid;gap:10px}
-  .fc-item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:#fff;border:1px solid #f3dcdf;text-decoration:none;color:#1a2238}
-  .fc-item.on{background:#fff0f1;border-color:#ec5560}
+  .fc-list{display:grid;gap:12px}
+  .fc-item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:#fff;border:1px solid #f3dcdf;text-decoration:none;color:#1a2238;box-shadow:0 10px 24px -18px rgba(40,30,50,.3)}
+  .fc-item.on{background:#fff;border-color:#dbe4f7;box-shadow:inset 4px 0 0 #2f6fed,0 10px 24px -16px rgba(47,111,237,.35)}
   .fc-item .t{position:relative;flex:0 0 112px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#243b63,#6d8bb0);display:grid;place-items:center;color:#fff}
   .fc-item .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .fc-item .t i{position:relative;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.28);display:grid;place-items:center;font-style:normal}
-  .fc-item b{font-size:15px;line-height:1.35;display:block}.fc-item small{color:#8a92a0}
+  .fc-item .t i{position:relative;width:44px;height:44px;border-radius:50%;background:#2f6fed;display:grid;place-items:center;font-style:normal;box-shadow:0 6px 14px -6px rgba(47,111,237,.7)}
+  .fc-item .t .fc-num{position:absolute;left:6px;bottom:6px;z-index:2;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800}
+  .fc-item b{font-size:15px;line-height:1.35;display:block;color:#1f6feb}
+  .fc-item small{display:flex;align-items:center;gap:6px;color:#8a92a0}
+  .fc-item small svg{width:14px;height:14px;flex:none}
+  .fc-item .fc-check{width:30px;height:30px;border-radius:50%;background:#2f6fed;display:grid;place-items:center;flex:none;margin-left:auto}
   .fc-cm textarea{width:100%;box-sizing:border-box;min-height:84px;padding:12px 14px;border:1px solid #ecd2d6;border-radius:16px;font:inherit;resize:vertical}
   .fc-cm button.post{margin-top:10px;padding:11px 24px;border:0;border-radius:14px;background:linear-gradient(135deg,#ec5560,#c92a44);color:#fff;font:inherit;font-weight:800}
   .fc-cm button.post[disabled]{opacity:.6}
@@ -563,13 +583,17 @@
   }
 
   // ---------- helpers for lesson list ----------
-  function lessonRow(href, thumbUrl, title, sub, on) {
+  function lessonRow(href, thumbUrl, title, sub, on, num) {
     const a = el("a", "fc-item" + (on ? " on" : "")); a.href = href;
     const t = el("div", "t"); const u = safeUrl(thumbUrl);
     if (u) { const i = document.createElement("img"); i.src = u; i.alt = ""; i.loading = "lazy"; i.onerror = () => i.remove(); t.appendChild(i); }
     const ic = el("i"); ic.innerHTML = PLAY_SVG.replace(/width="28" height="28"/, 'width="16" height="16"'); t.appendChild(ic);
+    if (num) t.appendChild(el("span", "fc-num", "#" + num));
     a.appendChild(t);
-    const d = el("div"); d.appendChild(el("b", "", title)); if (sub) d.appendChild(el("small", "", sub)); a.appendChild(d);
+    const d = el("div"); d.appendChild(el("b", "", title));
+    if (sub) { const sm = el("small", "", sub); sm.insertAdjacentHTML("afterbegin", PERSON_SVG.replace(/width="20" height="20"/, 'width="14" height="14"')); d.appendChild(sm); }
+    a.appendChild(d);
+    if (on && num) { const ck = el("span", "fc-check"); ck.innerHTML = CHECK_SVG; a.appendChild(ck); }
     return a;
   }
   function teacherBox(name, photo) {
@@ -577,13 +601,20 @@
     const p = safeUrl(photo);
     if (p) { const i = document.createElement("img"); i.src = p; i.alt = ""; b.appendChild(i); }
     else b.appendChild(el("div", "fc-ava", name.charAt(0).toUpperCase()));
-    const d = el("div"); d.appendChild(el("b", "", name)); d.appendChild(el("small", "", "Course Instructor")); b.appendChild(d);
+    const d = el("div");
+    const nm = el("b", "", name); nm.insertAdjacentHTML("afterbegin", PERSON_SVG); d.appendChild(nm);
+    const rl = el("small", "", "Course Instructor"); rl.insertAdjacentHTML("afterbegin", CAP_SVG); d.appendChild(rl);
+    b.appendChild(d);
     return b;
   }
   function sheetsBox(videos) {
     const withSheet = videos.filter(v => safeUrl(v.sheet_url));
     if (!withSheet.length) return null;
-    const b = el("div", "fc-box"); b.appendChild(el("div", "fc-h", "Course Materials"));
+    const b = el("div", "fc-box");
+    const h = el("div", "fc-h fc-chapter-h");
+    h.appendChild(el("span", "fc-chapter-dot", ""));
+    h.appendChild(document.createTextNode("Course Materials"));
+    b.appendChild(h);
     withSheet.forEach(v => {
       const a = el("a", "fc-sheet", "📄 " + (v.sheet_title || "Lecture Sheet") + " — Open");
       a.href = safeUrl(v.sheet_url); a.target = "_blank"; a.rel = "noopener noreferrer"; b.appendChild(a);
@@ -707,7 +738,7 @@
       if (v.chapter_id && !(await ensureEnrolledByChapter(v.chapter_id, ok))) return;
       if (!ok()) return; r.innerHTML = "";
       head("Free Class", "", "", v.chapter_id ? "?page=free-chapter-" + v.chapter_id : "?");
-      const w = el("div", "fc-page");
+      const w = el("div", "fc-page fc-video-page");
 
       const pl = el("div", "fc-player");
       const video = window.CMAVideo.parse(v.youtube_url);
@@ -720,7 +751,12 @@
         pl.appendChild(el("small", "", "ভিডিও শীঘ্রই যুক্ত করা হবে"));
       }
       w.appendChild(pl);
-      w.appendChild(el("h2", "fc-title", v.title));
+      const titleRow = el("div", "fc-title-row");
+      titleRow.appendChild(el("h2", "fc-title", v.title));
+      const giftHost = el("div", "fc-gift-host");
+      giftHost.setAttribute("data-cma-gift-host", "");
+      titleRow.appendChild(giftHost);
+      w.appendChild(titleRow);
       if (v.teacher_name) w.appendChild(teacherBox(v.teacher_name, v.teacher_photo_url));
 
       const listHost = el("div"); w.appendChild(listHost);
@@ -737,9 +773,18 @@
     try {
       const rows = await query(c => c.from("free_videos").select("id,title,thumbnail_url,home_thumbnail_url,teacher_name").eq("chapter_id", v.chapter_id).eq("is_active", true).order("sort_order", { ascending: true }).order("id", { ascending: true }));
       if (!ok() || !rows.length) return;
-      const h = el("div", "fc-h", "এই চ্যাপ্টারের ভিডিও"); h.appendChild(el("small", "", "(" + bn(rows.length) + " video)")); host.appendChild(h);
+      let chName = "";
+      try {
+        const ch = await query(c => c.from("free_chapters").select("name").eq("id", v.chapter_id).maybeSingle());
+        if (ch && ch.name) chName = ch.name;
+      } catch (e) {}
+      const h = el("div", "fc-h fc-chapter-h");
+      h.appendChild(el("span", "fc-chapter-dot", ""));
+      h.appendChild(document.createTextNode(chName || "এই চ্যাপ্টারের ভিডিও"));
+      h.appendChild(el("small", "", "(" + bn(rows.length) + " video)"));
+      host.appendChild(h);
       const l = el("div", "fc-list"); l.style.marginTop = "10px";
-      rows.forEach(x => l.appendChild(lessonRow("?page=free-video-" + x.id, x.thumbnail_url || x.home_thumbnail_url, x.title, x.teacher_name || "", x.id === v.id)));
+      rows.forEach((x, i) => l.appendChild(lessonRow("?page=free-video-" + x.id, x.thumbnail_url || x.home_thumbnail_url, x.title, x.teacher_name || "", x.id === v.id, i + 1)));
       host.appendChild(l);
     } catch (e) { console.error(e); }
   }
