@@ -3995,11 +3995,16 @@
       return;
     }
 
+    // Permission prompt tap-er sathe sathei dekhate hobe — tai
+    // getUserMedia age call koro (user gesture active thakte).
+    // Age getUser()/ensureMyProfile() await korle gesture sesh hoye
+    // jeto, ar browser prompt na dekhiye error dito.
+    let stream = null;
     try {
+      stream = await getMedia(video);
+
       await getUser();
       const me = await ensureMyProfile();
-
-      const stream = await getMedia(video);
 
       call = {
         id: newCallId(),
@@ -4013,6 +4018,7 @@
         local: stream,
         pendingIce: []
       };
+      stream = null; // ekhon call-er malikanae
 
       createPeerConnection();
       showCallUI();
@@ -4033,6 +4039,8 @@
       }, 35000);
     } catch (error) {
       console.error("Start call error:", error);
+      // Profile fetch fail hole (call set hoy nai) stream-ta bondho koro.
+      if (stream) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
       cleanupCall();
       notify("Could not start the call. Please allow microphone/camera permission.", "error");
     }
