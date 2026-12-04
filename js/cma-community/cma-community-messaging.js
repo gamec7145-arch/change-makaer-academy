@@ -1993,6 +1993,7 @@
     activeConversation = item;
     await loadTheme(item.id);
     await renderChat(root());
+    checkCallPermissions(root());
   }
 
   function parseReactions(value) {
@@ -3739,6 +3740,29 @@
         handleSignal(payload);
       })
       .subscribe();
+  }
+
+  // Chat khullei mic/camera block kina check koro — block hole
+  // header-er niche ekta banner dekhau, jate call tap na korleo
+  // bujha jay ar tap korei fix-er step pawa jay.
+  async function checkCallPermissions(rootElement) {
+    try {
+      if (!navigator.permissions?.query || !rootElement) return;
+      const mic = await navigator.permissions.query({ name: "microphone" });
+      let cam = null;
+      try { cam = await navigator.permissions.query({ name: "camera" }); } catch (e) {}
+      if (mic.state !== "denied" && (!cam || cam.state !== "denied")) return;
+      if (rootElement.querySelector("#cmaPermBanner")) return;
+      const header = rootElement.querySelector(".cma-msg-header");
+      if (!header) return;
+      const banner = document.createElement("button");
+      banner.id = "cmaPermBanner";
+      banner.type = "button";
+      banner.style.cssText = "display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;border:0;background:#fef2f2;color:#b91c1c;font-size:14px;font-weight:700;text-align:left;cursor:pointer;box-sizing:border-box;";
+      banner.textContent = "Microphone / Camera blocked — tap here to fix it";
+      banner.addEventListener("click", function () { showPermBlockedModal(true); });
+      header.after(banner);
+    } catch (e) { /* permission query na parle chupchap */ }
   }
 
   // Permission block hole toast koyek second-e chole jay, tai user
