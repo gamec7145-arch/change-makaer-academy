@@ -3,8 +3,9 @@
 // - Developer page-er motoi: prottek founder-er ekta kore card —
 //   pura photo (full-width, kono crop na), name, role, info rows.
 // - Jihan: Founder of Change Maker Academy (phone, Gmail,
-//   Community ID 7F9AD8C9). Dip Khandakar: Co-Founder — phone /
-//   Gmail / Community ID ekhon khali, pore jog hobe.
+//   Community ID 7F9AD8C9).
+// - Dip Khandakar (Co-Founder) er card 2026-12-04-e sorano hoise
+//   (Nirif-er nirdesh) — Founder page-e ekhon shudhu Jihan.
 // - Jihan-er Community ID-er full UUID ekhono jana nai (exam
 //   result-eo nai), tai ID-ta ekhon shudhu lekha — link hobe na.
 //   UUID pele JIHAN_USER_ID bosale link + note chalu hobe.
@@ -26,15 +27,6 @@
       email: "mhjihan109@gmail.com",
       memberId: "7F9AD8C9",
       userId: JIHAN_USER_ID
-    },
-    {
-      photo: "images/founder-dip.jpg",
-      name: "Dip Khandakar",
-      role: "Co-Founder",
-      phone: "",
-      email: "",
-      memberId: "",
-      userId: ""
     }
   ];
 
