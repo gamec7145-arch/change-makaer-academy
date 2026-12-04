@@ -482,7 +482,7 @@ body.community-active #pageContent {
   display: block;
   width: 100%;
   min-width: 0;
-  padding: 14px;
+  padding: 14px 0;
   margin: 0;
   border: 1px solid var(--cma-border);
   border-radius: 17px;
@@ -495,6 +495,7 @@ body.community-active #pageContent {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 0 14px;
 }
 
 .cma-post-header .cma-avatar {
@@ -549,7 +550,7 @@ body.community-active #pageContent {
 }
 
 .cma-post-caption {
-  margin: 12px 0;
+  margin: 12px 14px;
   color: var(--cma-text);
   font-size: 13px;
   line-height: 1.65;
@@ -559,11 +560,11 @@ body.community-active #pageContent {
 
 .cma-post-image {
   display: block;
-  width: calc(100% + 28px);
+  width: 100%;
   max-height: 420px;
   object-fit: cover;
   border-radius: 0;
-  margin: 0 -14px 12px;
+  margin: 0 0 12px;
 }
 
 /* 8. REACTIONS */
@@ -609,7 +610,7 @@ body.community-active #pageContent {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin: 2px 0 6px;
+  margin: 2px 14px 6px;
 }
 
 .cma-react-summary {
@@ -673,7 +674,7 @@ body.community-active #pageContent {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin: 6px 0 12px;
+  margin: 6px 14px 12px;
   padding-top: 8px;
   border-top: 1px solid var(--cma-border);
 }
@@ -714,6 +715,21 @@ body.community-active #pageContent {
 .cma-action-btn .cma-action-emoji {
   font-size: 15px;
   line-height: 1;
+}
+
+/* Action button-er icon: asol SVG icon (emoji na) — thumb /
+   comment / share — stroke currentColor, button-er ronger sathe mile. */
+.cma-like-emoji svg,
+.cma-action-emoji svg,
+.cma-clike-emoji svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Long-press picker (6 emoji) */
@@ -881,7 +897,7 @@ body.community-active #pageContent {
 .cma-comment-preview {
   min-width: 0;
   padding: 0;
-  margin-top: 0;
+  margin: 0 14px;
   border-radius: 0;
   background: transparent;
   color: var(--cma-text);
@@ -956,11 +972,11 @@ button.cma-comment-input {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  width: 100%;
+  width: calc(100% - 28px);
   min-width: 0;
   min-height: 48px;
   padding: 10px 16px;
-  margin-top: 12px;
+  margin: 12px 14px 0;
 
   border: 1px solid var(--cma-border);
   border-radius: 28px;

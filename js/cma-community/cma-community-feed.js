@@ -43,7 +43,9 @@
         creator: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>`,
         notification: `<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>`,
         search: `<svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>`,
- message: `<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.7L3 21l1.8-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/></svg>`       
+ message: `<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.7L3 21l1.8-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/></svg>`,
+        thumb: `<svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`,
+        share: `<svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>`
     };
 
     const Feed = {
@@ -585,17 +587,17 @@
                     <div class="cma-react-bar">
                         <button type="button" class="cma-like-btn"
                             data-cma-like="${postId}" aria-pressed="false">
-                            <span class="cma-like-emoji">👍</span>
+                            <span class="cma-like-emoji">${Icons.thumb}</span>
                             <span class="cma-like-label">Like</span>
                         </button>
                         <button type="button" class="cma-action-btn"
                             data-cma-comments="${postId}">
-                            <span class="cma-action-emoji">💬</span>
+                            <span class="cma-action-emoji">${Icons.message}</span>
                             <span>Comment</span>
                         </button>
                         <button type="button" class="cma-action-btn"
                             data-cma-share="${postId}">
-                            <span class="cma-action-emoji">↗</span>
+                            <span class="cma-action-emoji">${Icons.share}</span>
                             <span>Share</span>
                         </button>
                     </div>
@@ -803,7 +805,7 @@
                     const emojiEl = likeBtn.querySelector(".cma-like-emoji");
                     const labelEl = likeBtn.querySelector(".cma-like-label");
 
-                    if (emojiEl) emojiEl.textContent = myType ? REACTION_EMOJI[myType] : "👍";
+                    if (emojiEl) emojiEl.innerHTML = myType ? REACTION_EMOJI[myType] : Icons.thumb;
                     if (labelEl) {
                         labelEl.textContent = myType
                             ? (REACTION_TYPES.find(r => r.type === myType)?.label || "Like")
@@ -921,23 +923,11 @@
             );
             if (!wrap) return;
 
-            const likeBtn = wrap.querySelector("[data-cma-clike]");
-            if (likeBtn) {
-                const myType = mine?.reaction_type || null;
-                const emojiEl = likeBtn.querySelector(".cma-clike-emoji");
-                const labelEl = likeBtn.querySelector(".cma-clike-label");
-
-                if (emojiEl) emojiEl.textContent = myType ? REACTION_EMOJI[myType] : "👍";
-                if (labelEl) {
-                    labelEl.textContent = myType
-                        ? (REACTION_TYPES.find(r => r.type === myType)?.label || "Like")
-                        : "Like";
-                }
-
-                likeBtn.setAttribute("aria-pressed", myType ? "true" : "false");
-                likeBtn.classList.toggle("cma-liked", !!myType);
-            }
-
+            // Comment-er Like button-e react dekhano hobe NA —
+            // react shudhu badge-e (emoji + shonkha) dekhabe,
+            // naile double hoye jay. Button shobshomoy "Like"-i thakbe.
+            // (myCommentReactions tracking uporei ase — picker-er
+            //  jonno dorkar, tai oita thakbe.)
             const badge = wrap.querySelector("[data-cma-creact-summary]");
             if (badge) {
                 badge.innerHTML = total
@@ -1956,12 +1946,12 @@
                                         </button>
 
                                         <button type="button"
-                                            class="cma-clike-btn${myCommentReaction(comment.id) ? " cma-liked" : ""}"
+                                            class="cma-clike-btn"
                                             data-cma-clike="${Core.escapeHTML(comment.id)}"
-                                            aria-pressed="${myCommentReaction(comment.id) ? "true" : "false"}"
+                                            aria-pressed="false"
                                             style="${miniBtn}display:inline-flex;align-items:center;gap:3px;color:var(--cma-muted);">
-                                            <span class="cma-clike-emoji">${myCommentReaction(comment.id) ? REACTION_EMOJI[myCommentReaction(comment.id)] : "👍"}</span>
-                                            <span class="cma-clike-label">${myCommentReaction(comment.id) ? (REACTION_TYPES.find(r => r.type === myCommentReaction(comment.id))?.label || "Like") : "Like"}</span>
+                                            <span class="cma-clike-emoji">${Icons.thumb}</span>
+                                            <span class="cma-clike-label">Like</span>
                                         </button>
 
                                         ${
