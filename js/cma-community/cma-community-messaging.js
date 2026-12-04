@@ -3759,8 +3759,8 @@
       '<ol style="margin:0 0 16px 0;padding-left:22px;font-size:15px;line-height:1.7;color:#222;">' +
       '<li>Tap the <b>lock / tune icon</b> in the address bar (left of the website address).</li>' +
       '<li>Tap <b>Site settings</b>.</li>' +
-      '<li>Tap <b>Microphone</b> &rarr; choose <b>Allow</b>.</li>' +
-      (video ? '<li>Tap <b>Camera</b> &rarr; choose <b>Allow</b>.</li>' : '') +
+      '<li>Tap <b>Microphone</b> &rarr; choose <b>Allow</b>. (Choose <b>Ask</b> instead if you want the Allow/Deny prompt to appear each time, like the notification one.)</li>' +
+      (video ? '<li>Tap <b>Camera</b> &rarr; choose <b>Allow</b>. (Or <b>Ask</b> for the prompt.)</li>' : '') +
       '<li>Go back, <b>reload</b> the page, then tap the call button again.</li>' +
       '</ol>' +
       '<button id="cmaPermBlockedClose" style="width:100%;padding:12px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">Got it</button>' +
