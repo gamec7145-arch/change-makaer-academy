@@ -6,8 +6,10 @@
 // - Kono Bangla/English button NAI — dolil website-er Language
 //   section-er command mane: cma_lang "bn" hole Bangla dolil,
 //   "en" hole English dolil (window.CMALanguage.get()).
-// - Kono Back button-o nai, kono card-o nai — shudhu sobi,
-//   direct, boro size (max-width 920px — photo-r asol size).
+// - Back button THAKBE (2026-12-05 01:36, Nirif-er nirdesh —
+//   age sorano hoisilo, ekhon abar firano hoise).
+// - Kono card-o nai — shudhu sobi, direct, boro size
+//   (max-width 920px — photo-r asol size).
 //   Sobi-te chaple PDF-ta notun tab-e full screen khulbe.
 // - js/push.js theke load hoy (window.CMAFounder).
 // ============================================================
@@ -20,6 +22,7 @@
   var PDF_BN = "docs/founder-dolil-bn.pdf";
 
   var CSS = [
+    ".fd-back{display:inline-block;margin-bottom:16px;color:#0F1B33;text-decoration:none;font-weight:800;font-size:15.5px;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:8px 16px;box-shadow:0 2px 10px rgba(15,27,51,.06)}",
     ".fd-wrap{max-width:920px;margin:0 auto;text-align:center}",
     ".fd-img-link{display:block}",
     ".fd-img-link img{display:block;width:100%;height:auto;cursor:pointer}"
@@ -58,6 +61,10 @@
     var root = document.getElementById("pageContent");
     if (!root) return false;
     root.innerHTML = "";
+
+    var back = el("a", "fd-back", "← Back");
+    back.href = "?";
+    root.appendChild(back);
 
     var wrap = el("div", "fd-wrap");
 
