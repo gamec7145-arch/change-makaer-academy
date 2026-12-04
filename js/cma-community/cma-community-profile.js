@@ -185,7 +185,6 @@
         z-index: 10;
         width: 86px;
         height: 86px;
-        border: 4px solid var(--cma-bg);
         border-radius: 50%;
         background: var(--cma-card);
         display: flex;
@@ -203,10 +202,10 @@
         pointer-events: none;
       }
 
-      /* Active: avatar-e ring (light-e lal, dark-e nil — theme
-         accent), dot NA. Offline: dot-er bhitore shomoy (2h/17m). */
+      /* Pic fullfill — chhobir charpashe kono shada faka jayga na;
+         ring akdom pic gheshe boshe. */
       .cma-profile-avatar.on {
-        box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px var(--cma-mint);
+        box-shadow: 0 0 0 3px var(--cma-mint);
       }
 
       .cma-profile-active {

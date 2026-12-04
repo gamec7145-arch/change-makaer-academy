@@ -1561,7 +1561,7 @@ button.cma-comment-input:active {
   height: 86px;
   min-width: 86px;
 
-  border: 4px solid var(--cma-bg);
+  border: none;
   border-radius: 50%;
   box-shadow: none;
 
