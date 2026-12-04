@@ -3741,19 +3741,46 @@
       .subscribe();
   }
 
+  // Permission block hole toast koyek second-e chole jay, tai user
+  // step-gulo follow korte pare na. Tai ekta modal dekhau jeta
+  // bondho na korle thakbe — lock/tune icon theke Site settings-e
+  // giye Allow korar step-gulo shoho.
+  function showPermBlockedModal(video) {
+    const old = document.getElementById("cmaPermBlockedModal");
+    if (old) old.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "cmaPermBlockedModal";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);padding:20px;box-sizing:border-box;";
+    overlay.innerHTML =
+      '<div style="background:#fff;color:#111;border-radius:16px;max-width:420px;width:100%;padding:22px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,0.35);">' +
+      '<div style="font-size:19px;font-weight:800;margin-bottom:8px;">Microphone / Camera Blocked</div>' +
+      '<div style="font-size:15px;line-height:1.55;color:#333;margin-bottom:14px;">This site is blocked from using your ' + (video ? "microphone and camera" : "microphone") + ', so the browser will not show the Allow/Deny prompt. Allow it once from Site settings:</div>' +
+      '<ol style="margin:0 0 16px 0;padding-left:22px;font-size:15px;line-height:1.7;color:#222;">' +
+      '<li>Tap the <b>lock / tune icon</b> in the address bar (left of the website address).</li>' +
+      '<li>Tap <b>Site settings</b>.</li>' +
+      '<li>Tap <b>Microphone</b> &rarr; choose <b>Allow</b>.</li>' +
+      (video ? '<li>Tap <b>Camera</b> &rarr; choose <b>Allow</b>.</li>' : '') +
+      '<li>Go back, <b>reload</b> the page, then tap the call button again.</li>' +
+      '</ol>' +
+      '<button id="cmaPermBlockedClose" style="width:100%;padding:12px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">Got it</button>' +
+      '</div>';
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay || e.target.id === "cmaPermBlockedClose") overlay.remove();
+    });
+    document.body.appendChild(overlay);
+  }
+
   // Mic/camera error hole karon onujayi clear msg dao.
   // NotAllowedError = permission block (browser ar prompt dekhay na) —
   // tokhon settings theke Allow korte hoy.
   function notifyPermError(error, fallback, video) {
     if (!error) { if (fallback) notify(fallback, "error"); return; }
     if (error.name === "NotAllowedError") {
-      notify(
-        video
-          ? "Microphone/camera is blocked for this site. Tap the lock icon in the address bar, go to Site settings, and allow Microphone and Camera — then try again."
-          : "Microphone is blocked for this site. Tap the lock icon in the address bar, go to Site settings, and allow Microphone — then try again.",
-        "error"
-      );
-    } else if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError") {
+      showPermBlockedModal(video);
+      return;
+    }
+    if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError") {
       notify(video ? "No camera/microphone found on this device." : "No microphone found on this device.", "error");
     } else if (error.name === "NotReadableError" || error.name === "TrackStartError") {
       notify("Microphone/camera is being used by another app. Close that app and try again.", "error");
