@@ -779,7 +779,7 @@
         bt.disabled = false;
         if (error) { alert("কমেন্ট করা যায়নি। আবার চেষ্টা করো।"); console.error(error); return; }
         ta.value = "";
-        // Comment alada 20 point ar na — video bundle-er ongsho (watch+like+comment=100)
+        // Comment alada 20 point ar na — video bundle-er ongsho (watch+comment=100)
         if (window.CMAPoints) window.CMAPoints.markVideoCommented("free:" + videoId);
         refresh();
       });

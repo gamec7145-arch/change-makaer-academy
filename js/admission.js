@@ -405,7 +405,7 @@
         f.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
         f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
         pl.appendChild(f);
-        // Admission video watch gift — bundle: watch+like+comment=100
+        // Admission video watch gift — bundle: watch+comment=100
         if (window.CMAPointsReady) {
           window.CMAPointsReady.then(function (CP) {
             if (CP && f.isConnected) CP.attachVideoWatch(f, "adm:" + c.id, 100);
@@ -497,7 +497,7 @@
         bt.disabled = false;
         if (error) { alert("কমেন্ট করা যায়নি। আবার চেষ্টা করো।"); console.error(error); return; }
         ta.value = "";
-        // Comment alada 20 point ar na — video bundle-er ongsho (watch+like+comment=100)
+        // Comment alada 20 point ar na — video bundle-er ongsho (watch+comment=100)
         if (window.CMAPoints) window.CMAPoints.markVideoCommented("adm:" + classId);
         refresh();
       });
