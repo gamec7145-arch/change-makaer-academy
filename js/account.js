@@ -633,7 +633,7 @@
           <h3>How to earn points</h3>
           <ul>
             <li><b>Exam:</b> 100% paile 100 point — joto percent, toto point.</li>
-            <li><b>Video:</b> puro video dekho + like + comment korle 100 point.</li>
+            <li><b>Video:</b> puro video dekho + comment korle 100 point.</li>
             <li><b>Community:</b> post korle 20 point, comment korle 10 point.</li>
             <li><b>Redeem:</b> 500 point hole redeem korte parba — 10 point = ৳1.</li>
           </ul>

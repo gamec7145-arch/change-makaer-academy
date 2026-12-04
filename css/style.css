@@ -2430,13 +2430,7 @@ html body #innerPage:has(.cma-fv-grid) .page-intro{margin-bottom:14px!important;
 .cma-video-comment p{margin:4px 0 0;font-size:14px;line-height:1.5;color:#1C2236;overflow-wrap:anywhere}
 .cma-video-comments-empty{font-size:13px;color:#69728A;padding:6px 0}
 
-/* --- Point system v2: video like, redeem option/page --- */
-.cma-video-like-wrap{display:flex;margin:10px 0 2px}
-.cma-video-like{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #E7DEDD;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:#5A6478;cursor:pointer}
-.cma-video-like .cma-like-ico{flex:none}
-.cma-video-like.liked{border-color:#D63044;color:#D63044;background:#FFF5F6}
-.cma-video-like.liked .cma-like-ico{fill:#D63044;stroke:#D63044}
-.fc-like{margin:10px 0 2px}
+/* --- Point system v2: redeem option/page --- */
 .cma-point-option{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:18px;padding:14px 16px;border:1.5px solid #F6DEDD;border-radius:18px;background:#FFF9F9;cursor:pointer}
 .cma-point-option-ic{flex:none;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#F6C453,#E8A100);color:#5B3A00;display:flex;align-items:center;justify-content:center}
 .cma-point-option-tx{flex:1;min-width:0}

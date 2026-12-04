@@ -418,13 +418,6 @@
         pl.appendChild(el("small", "", "ভিডিও শীঘ্রই যুক্ত করা হবে"));
       }
       w.appendChild(pl);
-      const likeHost = el("div", "fc-like");
-      w.appendChild(likeHost);
-      if (window.CMAPointsReady) {
-        window.CMAPointsReady.then(function (CP) {
-          if (CP) CP.renderVideoLike(likeHost, "adm:" + c.id);
-        });
-      }
       w.appendChild(el("h2", "fc-title", c.title));
       if (c.description) { const d = el("div", "fc-box"); d.appendChild(el("p", "adm-desc", c.description)); w.appendChild(d); }
 
@@ -492,7 +485,7 @@
       const name = meta.full_name || meta.name || (user.email || "User").split("@")[0];
       const ta = document.createElement("textarea"); ta.placeholder = "Write a comment…"; ta.maxLength = 1000;
       const bt = el("button", "post", "Post"); bt.type = "button";
-      const hint = el("small", "", "Video puro dekhe + like + comment korle 100 point");
+      const hint = el("small", "", "Video puro dekhe + comment korle 100 point");
       hint.style.cssText = "display:block;color:#16996B;font-weight:700;font-size:12px;margin-bottom:6px";
       form.appendChild(hint);
       bt.addEventListener("click", async () => {

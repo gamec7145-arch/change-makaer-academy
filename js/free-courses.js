@@ -79,11 +79,13 @@
   .fc-cm textarea{width:100%;box-sizing:border-box;min-height:84px;padding:12px 14px;border:1px solid #ecd2d6;border-radius:16px;font:inherit;resize:vertical}
   .fc-cm button.post{margin-top:10px;padding:11px 24px;border:0;border-radius:14px;background:linear-gradient(135deg,#ec5560,#c92a44);color:#fff;font:inherit;font-weight:800}
   .fc-cm button.post[disabled]{opacity:.6}
-  .fc-c{display:flex;gap:12px;padding:14px 0;border-top:1px solid #f3e4e6}
-  .fc-c:first-child{border-top:0}
-  .fc-c .ava{width:42px;height:42px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#ec5560,#c92a44);color:#fff;display:grid;place-items:center;font-weight:800;flex:0 0 auto}
-  .fc-c b{display:block}.fc-c small{color:#8a92a0}.fc-c p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
-  .fc-c .del{border:0;background:none;color:#c92a44;font-weight:700;padding:0;margin-top:4px}
+  .fc-c{display:block;background:#fff;border:1px solid #f0e3e1;border-radius:14px;box-shadow:0 10px 24px -16px rgba(40,30,50,.3);padding:14px;margin:0 0 12px}
+  .fc-c-head{display:flex;align-items:center;gap:10px}
+  .fc-c .ava{width:34px;height:34px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#ec5560,#c92a44);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:0 0 auto}
+  .fc-c b{font-size:15px}.fc-c small{color:#8a92a0;font-size:12px;margin-left:auto;flex:0 0 auto}
+  .fc-c p{margin:10px 0 0;white-space:pre-wrap;word-break:break-word;line-height:1.6}
+  .fc-c-actions{display:flex;justify-content:flex-end;border-top:1px solid #f3e4e6;margin-top:12px;padding-top:10px}
+  .fc-c .del{border:0;background:none;color:#c92a44;font-weight:700;padding:0;cursor:pointer}
 
   /* Section choices, information form and video cards */
   .fc-program-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:900px;margin:8px auto 22px}
@@ -718,13 +720,6 @@
         pl.appendChild(el("small", "", "ভিডিও শীঘ্রই যুক্ত করা হবে"));
       }
       w.appendChild(pl);
-      const likeHost = el("div", "fc-like");
-      w.appendChild(likeHost);
-      if (window.CMAPointsReady) {
-        window.CMAPointsReady.then(function (CP) {
-          if (CP) CP.renderVideoLike(likeHost, "free:" + v.id);
-        });
-      }
       w.appendChild(el("h2", "fc-title", v.title));
       if (v.teacher_name) w.appendChild(teacherBox(v.teacher_name, v.teacher_photo_url));
 
@@ -772,7 +767,7 @@
       const name = meta.full_name || meta.name || (user.email || "User").split("@")[0];
       const ta = document.createElement("textarea"); ta.placeholder = "Write a comment…"; ta.maxLength = 1000;
       const bt = el("button", "post", "Post"); bt.type = "button";
-      const hint = el("small", "", "Video puro dekhe + like + comment korle 100 point");
+      const hint = el("small", "", "Video puro dekhe + comment korle 100 point");
       hint.style.cssText = "display:block;color:#16996B;font-weight:700;font-size:12px;margin-bottom:6px";
       form.appendChild(hint);
       bt.addEventListener("click", async () => {
@@ -799,17 +794,22 @@
         if (!rows.length) { list.appendChild(el("div", "fc-msg", "এখনো কোনো কমেন্ট নেই।")); return; }
         rows.forEach(c => {
           const row = el("div", "fc-c");
+          const head = el("div", "fc-c-head");
           const au = safeUrl(c.avatar_url);
-          if (au) { const i = document.createElement("img"); i.className = "ava"; i.src = au; i.alt = ""; row.appendChild(i); }
-          else row.appendChild(el("div", "ava", (c.user_name || "U").charAt(0).toUpperCase()));
-          const d = el("div"); d.style.minWidth = 0;
-          d.appendChild(el("b", "", c.user_name || "User")); d.appendChild(el("small", "", when(c.created_at))); d.appendChild(el("p", "", c.content));
+          if (au) { const i = document.createElement("img"); i.className = "ava"; i.src = au; i.alt = ""; head.appendChild(i); }
+          else head.appendChild(el("div", "ava", (c.user_name || "U").charAt(0).toUpperCase()));
+          head.appendChild(el("b", "", c.user_name || "User"));
+          head.appendChild(el("small", "", when(c.created_at)));
+          row.appendChild(head);
+          row.appendChild(el("p", "", c.content));
           if (user && c.user_id === user.id) {
+            const act = el("div", "fc-c-actions");
             const x = el("button", "del", "মুছে ফেলো"); x.type = "button";
             x.addEventListener("click", async () => { if (!confirm("কমেন্টটি মুছে ফেলবে?")) return; await sb().from("free_comments").delete().eq("id", c.id); refresh(); });
-            d.appendChild(x);
+            act.appendChild(x);
+            row.appendChild(act);
           }
-          row.appendChild(d); list.appendChild(row);
+          list.appendChild(row);
         });
       } catch (e) { console.error(e); }
     }

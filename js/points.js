@@ -226,9 +226,9 @@
     if (s) s.textContent = text;
   }
 
-  // ---------- video bundle: watch + like + comment = 100 point ----------
-  // Ek video-r 100 point ekbar-i — gift tokhon-i khulbe jokhon 3 ta
-  // shart-i puron hobe: puro dekha + like + comment. Flag localStorage-e
+  // ---------- video bundle: watch + comment = 100 point ----------
+  // Ek video-r 100 point ekbar-i — gift tokhon-i khulbe jokhon 2 ta
+  // shart-i puron hobe: puro dekha + comment. Flag localStorage-e
   // thake (device onujayi); claim server-e UNIQUE(user, "video", key).
   var videoGiftCtx = {};
   function videoFlags(kind) {
@@ -241,7 +241,7 @@
   function maybeShowVideoGift(videoKey) {
     var ctx = videoGiftCtx[videoKey];
     if (!ctx || ctx.giftShown || ctx.killed) return;
-    if (!videoFlag("watched", videoKey) || !videoFlag("liked", videoKey) || !videoFlag("commented", videoKey)) return;
+    if (!videoFlag("watched", videoKey) || !videoFlag("commented", videoKey)) return;
     isClaimed("video", videoKey).then(function (claimed) {
       if (claimed || !ctx || ctx.giftShown || ctx.killed) return;
       showVideoGift(ctx, videoKey);
@@ -286,7 +286,7 @@
   // ---------- video watch tracking (YouTube IFrame API / <video>) ----------
   // Niyom: video shesh (ENDED) + tene dekha hoy nai (seeked=false) +
   // 90% porjonto dekha hole "watched" hobe. Gift tokhon-i khulbe jokhon
-  // watched + liked + commented — 3 tai hoyeche. Ek video ekbar-i (100 point).
+  // watched + commented — 2 tai hoyeche. Ek video ekbar-i (100 point).
   var ytLoading = false;
   var ytReady = false;
   var ytQueue = [];
@@ -444,37 +444,6 @@
     return true;
   }
 
-  // ---------- video like button (heart, kono emoji na) ----------
-  var HEART_SVG = '<svg class="cma-like-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
-  function renderVideoLike(hostEl, videoKey) {
-    if (!hostEl || !videoKey) return;
-    if (hostEl.dataset.cmaLikeInit === "1") return;
-    hostEl.dataset.cmaLikeInit = "1";
-    hostEl.className += " cma-video-like-wrap";
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "cma-video-like";
-    function paint() {
-      var liked = videoFlag("liked", videoKey);
-      btn.classList.toggle("liked", liked);
-      btn.innerHTML = HEART_SVG + "<span>" + (liked ? "Liked" : "Like") + "</span>";
-    }
-    paint();
-    btn.addEventListener("click", async function () {
-      var user = await getUser();
-      if (!user) {
-        if (window.cmaRequireStudentLogin) await window.cmaRequireStudentLogin();
-        return;
-      }
-      var m = videoFlags("liked");
-      if (m[videoKey]) delete m[videoKey]; else m[videoKey] = 1;
-      try { localStorage.setItem("cma_video_liked", JSON.stringify(m)); } catch (e) {}
-      paint();
-      maybeShowVideoGift(videoKey);
-    });
-    hostEl.appendChild(btn);
-  }
-
   // ---------- exam video comments (cma_video_comments — bundle-er ongsho) ----------
   async function renderVideoComments(hostEl, videoKey) {
     if (!hostEl || !videoKey) return;
@@ -489,7 +458,7 @@
 
     var hint = document.createElement("div");
     hint.className = "cma-comment-hint";
-    hint.textContent = "Video puro dekhe + like + comment korle 100 point";
+    hint.textContent = "Video puro dekhe + comment korle 100 point";
     hostEl.appendChild(hint);
 
     var list = document.createElement("div");
@@ -599,7 +568,6 @@
   P.giftLabel = giftLabel;
   P.attachVideoWatch = attachVideoWatch;
   P.renderVideoComments = renderVideoComments;
-  P.renderVideoLike = renderVideoLike;
   P.markVideoCommented = markVideoCommented;
   P.maybeShowVideoGift = maybeShowVideoGift;
 
