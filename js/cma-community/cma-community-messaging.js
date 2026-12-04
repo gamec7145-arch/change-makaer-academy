@@ -2872,14 +2872,12 @@
     recCancelled = false;
 
     try {
+      // Minimal audio constraints — kothin sampleRate chaile kichu
+      // phone-er mic OverconstrainedError dito.
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-          channelCount: 1,
-          sampleRate: 48000,
-          sampleSize: 16
+          noiseSuppression: true
         }
       });
 
@@ -3743,17 +3741,26 @@
       .subscribe();
   }
 
-  // Permission block hoye gele browser ar prompt dekhay na — tokhon
-  // user-ke settings theke Allow korte hoy. Tai deny hole clear
-  // instruction dekhau, shudhu "allow koro" na.
+  // Mic/camera error hole karon onujayi clear msg dao.
+  // NotAllowedError = permission block (browser ar prompt dekhay na) —
+  // tokhon settings theke Allow korte hoy.
   function notifyPermError(error, fallback, video) {
-    if (error && error.name === "NotAllowedError") {
+    if (!error) { if (fallback) notify(fallback, "error"); return; }
+    if (error.name === "NotAllowedError") {
       notify(
         video
           ? "Microphone/camera is blocked for this site. Tap the lock icon in the address bar, go to Site settings, and allow Microphone and Camera — then try again."
           : "Microphone is blocked for this site. Tap the lock icon in the address bar, go to Site settings, and allow Microphone — then try again.",
         "error"
       );
+    } else if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError") {
+      notify(video ? "No camera/microphone found on this device." : "No microphone found on this device.", "error");
+    } else if (error.name === "NotReadableError" || error.name === "TrackStartError") {
+      notify("Microphone/camera is being used by another app. Close that app and try again.", "error");
+    } else if (error.name === "OverconstrainedError") {
+      notify("This device does not support the call settings. Try again.", "error");
+    } else if (error.name === "SecurityError") {
+      notify("Calls need a secure (HTTPS) connection. Please reload the page.", "error");
     } else if (fallback) {
       notify(fallback, "error");
     }
@@ -3764,22 +3771,15 @@
       return Promise.reject(new Error("Calls need HTTPS and a supported browser."));
     }
 
+    // Minimal constraints — kothin sampleRate/resolution chaile kichu
+    // phone-er mic/camera OverconstrainedError dito. Default-i cholbe.
     return navigator.mediaDevices.getUserMedia({
       audio: {
         echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-        channelCount: 1,
-        sampleRate: 48000,
-        sampleSize: 16
+        noiseSuppression: true
       },
       video: video
-        ? {
-            facingMode: "user",
-            width: { ideal: 1280, min: 640 },
-            height: { ideal: 720, min: 360 },
-            frameRate: { ideal: 30, min: 15 }
-          }
+        ? { facingMode: "user" }
         : false
     });
   }
@@ -4188,13 +4188,12 @@
     const wasEnabled = oldTrack ? oldTrack.enabled : true;
 
     const open = async (facing, exact) => {
+      // Minimal constraints — kothin resolution/frameRate chaile kichu
+      // phone-er camera OverconstrainedError dito.
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: {
-          facingMode: exact ? { exact: facing } : facing,
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          frameRate: { ideal: 30, min: 15 }
+          facingMode: exact ? { exact: facing } : facing
         }
       });
 
