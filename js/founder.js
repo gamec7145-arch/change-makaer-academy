@@ -3,13 +3,12 @@
 // - Ekhon shudhu Founder dolil (letter) dekha jay — Jihan-er
 //   card / Dip-er card ar nai (2026-12-04: Dip-er card sorano;
 //   2026-12-05: Founder page theke shob shoray dolil bosano).
-// - Dui-ta dolil: English (default) ar Bangla — PDF + photo.
-//   Sobi kono card-er upore na, direct dekhano hoy (boro size,
-//   max-width 920px — photo-r asol size).
+// - Kono Bangla/English button NAI — dolil website-er Language
+//   section-er command mane: cma_lang "bn" hole Bangla dolil,
+//   "en" hole English dolil (window.CMALanguage.get()).
+// - Kono Back button-o nai, kono card-o nai — shudhu sobi,
+//   direct, boro size (max-width 920px — photo-r asol size).
 //   Sobi-te chaple PDF-ta notun tab-e full screen khulbe.
-//   PDF Download link sorano hoise (2026-12-05, Nirif-er nirdesh).
-// - Toggle button sobi-r NICHE: English dekhale "বাংলা",
-//   Bangla dekhale "English" — click korle photo + PDF switch hoy.
 // - js/push.js theke load hoy (window.CMAFounder).
 // ============================================================
 (function () {
@@ -21,12 +20,9 @@
   var PDF_BN = "docs/founder-dolil-bn.pdf";
 
   var CSS = [
-    ".fd-back{display:inline-block;margin-bottom:16px;color:#0F1B33;text-decoration:none;font-weight:800;font-size:15.5px;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:8px 16px;box-shadow:0 2px 10px rgba(15,27,51,.06)}",
     ".fd-wrap{max-width:920px;margin:0 auto;text-align:center}",
     ".fd-img-link{display:block}",
-    ".fd-img-link img{display:block;width:100%;height:auto;cursor:pointer}",
-    ".fd-lang{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid #E11D48;color:#E11D48;border-radius:999px;padding:6px 16px;font-size:13px;font-weight:800;cursor:pointer;margin-top:14px}",
-    ".fd-lang .fd-arrow{font-size:13px}"
+    ".fd-img-link img{display:block;width:100%;height:auto;cursor:pointer}"
   ].join("\n");
 
   var styleDone = false;
@@ -45,55 +41,39 @@
     return n;
   }
 
+  // Website-er Language section-er choice (bn default).
+  function currentLang() {
+    if (window.CMALanguage && window.CMALanguage.get) {
+      return window.CMALanguage.get();
+    }
+    try {
+      return window.localStorage.getItem("cma_lang") === "en" ? "en" : "bn";
+    } catch (e) {
+      return "bn";
+    }
+  }
+
   function render(page, isCurrent) {
     ensureStyle();
     var root = document.getElementById("pageContent");
     if (!root) return false;
     root.innerHTML = "";
 
-    var back = el("a", "fd-back", "← Back");
-    back.href = "?";
-    root.appendChild(back);
-
     var wrap = el("div", "fd-wrap");
 
-    // Sobi direct (kono card na) — chaple PDF full screen khulbe.
-    var lang = "en";
+    // Language section-er onujayi dolil dekhao.
+    var lang = currentLang();
     var link = el("a", "fd-img-link");
-    link.href = PDF_EN;
+    link.href = lang === "en" ? PDF_EN : PDF_BN;
     link.target = "_blank";
     link.title = "Full screen-e PDF dekho";
     var img = el("img");
-    img.src = IMG_EN;
-    img.alt = "Change Maker Academy — Founder dolil (English)";
+    img.src = lang === "en" ? IMG_EN : IMG_BN;
+    img.alt = lang === "en"
+      ? "Change Maker Academy — Founder dolil (English)"
+      : "Change Maker Academy — Founder dolil (Bangla)";
     link.appendChild(img);
     wrap.appendChild(link);
-
-    // Toggle button sobi-r NICHE.
-    var btn = el("button", "fd-lang");
-    btn.type = "button";
-
-    function setBtn() {
-      // English dekhale button "বাংলা", Bangla dekhale "English"
-      btn.innerHTML = "";
-      var label = el("span", "", lang === "en" ? "বাংলা" : "English");
-      var arrow = el("span", "fd-arrow", "→");
-      btn.appendChild(label);
-      btn.appendChild(arrow);
-    }
-
-    btn.addEventListener("click", function () {
-      lang = lang === "en" ? "bn" : "en";
-      img.src = lang === "en" ? IMG_EN : IMG_BN;
-      img.alt = lang === "en"
-        ? "Change Maker Academy — Founder dolil (English)"
-        : "Change Maker Academy — Founder dolil (Bangla)";
-      link.href = lang === "en" ? PDF_EN : PDF_BN;
-      setBtn();
-    });
-
-    setBtn();
-    wrap.appendChild(btn);
 
     root.appendChild(wrap);
     return true;
