@@ -1100,10 +1100,10 @@
     });
   }
 
-  // ---------- Permission ----------
+  // ---------- Permission (multi-role) ----------
   const ROLE_NAMES = { admin: "Admin", creator: "Creator", developer: "Developer", moderator: "Moderator" };
   async function openPermissions() {
-    setWorkspace("Permission", "User খুঁজে Admin বা Creator করো — তারা Community-র Creator Panel-এ post করতে পারবে।");
+    setWorkspace("Permission", "User খুঁজে Admin / Creator / Developer / Moderator করো — ek account-e ekadhik permission dite parbe।");
     const host = $("workspace");
     const search = searchBar("Member ID বা নাম লিখো", () => runSearch());
     host.append(search.form);
@@ -1111,16 +1111,14 @@
     host.append(results, el("div", "divider"), el("h3", "", "যাদের permission আছে"), current);
     let roles = {};
 
-    async function setRole(userId, profile, role) {
-      const old = roles[userId];
+    async function setRole(userId, profile, role, add) {
       const who = nameOf(profile) + " (" + memberId(userId) + ")";
-      if (!confirm(role ? who + " কে " + ROLE_NAMES[role] + " করবে?" : who + " এর " + (ROLE_NAMES[old] || old) + " permission সরাবে?")) return;
+      if (!confirm(add ? who + " কে " + ROLE_NAMES[role] + " করবে?" : who + " এর " + (ROLE_NAMES[role] || role) + " permission সরাবে?")) return;
       try {
         let result;
         const table = db().from("community_creator_roles");
-        if (!role) result = await table.delete().eq("user_id", userId);
-        else if (old) result = await table.update({ role }).eq("user_id", userId);
-        else result = await table.insert({ user_id: userId, role });
+        if (add) result = await table.insert({ user_id: userId, role });
+        else result = await table.delete().eq("user_id", userId).eq("role", role);
         if (result.error) throw result.error;
         await loadRoles();
         if (search.input.value.trim()) await runSearch();
@@ -1128,19 +1126,24 @@
       } catch (error) { notify("সেভ হয়নি: " + error.message + setupHint(error), "err"); }
     }
     function row(profile, userId) {
-      const role = roles[userId];
-      const item = userRow(profile, userId, [role ? "এখন: " + (ROLE_NAMES[role] || role) : "কোনো permission নেই"]);
+      const held = roles[userId] || [];
+      const item = userRow(profile, userId, [held.length ? "এখন: " + held.map(r => ROLE_NAMES[r] || r).join(", ") : "কোনো permission নেই"]);
       const acts = el("div", "acts");
-      if (role !== "admin") acts.append(makeButton("Admin করো", "soft small", () => setRole(userId, profile, "admin")));
-      if (role !== "creator") acts.append(makeButton("Creator করো", "soft small", () => setRole(userId, profile, "creator")));
-      if (role) acts.append(makeButton("সরাও", "danger small", () => setRole(userId, profile, null)));
+      Object.keys(ROLE_NAMES).forEach(function (role) {
+        if (held.includes(role)) acts.append(makeButton(ROLE_NAMES[role] + " সরাও", "danger small", () => setRole(userId, profile, role, false)));
+        else acts.append(makeButton(ROLE_NAMES[role] + " করো", "soft small", () => setRole(userId, profile, role, true)));
+      });
       item.append(acts); return item;
     }
     async function loadRoles() {
       try {
         const { data, error } = await db().from("community_creator_roles").select("user_id,role");
         if (error) throw error;
-        roles = {}; (data || []).forEach(r => { roles[r.user_id] = r.role; });
+        roles = {};
+        (data || []).forEach(r => {
+          if (!roles[r.user_id]) roles[r.user_id] = [];
+          if (!roles[r.user_id].includes(r.role)) roles[r.user_id].push(r.role);
+        });
         const people = await profilesById(Object.keys(roles));
         current.innerHTML = "";
         if (!Object.keys(roles).length) current.append(el("div", "empty", "এখনো কাউকে permission দেওয়া হয়নি।"));

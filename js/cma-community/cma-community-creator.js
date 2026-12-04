@@ -35,8 +35,7 @@
         const { data, error } = await db
             .from("community_creator_roles")
             .select("role")
-            .eq("user_id", currentUser.id)
-            .maybeSingle();
+            .eq("user_id", currentUser.id);
 
         if (error) {
             console.error("Creator role error:", error);
@@ -44,10 +43,11 @@
         }
 
         const allowed = ["admin", "creator", "developer", "moderator"];
+        const held = (data || []).map(function (r) { return r.role; });
 
-        creatorRole = allowed.includes(data?.role)
-            ? data.role
-            : null;
+        // Multi-role: sobcheye uporer role-ta display-er jonno naw
+        // (admin > creator > developer > moderator).
+        creatorRole = allowed.find(function (r) { return held.includes(r); }) || null;
 
         // Ranking gift: Creator for 1 Day (claim-er somoy theke 24h).
         // cma_ranking_gifts-e claimed creator gift thakle, claimed_at
