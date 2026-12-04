@@ -78,25 +78,25 @@
   .fc-teacher{display:flex;align-items:center;gap:14px;border-radius:16px;box-shadow:0 14px 30px -20px rgba(64,56,140,.35)}
   .fc-teacher img,.fc-ava{width:56px;height:56px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#ec5560,#c92a44);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px;flex:0 0 auto;box-shadow:0 0 0 3px #e9e5ff}
   .fc-teacher b{display:flex;align-items:center;gap:8px;font-size:18px}
-  .fc-teacher b svg{width:20px;height:20px;flex:none;color:#2f6fed}
+  .fc-teacher b svg{width:20px;height:20px;flex:none;color:#C92A44}
   .fc-teacher small{display:flex;align-items:center;gap:8px;color:#6b7482}
   .fc-teacher small svg{width:18px;height:18px;flex:none}
   .fc-h{margin:6px 0 0;font-size:20px;font-weight:800;color:#1a2238}
   .fc-h small{font-weight:600;color:#6b7482;font-size:14px;margin-left:6px}
   .fc-chapter-h{display:flex;align-items:center;gap:10px}
-  .fc-chapter-dot{width:14px;height:14px;border-radius:50%;background:#2f6fed;flex:none}
+  .fc-chapter-dot{width:14px;height:14px;border-radius:50%;background:#C92A44;flex:none}
   .fc-sheet{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:16px;background:#fff0f1;color:#c92a44;font-weight:800;text-decoration:none;margin:6px 8px 0 0}
   .fc-list{display:grid;gap:12px}
   .fc-item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:#fff;border:1px solid #f3dcdf;text-decoration:none;color:#1a2238;box-shadow:0 10px 24px -18px rgba(40,30,50,.3)}
-  .fc-item.on{background:#fff;border-color:#dbe4f7;box-shadow:inset 4px 0 0 #2f6fed,0 10px 24px -16px rgba(47,111,237,.35)}
+  .fc-item.on{background:#fff;border-color:#f6d9de;box-shadow:inset 4px 0 0 #C92A44,0 10px 24px -16px rgba(201,42,68,.35)}
   .fc-item .t{position:relative;flex:0 0 112px;aspect-ratio:16/9;border-radius:0;overflow:hidden;background:linear-gradient(135deg,#243b63,#6d8bb0);display:grid;place-items:center;color:#fff}
   .fc-item .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .fc-item .t i{position:relative;width:44px;height:44px;border-radius:50%;background:#2f6fed;display:grid;place-items:center;font-style:normal;box-shadow:0 6px 14px -6px rgba(47,111,237,.7)}
+  .fc-item .t i{position:relative;width:44px;height:44px;border-radius:50%;background:#C92A44;display:grid;place-items:center;font-style:normal;box-shadow:0 6px 14px -6px rgba(201,42,68,.7)}
   .fc-item .t .fc-num{position:absolute;left:6px;bottom:6px;z-index:2;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800}
-  .fc-item b{font-size:15px;line-height:1.35;display:block;color:#1f6feb}
+  .fc-item b{font-size:15px;line-height:1.35;display:block;color:#C92A44}
   .fc-item small{display:flex;align-items:center;gap:6px;color:#8a92a0}
   .fc-item small svg{width:14px;height:14px;flex:none}
-  .fc-item .fc-check{width:30px;height:30px;border-radius:50%;background:#2f6fed;display:grid;place-items:center;flex:none;margin-left:auto}
+  .fc-item .fc-check{width:30px;height:30px;border-radius:50%;background:#C92A44;display:grid;place-items:center;flex:none;margin-left:auto}
   .fc-cm textarea{width:100%;box-sizing:border-box;min-height:84px;padding:12px 14px;border:1px solid #ecd2d6;border-radius:16px;font:inherit;resize:vertical}
   .fc-cm button.post{margin-top:10px;padding:11px 24px;border:0;border-radius:14px;background:linear-gradient(135deg,#ec5560,#c92a44);color:#fff;font:inherit;font-weight:800}
   .fc-cm button.post[disabled]{opacity:.6}
