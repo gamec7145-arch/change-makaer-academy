@@ -926,7 +926,6 @@ body.community-active #pageContent {
   object-fit: cover;
   display: block;
   background: var(--cma-avatar);
-  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px #E11D48;
 }
 
 .cma-cc-avatar--empty {
