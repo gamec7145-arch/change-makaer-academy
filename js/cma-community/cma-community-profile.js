@@ -203,22 +203,26 @@
         pointer-events: none;
       }
 
-      /* Active badge: profile pic-er kunay — online hole shobuj
-         dot, offline hole dhushor pill-e shesh active shomoy
-         (2h / 17m), Facebook-er moto. */
+      /* Active: avatar-e ring (light-e lal, dark-e nil — theme
+         accent), dot NA. Offline: dot-er bhitore shomoy (2h/17m). */
+      .cma-profile-avatar.on {
+        box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px var(--cma-mint);
+      }
+
       .cma-profile-active {
         position: absolute;
         left: 90px;
         bottom: -30px;
         z-index: 21;
         transform: translate(-50%, 50%);
-        min-width: 24px;
-        height: 22px;
-        padding: 0 6px;
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        padding: 0;
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 999px;
+        border-radius: 50%;
         border: 2px solid var(--cma-bg);
         background: #8A94A3;
         color: #fff;
@@ -226,14 +230,6 @@
         font-weight: 800;
         line-height: 1;
         pointer-events: none;
-      }
-
-      .cma-profile-active.on {
-        background: #22C55E;
-        min-width: 14px;
-        width: 14px;
-        height: 14px;
-        padding: 0;
       }
 
       .cma-photo-sheet {
@@ -696,20 +692,27 @@
     return Math.floor(s / 86400) + "d";
   }
 
-  // Profile badge live update: keu online ele shobuj dot,
-  // offline gele dhushor pill + shomoy; 60s por por "17m"→"18m".
+  // Profile badge live update: online hole avatar-e ring (dot na),
+  // offline hole dot-er bhitore shesh active shomoy; 60s por por
+  // "17m"→"18m".
   function updateProfileBadge() {
     const badge = document.querySelector(
       ".cma-profile-active[data-presence-user]"
     );
-    if (!badge || typeof Core.isUserOnline !== "function") return;
+    const avatar = document.querySelector(
+      ".cma-profile-avatar[data-presence-user]"
+    );
+    if (!badge && !avatar) return;
+    if (typeof Core.isUserOnline !== "function") return;
 
-    const online = Core.isUserOnline(badge.dataset.presenceUser);
-    badge.classList.toggle("on", online);
+    const userId = (badge || avatar).dataset.presenceUser;
+    const online = Core.isUserOnline(userId);
 
+    if (avatar) avatar.classList.toggle("on", online);
+
+    if (!badge) return;
     if (online) {
-      badge.textContent = "";
-      badge.style.display = "";
+      badge.style.display = "none";
     } else {
       const t = shortAgo(badge.dataset.lastSeen);
       badge.textContent = t;
@@ -745,7 +748,6 @@
       !!user.id &&
       Core.isUserOnline(user.id);
     const badgeText = profileOnline ? "" : shortAgo(lastSeen);
-    const showBadge = profileOnline || !!badgeText;
 
     const mobilePublic = metadata.mobile_number_is_public === true;
     const addressPublic = metadata.address_is_public === true;
@@ -773,7 +775,8 @@
     ${cover ? `<img src="${cover}" alt="Profile cover">` : ""}
   </section>
 
-  <div class="cma-profile-avatar"
+  <div class="cma-profile-avatar${profileOnline ? " on" : ""}"
+    data-presence-user="${escape(user.id)}"
     ${
       isOwnProfile
         ? `data-cma-profile-action="change-avatar"
@@ -794,11 +797,10 @@
     }
   </div>
 
-  ${showBadge ? `
-  <span class="cma-profile-active${profileOnline ? " on" : ""}"
+  <span class="cma-profile-active"
     data-presence-user="${escape(user.id)}"
-    data-last-seen="${escape(lastSeen)}">${profileOnline ? "" : escape(badgeText)}</span>
-  ` : ""}
+    data-last-seen="${escape(lastSeen)}"
+    style="${profileOnline || !badgeText ? "display:none" : ""}">${profileOnline ? "" : escape(badgeText)}</span>
 
 </div>
 
