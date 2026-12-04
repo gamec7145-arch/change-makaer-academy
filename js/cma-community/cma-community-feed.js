@@ -275,7 +275,7 @@
                 const button = event.target.closest(
                     "[data-cma-action], [data-cma-page], " +
                     "[data-cma-post-menu], [data-cma-like], " +
-                    "[data-cma-react-summary], " +
+                    "[data-cma-react-summary], [data-cma-share], " +
                     "[data-cma-comments], [data-cma-remove-photo]"
                 );
 
@@ -372,6 +372,11 @@
                     const postId = button.dataset.cmaReactSummary;
 
                     this.openWhoReacted("post", postId);
+                    return;
+                }
+
+                if (button.dataset.cmaShare) {
+                    this.sharePost(button.dataset.cmaShare);
                     return;
                 }
 
@@ -570,13 +575,28 @@
                             : ""
                     }
 
-                    <div class="cma-react-summary" data-cma-react-summary="${postId}"></div>
+                    <div class="cma-react-row" style="display:none">
+                        <div class="cma-react-summary" data-cma-react-summary="${postId}"></div>
+                        <button type="button" class="cma-rs-comments"
+                            data-cma-comment-count="${postId}"
+                            data-cma-comments="${postId}"></button>
+                    </div>
 
                     <div class="cma-react-bar">
                         <button type="button" class="cma-like-btn"
                             data-cma-like="${postId}" aria-pressed="false">
                             <span class="cma-like-emoji">👍</span>
                             <span class="cma-like-label">Like</span>
+                        </button>
+                        <button type="button" class="cma-action-btn"
+                            data-cma-comments="${postId}">
+                            <span class="cma-action-emoji">💬</span>
+                            <span>Comment</span>
+                        </button>
+                        <button type="button" class="cma-action-btn"
+                            data-cma-share="${postId}">
+                            <span class="cma-action-emoji">↗</span>
+                            <span>Share</span>
                         </button>
                     </div>
 
@@ -805,6 +825,51 @@
                     summary.style.display = total ? "" : "none";
                 }
             });
+
+            this.syncReactRow(postId);
+        },
+
+        // Reaction row (emoji + comment count) — duitar ektao na
+        // thakle row-ta lukao, ekta thaklei dekhao.
+        syncReactRow(postId) {
+            const card = document.querySelector(
+                `[data-post-id="${CSS.escape(postId)}"]`
+            );
+            if (!card) return;
+            const row = card.querySelector(".cma-react-row");
+            if (!row) return;
+            const summary = card.querySelector("[data-cma-react-summary]");
+            const countEl = card.querySelector("[data-cma-comment-count]");
+            const hasReact = summary && summary.innerHTML.trim();
+            const hasCount = countEl && countEl.textContent.trim();
+            row.style.display = (hasReact || hasCount) ? "" : "none";
+        },
+
+        // Post share: phone-er native share sheet, na thakle
+        // link copy kore dao.
+        async sharePost(postId) {
+            if (!postId) return;
+            const url = window.location.origin +
+                window.location.pathname + "?page=community";
+            const text = "Change Maker Academy Community post";
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: "Change Maker Academy",
+                        text,
+                        url
+                    });
+                    return;
+                } catch (e) {
+                    if (e && e.name === "AbortError") return;
+                }
+            }
+            try {
+                await navigator.clipboard.writeText(url);
+                Core.showNotice("Post link copy hoyeche.", "success");
+            } catch (e) {
+                Core.showNotice("Share kora jayni.", "error");
+            }
         },
 
         // Ekta comment-er shob reaction load kore Like button + badge boshao.
@@ -1071,6 +1136,23 @@
 
                 if (error) throw error;
 
+                // Reaction row-er dan dike comment count.
+                const { count: commentCount } = await db
+                    .from("cma_community_comments")
+                    .select("id", { count: "exact", head: true })
+                    .eq("post_id", postId)
+                    .is("parent_id", null);
+
+                const countEl = document.querySelector(
+                    `[data-cma-comment-count="${CSS.escape(postId)}"]`
+                );
+                if (countEl) {
+                    countEl.textContent = commentCount
+                        ? `${commentCount} comment${commentCount > 1 ? "s" : ""}`
+                        : "";
+                }
+                this.syncReactRow(postId);
+
                 const preview = document.querySelector(
                     `[data-cma-random-comment="${CSS.escape(postId)}"]`
                 );
@@ -1094,7 +1176,7 @@
                     const { data: profileRows, error: profileError } =
                         await db
                             .from("cma_community_profiles")
-                            .select("user_id,full_name")
+                            .select("user_id,full_name,avatar_url")
                             .in("user_id", userIds);
 
                     if (!profileError) {
@@ -1113,11 +1195,20 @@
                         comment.content || ""
                     );
 
+                    const avatarURL = Core.safeImageURL(
+                        profiles[comment.user_id]?.avatar_url
+                    );
+                    const avatarHTML = avatarURL
+                        ? `<img class="cma-cp-avatar" src="${avatarURL}" alt="">`
+                        : `<span class="cma-cp-avatar cma-cp-avatar--empty"></span>`;
+
                     return `
-                        <div class="cma-comment-preview-item"
-                            style="padding:5px 0;overflow-wrap:anywhere;">
-                            <strong>${name}</strong>
-                            <span>${content}</span>
+                        <div class="cma-comment-preview-item">
+                            ${avatarHTML}
+                            <div class="cma-cp-bubble">
+                                <strong>${name}</strong>
+                                <span>${content}</span>
+                            </div>
                         </div>
                     `;
                 }).join("");

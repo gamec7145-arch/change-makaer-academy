@@ -497,6 +497,10 @@ body.community-active #pageContent {
   gap: 10px;
 }
 
+.cma-post-header .cma-avatar {
+  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px #E11D48;
+}
+
 .cma-post-author {
   flex: 1;
   min-width: 0;
@@ -555,11 +559,11 @@ body.community-active #pageContent {
 
 .cma-post-image {
   display: block;
-  width: 100%;
+  width: calc(100% + 28px);
   max-height: 420px;
   object-fit: cover;
-  border-radius: 12px;
-  margin-bottom: 12px;
+  border-radius: 0;
+  margin: 0 -14px 12px;
 }
 
 /* 8. REACTIONS */
@@ -600,16 +604,40 @@ body.community-active #pageContent {
 
 /* 8b. FACEBOOK-STYLE REACTIONS (Like + long-press picker + summary) */
 
+.cma-react-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+
 .cma-react-summary {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 2px 0 8px;
+  margin: 0;
   cursor: pointer;
-  width: fit-content;
+  width: auto;
 }
 
 .cma-react-summary:empty {
+  display: none;
+}
+
+.cma-rs-comments {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cma-rs-comments:empty {
   display: none;
 }
 
@@ -644,38 +672,46 @@ body.community-active #pageContent {
 .cma-react-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 4px 0 11px;
+  gap: 4px;
+  margin: 6px 0 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cma-border);
 }
 
-.cma-like-btn {
+.cma-like-btn,
+.cma-action-btn {
+  flex: 1;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  border: 1px solid var(--cma-border);
-  border-radius: 999px;
-  background: var(--cma-panel);
-  color: var(--cma-text);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cma-muted);
+  font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  padding: 6px 14px;
+  padding: 8px 4px;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
-.cma-like-btn:active {
+.cma-like-btn:active,
+.cma-action-btn:active {
   transform: scale(0.96);
+  background: var(--cma-panel);
 }
 
 .cma-like-btn.cma-liked {
   color: #1877F2;
-  border-color: #1877F2;
-  background: #1877F21A;
 }
 
-.cma-like-btn .cma-like-emoji {
+.cma-like-btn .cma-like-emoji,
+.cma-action-btn .cma-action-emoji {
   font-size: 15px;
   line-height: 1;
 }
@@ -844,10 +880,10 @@ body.community-active #pageContent {
 
 .cma-comment-preview {
   min-width: 0;
-  padding: 10px 11px;
-  margin-top: 10px;
-  border-radius: 11px;
-  background: var(--cma-panel);
+  padding: 0;
+  margin-top: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--cma-text);
   font-size: 12px;
   line-height: 1.5;
@@ -855,14 +891,47 @@ body.community-active #pageContent {
 }
 
 .cma-comment-preview-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   min-width: 0;
-  padding: 5px 0;
+  padding: 6px 0;
   overflow-wrap: anywhere;
 }
 
-.cma-comment-preview-item strong {
-  margin-right: 5px;
+.cma-cp-avatar {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--cma-avatar);
+}
+
+.cma-cp-avatar--empty {
+  display: block;
+}
+
+.cma-cp-bubble {
+  flex: 1;
+  min-width: 0;
+  background: var(--cma-panel);
+  border-radius: 14px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+.cma-cp-bubble strong {
+  display: block;
   color: var(--cma-text);
+  font-size: 12px;
+  margin-bottom: 1px;
+}
+
+.cma-cp-bubble span {
+  color: var(--cma-text);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 /* 10. COMMENT ACTION */
