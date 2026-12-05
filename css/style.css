@@ -2014,6 +2014,15 @@ html[data-theme="dark"] #cmaPageSkeleton .cma-sk{
  text-decoration:none;
 }
 
+/* Bottom nav order: Home | Community | Nexa AI | Ranking | Account.
+   HTML-er order bodlano hoy nai (index.html main chat-er file) —
+   order diye visual swap: Community 2nd, Ranking 4th. */
+.cma-bottom-nav a[data-nav="home"]{order:1}
+.cma-bottom-nav a[data-nav="community"]{order:2}
+.cma-bottom-nav a[data-nav="demo-ai"]{order:3}
+.cma-bottom-nav a[data-nav="ranking"]{order:4}
+.cma-bottom-nav a[data-nav="account"]{order:5}
+
 .cma-bottom-nav a:focus-visible{
  outline:2px solid var(--green);
  outline-offset:2px;
@@ -2423,10 +2432,11 @@ html body #innerPage:has(.cma-fv-grid) .page-intro{margin-bottom:14px!important;
 .cma-video-comments-post{margin-top:8px;padding:9px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#EF4A52,#C92A44);color:#fff;font-weight:800;cursor:pointer}
 .cma-video-comments-post:disabled{opacity:.6;cursor:wait}
 .cma-video-comments-list{margin-top:12px}
-.cma-video-comment{padding:10px 0;border-top:1px solid #F1E8E7}
-.cma-video-comment b{font-size:13px;color:#1C2236}
-.cma-video-comment small{color:#69728A;font-size:11px;margin-left:8px}
-.cma-video-comment p{margin:4px 0 0;font-size:14px;line-height:1.5;color:#1C2236;overflow-wrap:anywhere}
+.cma-video-comment{display:block;background:#fff;border:1px solid #f0e3e1;border-radius:14px;box-shadow:0 10px 24px -16px rgba(40,30,50,.3);padding:14px;margin:0 0 12px}
+.cma-video-comment-head{display:flex;align-items:center;gap:10px}
+.cma-video-comment b{font-size:15px;color:#1C2236}
+.cma-video-comment small{color:#69728A;font-size:12px;margin-left:auto;flex:0 0 auto}
+.cma-video-comment p{margin:10px 0 0;font-size:14px;line-height:1.6;color:#1C2236;overflow-wrap:anywhere}
 .cma-video-comments-empty{font-size:13px;color:#69728A;padding:6px 0}
 
 /* --- Point system v2: redeem option/page --- */
