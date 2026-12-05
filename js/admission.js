@@ -471,8 +471,9 @@
   async function loadComments(classId, host, ok) {
     host.appendChild(el("div", "fc-h", "Comments"));
     const box = el("div", "fc-box fc-cm"); box.style.marginTop = "10px";
-    const form = el("div"); const list = el("div"); list.style.marginTop = "14px";
-    box.append(form, list); host.appendChild(box);
+    const form = el("div"); form.style.marginTop = "14px";
+    const list = el("div", "fc-cm-list"); list.style.marginTop = "14px";
+    box.append(list, form); host.appendChild(box);
 
     const user = await currentUser(); if (!ok()) return;
     if (!user) {

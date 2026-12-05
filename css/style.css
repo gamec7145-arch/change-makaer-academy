@@ -2422,7 +2422,7 @@ html body #innerPage:has(.cma-fv-grid) .page-intro{margin-bottom:14px!important;
 .cma-video-comments-form textarea{width:100%;min-height:64px;padding:10px 12px;border:1.5px solid #E8DEDD;border-radius:12px;font:inherit;font-size:14px;resize:vertical}
 .cma-video-comments-post{margin-top:8px;padding:9px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#EF4A52,#C92A44);color:#fff;font-weight:800;cursor:pointer}
 .cma-video-comments-post:disabled{opacity:.6;cursor:wait}
-.cma-video-comments-list{margin-top:12px}
+.cma-video-comments-list{margin-top:12px;max-height:360px;overflow-y:auto;overscroll-behavior:contain}
 .cma-video-comment{display:block;background:#fff;border:1px solid #f0e3e1;border-radius:14px;box-shadow:0 10px 24px -16px rgba(40,30,50,.3);padding:14px;margin:0 0 12px}
 .cma-video-comment-head{display:flex;align-items:center;gap:10px}
 .cma-video-comment b{font-size:15px;color:#1C2236}

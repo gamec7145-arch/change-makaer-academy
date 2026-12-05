@@ -100,6 +100,8 @@
   .fc-cm textarea{width:100%;box-sizing:border-box;min-height:84px;padding:12px 14px;border:1px solid #ecd2d6;border-radius:16px;font:inherit;resize:vertical}
   .fc-cm button.post{margin-top:10px;padding:11px 24px;border:0;border-radius:14px;background:linear-gradient(135deg,#ec5560,#c92a44);color:#fff;font:inherit;font-weight:800}
   .fc-cm button.post[disabled]{opacity:.6}
+  /* Video comment: list upore scroll kore, form niche thake */
+  .fc-cm-list{max-height:360px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
   .fc-c{display:block;background:#fff;border:1px solid #f0e3e1;border-radius:14px;box-shadow:0 10px 24px -16px rgba(40,30,50,.3);padding:14px;margin:0 0 12px}
   .fc-c-head{display:flex;align-items:center;gap:10px}
   .fc-c .ava{width:34px;height:34px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#ec5560,#c92a44);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:0 0 auto}
@@ -794,8 +796,9 @@
   async function loadComments(videoId, host, ok) {
     host.appendChild(el("div", "fc-h", "Comments"));
     const box = el("div", "fc-box fc-cm"); box.style.marginTop = "10px";
-    const form = el("div"); const list = el("div"); list.style.marginTop = "14px";
-    box.append(form, list); host.appendChild(box);
+    const form = el("div"); form.style.marginTop = "14px";
+    const list = el("div", "fc-cm-list"); list.style.marginTop = "14px";
+    box.append(list, form); host.appendChild(box);
 
     const user = await currentUser(); if (!ok()) return;
     if (!user) {
