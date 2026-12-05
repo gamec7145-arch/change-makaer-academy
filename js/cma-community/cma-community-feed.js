@@ -620,29 +620,49 @@
             const myName = (meta.full_name || meta.display_name ||
                 me?.email?.split("@")[0] || "You");
 
-            const myAva = myAvatar
+            // Facebook-style story CARD (lomba rectangle, gol circle na):
+            // Create card = nijer chobi upore + niche + button;
+            // story card = notun story-r chobi bhore + upore-baam choto
+            // gol avatar + naam niche. data-cma-* attribute + unseen/
+            // seen class aki thake — viewer + seen-toggle bodlay na.
+            const myMedia = myAvatar
                 ? `<img src="${myAvatar}" alt="">`
                 : `<span>${Core.escapeHTML(String(myName).charAt(0).toUpperCase())}</span>`;
 
             let html = `
-                <button type="button" class="cma-story-create"
+                <button type="button" class="cma-story-card cma-story-create"
                     data-cma-story-create>
-                    <span class="cma-story-ava">${myAva}<span class="cma-story-plus">+</span></span>
-                    <span class="cma-story-name">Create story</span>
+                    <span class="cma-story-card-media">${myMedia}</span>
+                    <span class="cma-story-card-plus">+</span>
+                    <span class="cma-story-card-name">Create story</span>
                 </button>
             `;
 
             storyGroups.forEach((g, i) => {
+                const latest = (g.stories && g.stories[0]) || {};
+                let cover = "";
+                if (latest.media_url) {
+                    const url = Core.safeImageURL(latest.media_url);
+                    cover = latest.media_type === "video"
+                        ? `<video src="${url}" muted playsinline preload="metadata"></video>`
+                        : `<img src="${url}" alt="">`;
+                } else if (g.avatar_url) {
+                    cover = `<img src="${Core.safeImageURL(g.avatar_url)}" alt="">`;
+                } else {
+                    cover = `<span>${Core.escapeHTML(String(g.name).charAt(0).toUpperCase())}</span>`;
+                }
+
                 const ava = g.avatar_url
                     ? `<img src="${Core.safeImageURL(g.avatar_url)}" alt="">`
                     : `<span>${Core.escapeHTML(String(g.name).charAt(0).toUpperCase())}</span>`;
 
                 html += `
                     <button type="button"
-                        class="cma-story-item ${g.unseen ? "cma-story-unseen" : "cma-story-seen"}"
+                        class="cma-story-card ${g.unseen ? "cma-story-unseen" : "cma-story-seen"}"
                         data-cma-story-group="${i}">
-                        <span class="cma-story-ava">${ava}</span>
-                        <span class="cma-story-name">${Core.escapeHTML(g.name)}</span>
+                        <span class="cma-story-card-media">${cover}</span>
+                        <span class="cma-story-card-ava">${ava}</span>
+                        <span class="cma-story-card-name">${Core.escapeHTML(g.name)}</span>
                     </button>
                 `;
             });

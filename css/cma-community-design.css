@@ -1,7 +1,7 @@
 /* COLORS: follow the site theme (light = white+red, dark = dark blue) */
 
 :root {
-  --cma-bg: #FFF9F9;
+  --cma-bg: #F0F2F5;
   --cma-deep: #FFF3F4;
   --cma-panel: #FFF1F2;
   --cma-bubble: #F0F2F5;
@@ -94,7 +94,11 @@ body.community-active #pageContent {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
-  padding: 14px;
+  /* Page padding ak jayga theke: shob bleed (feed/composer/story/
+     header/nav) var(--cma-pad) use kore, tai choto screen-e
+     padding komleo bleed ar milbe na — card ak pashe porbe na. */
+  --cma-pad: 14px;
+  padding: var(--cma-pad);
   position: relative;
   background: var(--cma-bg);
   color: var(--cma-text);
@@ -109,8 +113,8 @@ body.community-active #pageContent {
   box-sizing: border-box;
 }
 
-/* 3. HEADER */
-
+/* 3. HEADER — Facebook-er moto shada, kinara gheshe (nav-er sathe
+   akshathe akta shada top block hoy). */
 .cma-header {
   width: 100%;
   min-height: 46px;
@@ -118,7 +122,9 @@ body.community-active #pageContent {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 8px;
+  margin: 0 calc(-1 * var(--cma-pad));
+  padding: 0 var(--cma-pad);
+  background: var(--cma-card);
 }
 
 .cma-header-title {
@@ -219,13 +225,13 @@ body.community-active #pageContent {
   align-items: center;
   justify-content: space-between;
   gap: 0;
-  padding: 9px 0 0;
-  margin-bottom: 15px;
+  padding: 9px var(--cma-pad) 0;
+  margin: 0 calc(-1 * var(--cma-pad)) 15px;
   border-bottom: 1px solid var(--cma-border);
   position: sticky;
   top: 0;
   z-index: 60;
-  background: var(--cma-bg);
+  background: var(--cma-card);
 }
 
 .cma-nav-item {
@@ -314,111 +320,144 @@ body.community-active #pageContent {
   background: var(--cma-danger);
 }
 
-/* 4b. STORY ROW — Facebook-style gol circle, kinara gheshe scroll. */
+/* 4b. STORY ROW — Facebook-style CARD (lomba rectangle, gol na).
+   Create card + prottek story akta card: chobi bhore, naam niche,
+   na dekha hole choto avatar-e lal ring, dekha hole dhushor ring. */
 
 .cma-story-row {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 12px 0 10px;
-  margin: 0 -14px;
-  padding-left: 14px;
-  padding-right: 14px;
+  padding: 12px var(--cma-pad) 10px;
+  margin: 0 calc(-1 * var(--cma-pad));
 }
 
 .cma-story-row::-webkit-scrollbar {
   display: none;
 }
 
-.cma-story-item,
-.cma-story-create {
+.cma-story-card {
   flex: 0 0 auto;
-  width: 64px;
-  min-width: 64px;
+  width: 108px;
+  height: 190px;
   padding: 0;
   border: 0;
-  background: none;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  background: var(--cma-card);
   font-family: inherit;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 
-.cma-story-ava {
-  position: relative;
-  width: 60px;
-  height: 60px;
+.cma-story-card-media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: var(--cma-panel);
+  color: var(--cma-text);
+}
+
+.cma-story-card-media img,
+.cma-story-card-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cma-story-card-media span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 40px;
+  font-weight: 800;
+}
+
+/* Naam: niche kalo gradient-er upor shada lekha (Facebook-er moto). */
+.cma-story-card-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 24px 8px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0));
+}
+
+/* Choto gol avatar, card-er upore-baam konay — Facebook-er moto.
+   Na dekha story = CMA lal ring, dekha = dhushor ring. */
+.cma-story-card-ava {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  overflow: visible;
+  overflow: hidden;
   display: grid;
   place-items: center;
   background: var(--cma-panel);
   color: var(--cma-text);
-  font-size: 22px;
+  font-size: 15px;
   font-weight: 800;
-}
-
-.cma-story-ava img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  display: block;
-}
-
-.cma-story-ava span {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-}
-
-/* Na dekha story = CMA lal ring, dekha = dhushor ring. */
-.cma-story-unseen .cma-story-ava {
-  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 5px var(--cma-red);
-}
-
-.cma-story-seen .cma-story-ava {
-  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 5px var(--cma-presence-off);
-}
-
-.cma-story-plus {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--cma-red);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1;
-  display: grid !important;
-  place-items: center;
   border: 2px solid var(--cma-card);
 }
 
-/* .cma-story-ava span (width/height 100%) specificity-te
-   .cma-story-plus-ke haray dito — + badge 60px hoye avatar
-   dheke felto. Beshi specificity diye 22px-e atke rakho. */
-.cma-story-ava .cma-story-plus {
-  width: 22px;
-  height: 22px;
+.cma-story-card-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
-.cma-story-name {
-  width: 64px;
-  font-size: 11px;
-  font-weight: 700;
+.cma-story-unseen .cma-story-card-ava {
+  box-shadow: 0 0 0 2px var(--cma-red);
+}
+
+.cma-story-seen .cma-story-card-ava {
+  box-shadow: 0 0 0 2px var(--cma-presence-off);
+}
+
+/* Create card: chobi upore ~62%, niche shada ongsho; + button
+   duitar shimanay majhkhane boshe, naam tar niche. */
+.cma-story-create .cma-story-card-media {
+  bottom: auto;
+  height: 62%;
+}
+
+.cma-story-card-plus {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--cma-red);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--cma-card);
+}
+
+.cma-story-create .cma-story-card-name {
   color: var(--cma-text);
+  background: none;
+  padding: 0 8px 12px;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* 4c. STORY VIEWER — full-screen, kalo background. */
@@ -565,10 +604,10 @@ body.community-active #pageContent {
   width: 100%;
   min-width: 0;
   padding: 12px 16px 14px;
-  margin: 0 -14px;
+  margin: 0 calc(-1 * var(--cma-pad));
   background: var(--cma-card);
   border: 0;
-  border-bottom: 8px solid var(--cma-deep);
+  border-bottom: 8px solid var(--cma-bg);
   border-radius: 0;
 }
 
@@ -714,14 +753,14 @@ body.community-active #pageContent {
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin: 0 -14px;
+  margin: 0 calc(-1 * var(--cma-pad));
 }
 
 /* Profile-er injectStyles-e .cma-profile-posts gap:12px ache —
    tai ekhane beshi specificity diye gap 0 koro. */
 #cmaProfileTabContent .cma-profile-posts {
   gap: 0;
-  margin: 0 -14px;
+  margin: 0 calc(-1 * var(--cma-pad));
 }
 
 .cma-empty-feed {
@@ -763,7 +802,7 @@ body.community-active #pageContent {
   padding: 14px 0;
   margin: 0;
   border: 0;
-  border-bottom: 8px solid var(--cma-deep);
+  border-bottom: 8px solid var(--cma-bg);
   border-radius: 0;
   background: var(--cma-card);
   color: var(--cma-text);
@@ -1721,25 +1760,7 @@ button.cma-comment-input:active {
 
 @media (max-width: 380px) {
   .cma-community {
-    padding: 11px;
-  }
-
-  /* Bleed -14px ekhane -11px: community padding 11px-er sathe
-     na mille feed/composer/story duipashe 3px kore kete jeto. */
-  .cma-feed-list,
-  .cma-profile-posts,
-  #cmaProfilePosts,
-  #cmaUserPosts,
-  #cmaProfileTabContent .cma-profile-posts,
-  .cma-composer,
-  .cma-story-row {
-    margin-left: -11px;
-    margin-right: -11px;
-  }
-
-  .cma-story-row {
-    padding-left: 11px;
-    padding-right: 11px;
+    --cma-pad: 11px;
   }
 
   .cma-header-title {
@@ -1781,24 +1802,7 @@ button.cma-comment-input:active {
 
 @media (max-width: 340px) {
   .cma-community {
-    padding: 9px;
-  }
-
-  /* Bleed -14px ekhane -9px: community padding 9px-er sathe mile. */
-  .cma-feed-list,
-  .cma-profile-posts,
-  #cmaProfilePosts,
-  #cmaUserPosts,
-  #cmaProfileTabContent .cma-profile-posts,
-  .cma-composer,
-  .cma-story-row {
-    margin-left: -9px;
-    margin-right: -9px;
-  }
-
-  .cma-story-row {
-    padding-left: 9px;
-    padding-right: 9px;
+    --cma-pad: 9px;
   }
 
   .cma-header-title {
@@ -1816,7 +1820,7 @@ button.cma-comment-input:active {
   }
 
   .cma-navigation {
-    padding: 7px 0 0;
+    padding: 7px var(--cma-pad) 0;
   }
 
   /* Post card: shudhu upore-niche padding — side padding na. */
@@ -1838,13 +1842,15 @@ button.cma-comment-input:active {
 
 @media (min-width: 700px) {
   .cma-community {
-    padding: 20px 24px;
+    --cma-pad: 24px;
+    padding: 20px var(--cma-pad);
   }
 
   .cma-header,
   .cma-navigation,
   .cma-composer,
   .cma-section-title,
+  .cma-story-row,
   .cma-feed-list {
     max-width: 850px;
     margin-left: auto;
