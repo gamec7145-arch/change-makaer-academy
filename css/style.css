@@ -2014,15 +2014,6 @@ html[data-theme="dark"] #cmaPageSkeleton .cma-sk{
  text-decoration:none;
 }
 
-/* Bottom nav order: Home | Community | Nexa AI | Ranking | Account.
-   HTML-er order bodlano hoy nai (index.html main chat-er file) —
-   order diye visual swap: Community 2nd, Ranking 4th. */
-.cma-bottom-nav a[data-nav="home"]{order:1}
-.cma-bottom-nav a[data-nav="community"]{order:2}
-.cma-bottom-nav a[data-nav="demo-ai"]{order:3}
-.cma-bottom-nav a[data-nav="ranking"]{order:4}
-.cma-bottom-nav a[data-nav="account"]{order:5}
-
 .cma-bottom-nav a:focus-visible{
  outline:2px solid var(--green);
  outline-offset:2px;

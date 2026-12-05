@@ -777,40 +777,12 @@
       }
       if (v.teacher_name) w.appendChild(teacherBox(v.teacher_name, v.teacher_photo_url));
 
-      const listHost = el("div"); w.appendChild(listHost);
       const sh = sheetsBox([v]); if (sh) w.appendChild(sh);
       const cmHost = el("div"); w.appendChild(cmHost);
       r.appendChild(w);
 
-      loadRelated(v, listHost, ok);
       loadComments(v.id, cmHost, ok);
     } catch (e) { if (ok()) { r.innerHTML = ""; msg(r, "ভিডিও লোড করা যায়নি।"); } console.error(e); }
-  }
-
-  async function loadRelated(v, host, ok) {
-    try {
-      let rows, chName = "";
-      if (v.chapter_id) {
-        rows = await query(c => c.from("free_videos").select("id,title,thumbnail_url,home_thumbnail_url,teacher_name").eq("chapter_id", v.chapter_id).eq("is_active", true).order("sort_order", { ascending: true }).order("id", { ascending: true }));
-        try {
-          const ch = await query(c => c.from("free_chapters").select("name").eq("id", v.chapter_id).maybeSingle());
-          if (ch && ch.name) chName = ch.name;
-        } catch (e) {}
-      } else {
-        // Chapter set kora nai — onno free video gulo dekhabe, list khali thakbe na
-        rows = await query(c => c.from("free_videos").select("id,title,thumbnail_url,home_thumbnail_url,teacher_name").eq("is_active", true).neq("id", v.id).order("sort_order", { ascending: true }).order("id", { ascending: true }));
-        chName = "আরও ফ্রি ভিডিও";
-      }
-      if (!ok() || !rows.length) return;
-      const h = el("div", "fc-h fc-chapter-h");
-      h.appendChild(el("span", "fc-chapter-dot", ""));
-      h.appendChild(document.createTextNode(chName || "এই চ্যাপ্টারের ভিডিও"));
-      h.appendChild(el("small", "", "(" + bn(rows.length) + " video)"));
-      host.appendChild(h);
-      const l = el("div", "fc-list"); l.style.marginTop = "10px";
-      rows.forEach((x, i) => l.appendChild(lessonRow("?page=free-video-" + x.id, x.thumbnail_url || x.home_thumbnail_url, x.title, x.teacher_name || "", x.id === v.id, i + 1)));
-      host.appendChild(l);
-    } catch (e) { console.error(e); }
   }
 
   // ---------- comments ----------
