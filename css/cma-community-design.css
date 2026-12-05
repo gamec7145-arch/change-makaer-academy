@@ -4,6 +4,7 @@
   --cma-bg: #FFF9F9;
   --cma-deep: #FFF3F4;
   --cma-panel: #FFF1F2;
+  --cma-bubble: #F0F2F5;
   --cma-card: #FFFFFF;
   --cma-soft: #FDECEE;
   --cma-pop: #FFFFFF;
@@ -31,6 +32,7 @@ html[data-theme="dark"] {
   --cma-bg: #070D1F;
   --cma-deep: #050A18;
   --cma-panel: #0F1D3F;
+  --cma-bubble: #3A3B3C;
   --cma-card: #0E1A36;
   --cma-soft: #12234A;
   --cma-pop: #0C162F;
@@ -286,6 +288,17 @@ body.community-active #pageContent {
   box-shadow: 0 8px 14px -10px var(--cma-red);
 }
 
+/* Facebook-er top nav icon-only: 6 ta label 360px-e dhore na —
+   "Creator Panel" + "Notification" akshathe lege jay. Label lukiye
+   icon-only koro (Facebook-o tai kore); naam aria-label-e thake. */
+.cma-navigation .cma-nav-item > span:not(.cma-nav-icon) {
+  display: none;
+}
+
+.cma-navigation .cma-nav-item {
+  min-height: 48px;
+}
+
 .cma-nav-item:active {
   opacity: 0.7;
 }
@@ -387,6 +400,14 @@ body.community-active #pageContent {
   display: grid !important;
   place-items: center;
   border: 2px solid var(--cma-card);
+}
+
+/* .cma-story-ava span (width/height 100%) specificity-te
+   .cma-story-plus-ke haray dito — + badge 60px hoye avatar
+   dheke felto. Beshi specificity diye 22px-e atke rakho. */
+.cma-story-ava .cma-story-plus {
+  width: 22px;
+  height: 22px;
 }
 
 .cma-story-name {
@@ -1420,7 +1441,7 @@ body.community-active #pageContent {
 .cma-cp-bubble {
   flex: 1;
   min-width: 0;
-  background: var(--cma-panel);
+  background: var(--cma-bubble);
   border-radius: 14px;
   padding: 8px 12px;
   overflow-wrap: anywhere;
@@ -1471,7 +1492,7 @@ button.cma-comment-input {
   border-radius: 28px;
   outline: none;
 
-  background: var(--cma-panel);
+  background: var(--cma-bubble);
   color: var(--cma-muted);
 
   font-family: inherit;
@@ -1703,6 +1724,24 @@ button.cma-comment-input:active {
     padding: 11px;
   }
 
+  /* Bleed -14px ekhane -11px: community padding 11px-er sathe
+     na mille feed/composer/story duipashe 3px kore kete jeto. */
+  .cma-feed-list,
+  .cma-profile-posts,
+  #cmaProfilePosts,
+  #cmaUserPosts,
+  #cmaProfileTabContent .cma-profile-posts,
+  .cma-composer,
+  .cma-story-row {
+    margin-left: -11px;
+    margin-right: -11px;
+  }
+
+  .cma-story-row {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
   .cma-header-title {
     font-size: 17px;
   }
@@ -1717,8 +1756,10 @@ button.cma-comment-input:active {
     height: 21px;
   }
 
+  /* Post card: shudhu upore-niche padding — side padding dile
+     chobi + lekha kinara theke shore jeto (fullfill hoto na). */
   .cma-post-card {
-    padding: 12px;
+    padding: 12px 0;
   }
 
   .cma-composer,
@@ -1743,6 +1784,23 @@ button.cma-comment-input:active {
     padding: 9px;
   }
 
+  /* Bleed -14px ekhane -9px: community padding 9px-er sathe mile. */
+  .cma-feed-list,
+  .cma-profile-posts,
+  #cmaProfilePosts,
+  #cmaUserPosts,
+  #cmaProfileTabContent .cma-profile-posts,
+  .cma-composer,
+  .cma-story-row {
+    margin-left: -9px;
+    margin-right: -9px;
+  }
+
+  .cma-story-row {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
   .cma-header-title {
     font-size: 15px;
   }
@@ -1761,8 +1819,9 @@ button.cma-comment-input:active {
     padding: 7px 0 0;
   }
 
+  /* Post card: shudhu upore-niche padding — side padding na. */
   .cma-post-card {
-    padding: 10px;
+    padding: 10px 0;
   }
 
   .cma-composer,

@@ -231,7 +231,8 @@
                 <nav class="cma-navigation">
                     ${items.map(item => `
                         <button class="cma-nav-item${item[0] === activePage ? " active" : ""}"
-                            type="button" data-cma-page="${item[0]}">
+                            type="button" data-cma-page="${item[0]}"
+                            aria-label="${item[1]}">
                             <span class="cma-nav-icon">${item[2]}</span>
                             <span>${item[1]}</span>
                         </button>

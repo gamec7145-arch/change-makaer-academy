@@ -111,7 +111,8 @@
       <nav class="cma-navigation" aria-label="Community navigation">
         <button class="cma-nav-item"
           type="button"
-          data-cma-profile-page="home">
+          data-cma-profile-page="home"
+          aria-label="Home">
           <span class="cma-nav-icon">${Icons.home}</span>
           <span>Home</span>
         </button>
@@ -119,6 +120,7 @@
         <button class="cma-nav-item active"
           type="button"
           data-cma-profile-page="profile"
+          aria-label="Profile"
           aria-current="page">
           <span class="cma-nav-icon">${Icons.profile}</span>
           <span>Profile</span>
@@ -126,28 +128,32 @@
 
         <button class="cma-nav-item"
           type="button"
-          data-cma-profile-page="reels">
+          data-cma-profile-page="reels"
+          aria-label="Reels">
           <span class="cma-nav-icon">${Icons.reels}</span>
           <span>Reels</span>
         </button>
 
         <button class="cma-nav-item"
           type="button"
-          data-cma-profile-page="friends">
+          data-cma-profile-page="friends"
+          aria-label="Friends">
           <span class="cma-nav-icon">${Icons.friends}</span>
           <span>Friends</span>
         </button>
 
         <button class="cma-nav-item"
           type="button"
-          data-cma-profile-page="creator">
+          data-cma-profile-page="creator"
+          aria-label="Creator Panel">
           <span class="cma-nav-icon">${Icons.creator}</span>
           <span>Creator Panel</span>
         </button>
 
         <button class="cma-nav-item"
           type="button"
-          data-cma-profile-page="notifications">
+          data-cma-profile-page="notifications"
+          aria-label="Notification">
           <span class="cma-nav-icon">${Icons.notification}</span>
           <span>Notification</span>
         </button>
