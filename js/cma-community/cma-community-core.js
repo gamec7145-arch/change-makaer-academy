@@ -638,6 +638,225 @@
   }
 
   // =========================================
+  // VIDEO HELPERS (Reels + Story)
+  // Supabase Free plan-e ek file max 50 MB. Phone-er raw
+  // 720p video (60s = 60-90 MB) onek shomoy cap par hoye
+  // jay — tokhon upload-er age browser-ei video-ta 720p
+  // ~2.5 Mbps-e compress koro (canvas + MediaRecorder,
+  // kono bhari wasm ffmpeg na). Sound thik rakhte video
+  // element-er audio track-o recorder-e jure dao.
+  // Compress real-time-e hoy — 60s video compress korte
+  // ~60s lagbe, tai onProgress diye janano hoy.
+  // =========================================
+
+  function getVideoDuration(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) return reject(new Error("No video file."));
+
+      const url = URL.createObjectURL(file);
+      const video = document.createElement("video");
+      video.preload = "metadata";
+      video.muted = true;
+      video.playsInline = true;
+
+      const done = function (value) {
+        URL.revokeObjectURL(url);
+        video.removeAttribute("src");
+        video.load();
+        resolve(value);
+      };
+
+      video.onloadedmetadata = function () {
+        done(isFinite(video.duration) ? video.duration : 0);
+      };
+
+      video.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("Video-ta pora jay nai."));
+      };
+
+      video.src = url;
+    });
+  }
+
+  function pickRecorderMimeType() {
+    if (typeof MediaRecorder === "undefined") return "";
+
+    const candidates = [
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+      "video/mp4"
+    ];
+
+    for (let i = 0; i < candidates.length; i++) {
+      try {
+        if (MediaRecorder.isTypeSupported(candidates[i])) {
+          return candidates[i];
+        }
+      } catch (e) {}
+    }
+
+    return "";
+  }
+
+  function compressVideoFile(file, onProgress) {
+    return new Promise(function (resolve, reject) {
+      if (typeof MediaRecorder === "undefined") {
+        reject(new Error("Ei browser-e video compress kora jay na."));
+        return;
+      }
+
+      const mimeType = pickRecorderMimeType();
+      const url = URL.createObjectURL(file);
+      const video = document.createElement("video");
+      video.preload = "auto";
+      video.muted = true;
+      video.playsInline = true;
+
+      video.onloadedmetadata = function () {
+        const duration = isFinite(video.duration) ? video.duration : 0;
+
+        if (!duration) {
+          URL.revokeObjectURL(url);
+          reject(new Error("Video-ta pora jay nai."));
+          return;
+        }
+
+        // 720p: lomba dik-ta 1280, chhoto dik-ta onupat-e.
+        // Vertical (9:16) hole 720x1280 hobe.
+        const srcW = video.videoWidth || 1280;
+        const srcH = video.videoHeight || 720;
+        const scale = Math.min(1, 1280 / Math.max(srcW, srcH));
+        const outW = Math.max(2, Math.round(srcW * scale / 2) * 2);
+        const outH = Math.max(2, Math.round(srcH * scale / 2) * 2);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext("2d");
+
+        let audioCtx = null;
+        let combined = null;
+
+        try {
+          const canvasStream = canvas.captureStream(30);
+          const tracks = canvasStream.getVideoTracks().slice();
+
+          // Audio track jure dao — naile compress kora
+          // video-te kono sound thakbe na.
+          try {
+            audioCtx =
+              new (window.AudioContext || window.webkitAudioContext)();
+            const src = audioCtx.createMediaElementSource(video);
+            const dest = audioCtx.createMediaStreamDestination();
+            src.connect(dest);
+            const audioTracks = dest.stream.getAudioTracks();
+            if (audioTracks.length) tracks.push(audioTracks[0]);
+          } catch (e) {}
+
+          combined = new MediaStream(tracks);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(new Error("Video compress shuru kora jay nai."));
+          return;
+        }
+
+        let recorder;
+        try {
+          recorder = new MediaRecorder(combined, {
+            mimeType: mimeType || undefined,
+            videoBitsPerSecond: 2500000,
+            audioBitsPerSecond: 128000
+          });
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(new Error("Video compress shuru kora jay nai."));
+          return;
+        }
+
+        const chunks = [];
+        let stopped = false;
+
+        recorder.ondataavailable = function (e) {
+          if (e.data && e.data.size) chunks.push(e.data);
+        };
+
+        recorder.onstop = function () {
+          stopped = true;
+          finish();
+        };
+
+        recorder.onerror = function () {
+          if (!stopped) finish(new Error("Video compress kora jay nai."));
+        };
+
+        function finish(err) {
+          try { video.pause(); } catch (e) {}
+          try { if (audioCtx) audioCtx.close(); } catch (e) {}
+          URL.revokeObjectURL(url);
+
+          if (err) return reject(err);
+
+          const ext = (mimeType || "").indexOf("mp4") !== -1
+            ? "mp4"
+            : "webm";
+          const out = new File(chunks, file.name.replace(/\.[^.]+$/, "") + "-720p." + ext, {
+            type: mimeType || "video/webm"
+          });
+
+          resolve({ file: out, duration: duration });
+        }
+
+        function drawFrame() {
+          if (video.ended || video.paused) return;
+          try {
+            ctx.drawImage(video, 0, 0, outW, outH);
+          } catch (e) {}
+
+          if (typeof onProgress === "function") {
+            try {
+              onProgress(Math.min(1, video.currentTime / duration));
+            } catch (e) {}
+          }
+
+          requestAnimationFrame(drawFrame);
+        }
+
+        video.onended = function () {
+          try { recorder.stop(); } catch (e) {}
+        };
+
+        video.onpause = function () {
+          if (!video.ended) return;
+          try { recorder.stop(); } catch (e) {}
+        };
+
+        try {
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          recorder.start(1000);
+          video.play().then(function () {
+            drawFrame();
+          }).catch(function () {
+            finish(new Error("Video compress kora jay nai."));
+          });
+        } catch (e) {
+          finish(new Error("Video compress kora jay nai."));
+        }
+      };
+
+      video.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("Video-ta pora jay nai."));
+      };
+
+      video.src = url;
+    });
+  }
+
+  // =========================================
   // CORE PUBLIC API
   // =========================================
 
@@ -664,6 +883,9 @@
     safeImageURL,
     openPhotoViewer,
     closePhotoViewer,
+
+    getVideoDuration,
+    compressVideoFile,
 
     syncPublicProfile
   };

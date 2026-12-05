@@ -50,6 +50,12 @@
     const REACTION_EMOJI = {};
     REACTION_TYPES.forEach(r => { REACTION_EMOJI[r.type] = r.emoji; });
 
+    // Stories (24h): row-er data + viewer state.
+    let storyGroups = [];
+    let storySeenIds = new Set();
+    let storyViewerState = null;
+    let storyInput = null;
+
     // Long-press (Like dhore rakha) picker-er jonno shared state.
     let longPressTimer = null;
     let longPressFired = false;
@@ -61,10 +67,13 @@
         friends: `<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
         creator: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>`,
         notification: `<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>`,
+        reels: `<svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M10 8.75v6.5l5.5-3.25z" fill="currentColor" stroke="none"/></svg>`,
         search: `<svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>`,
  message: `<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.7L3 21l1.8-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/></svg>`,
         thumb: `<svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`,
-        share: `<svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>`
+        share: `<svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>`,
+        soundOff: `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+        soundOn: `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`
     };
 
     const Feed = {
@@ -88,8 +97,6 @@
             return `
                 <section class="cma-composer">
 
-                    <h2 class="cma-composer-title">Create a Post</h2>
-
                     <div class="cma-composer-top">
 
                         <div id="cmaComposerAvatar" class="cma-composer-avatar">
@@ -106,7 +113,7 @@
                             class="cma-post-input"
                             id="cmaPostInput"
                             placeholder="What's on your mind?"
-                            rows="3"
+                            rows="1"
                             aria-label="Write a post"></textarea>
                     </div>
 
@@ -131,6 +138,22 @@
 
                         <button
                             type="button"
+                            class="cma-photo-button"
+                            data-cma-action="video">
+                            <svg viewBox="0 0 24 24"
+                                width="16" height="16"
+                                fill="none" stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <rect x="2" y="5" width="15" height="14" rx="2"/>
+                                <path d="m17 10 5-3v10l-5-3z"/>
+                            </svg>
+                            <span>Add Video</span>
+                        </button>
+
+                        <button
+                            type="button"
                             class="cma-post-button"
                             data-cma-action="post">
                             Publish
@@ -141,6 +164,10 @@
                     <div
                         id="cmaSelectedPhoto"
                         class="cma-selected-photo"></div>
+
+                    <div
+                        id="cmaSelectedVideo"
+                        class="cma-composer-media"></div>
 
                 </section>
             `;
@@ -186,6 +213,33 @@
 },
        
 
+        // Facebook-style top icon nav — Home / Profile / Reels /
+        // Friends / Creator Panel / Notification. Home + Reels
+        // ekhanei banano hoy; baki page-er nav router/profile
+        // theke ashe (Reels button observer diye jog hoy).
+        topNavHTML(activePage) {
+            const items = [
+                ["home", "Home", Icons.home],
+                ["profile", "Profile", Icons.profile],
+                ["reels", "Reels", Icons.reels],
+                ["friends", "Friends", Icons.friends],
+                ["creator", "Creator Panel", Icons.creator],
+                ["notifications", "Notification", Icons.notification]
+            ];
+
+            return `
+                <nav class="cma-navigation">
+                    ${items.map(item => `
+                        <button class="cma-nav-item${item[0] === activePage ? " active" : ""}"
+                            type="button" data-cma-page="${item[0]}">
+                            <span class="cma-nav-icon">${item[2]}</span>
+                            <span>${item[1]}</span>
+                        </button>
+                    `).join("")}
+                </nav>
+            `;
+        },
+
         async renderHome(root) {
             root = root || Core.getRoot?.();
             if (!root) return;
@@ -217,43 +271,12 @@
 </div>
                     </header>
 
-                    <nav class="cma-navigation">
+                    ${this.topNavHTML("home")}
 
-                        <button class="cma-nav-item active"
-                            type="button" data-cma-page="home">
-                            <span class="cma-nav-icon">${Icons.home}</span>
-                            <span>Home</span>
-                        </button>
-
-                        <button class="cma-nav-item"
-                            type="button" data-cma-page="profile">
-                            <span class="cma-nav-icon">${Icons.profile}</span>
-                            <span>Profile</span>
-                        </button>
-
-                        <button class="cma-nav-item"
-                            type="button" data-cma-page="friends">
-                            <span class="cma-nav-icon">${Icons.friends}</span>
-                            <span>Friends</span>
-                        </button>
-
-                        <button class="cma-nav-item"
-                            type="button" data-cma-page="creator">
-                            <span class="cma-nav-icon">${Icons.creator}</span>
-                            <span>Creator Panel</span>
-                        </button>
-
-                        <button class="cma-nav-item"
-                            type="button" data-cma-page="notifications">
-                            <span class="cma-nav-icon">${Icons.notification}</span>
-                            <span>Notification</span>
-                        </button>
-
-                    </nav>
+                    <section class="cma-story-row" id="cmaStoryRow"
+                        aria-label="Stories"></section>
 
                     ${this.renderComposer()}
-
-                    <h2 class="cma-section-title">Community Feed</h2>
 
                     <section class="cma-feed-list" id="cmaFeedList">
                         <div class="cma-empty-feed">
@@ -271,6 +294,781 @@
 
             this.bindEvents(root);
            this.loadComposerAvatar(root);
+            this.loadStories(root);
+        },
+
+        // ==================================================
+        // REELS — vertical full-screen video, ekta kore
+        // scroll-snap-e. Video post = cma_community_posts
+        // jekhane media_type = 'video'. Like / Comment /
+        // Share ager post card-er motoi kaj kore.
+        // ==================================================
+
+        async renderReels(root) {
+            root = root || Core.getRoot?.();
+            if (!root) return;
+
+            this.closeStoryViewer();
+
+            root.innerHTML = `
+                <main class="cma-community cma-reels-page">
+
+                    <header class="cma-header">
+                        <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+                        <a href="?" class="cma-header-title"
+            style="color:inherit;text-decoration:none;"
+            aria-label="Back to main page">
+                            <span>Change Maker</span>
+                            <span class="cma-green">Community</span>
+                        </a>
+
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <button class="cma-icon-button"
+                                type="button" data-cma-page="messaging"
+                                aria-label="Messages">
+                                ${Icons.message}
+                            </button>
+
+                            <button class="cma-icon-button"
+                                type="button" data-cma-action="search"
+                                aria-label="Search">
+                                ${Icons.search}
+                            </button>
+                        </div>
+                    </header>
+
+                    ${this.topNavHTML("reels")}
+
+                    <section class="cma-reels" id="cmaReelsList">
+                        <p class="cma-empty-message">Loading reels...</p>
+                    </section>
+
+                </main>
+
+                <div id="cmaPostMenuLayer"></div>
+                <div id="cmaCommentsLayer"></div>
+            `;
+
+            this.bindEvents(root);
+
+            const list = root.querySelector("#cmaReelsList");
+            if (!list) return;
+
+            try {
+                const { data, error } = await db
+                    .from("cma_community_posts")
+                    .select("*")
+                    .eq("media_type", "video")
+                    .order("created_at", { ascending: false })
+                    .limit(50);
+
+                if (error) throw error;
+
+                const posts = data || [];
+
+                if (!posts.length) {
+                    list.innerHTML =
+                        '<p class="cma-empty-message">Ekhono kono Reels nai.<br>Prothom Reels-ta tumi post koro!</p>';
+                    return;
+                }
+
+                const ids = [...new Set(posts.map(p => p.user_id))];
+                let profileMap = {};
+
+                if (ids.length) {
+                    const { data: profiles } = await db
+                        .from("cma_community_profiles")
+                        .select("user_id,full_name,avatar_url,username")
+                        .in("user_id", ids);
+
+                    (profiles || []).forEach(p => {
+                        profileMap[p.user_id] = p;
+                    });
+                }
+
+                list.innerHTML = "";
+
+                posts.forEach(post => {
+                    const profile = profileMap[post.user_id] || {};
+                    const name = Core.escapeHTML(
+                        profile.full_name || "Member"
+                    );
+                    const username = Core.escapeHTML(profile.username || "");
+                    const avatarURL = Core.safeImageURL(profile.avatar_url || "");
+                    const videoURL = Core.safeImageURL(post.image_url || "");
+                    const caption = Core.escapeHTML(post.content || "");
+                    const time = Core.escapeHTML(
+                        Core.formatRelativeTime(post.created_at)
+                    );
+                    const authorId = Core.escapeHTML(post.user_id || "");
+                    const postId = Core.escapeHTML(post.id || "");
+
+                    const authorOnline =
+                        typeof Core.isUserOnline === "function" &&
+                        !!post.user_id &&
+                        Core.isUserOnline(post.user_id);
+                    const presenceCls = authorOnline
+                        ? "cma-presence-on"
+                        : "cma-presence-off";
+
+                    const avatarHTML = avatarURL
+                        ? `<img class="cma-avatar ${presenceCls}"
+                            data-presence-user="${authorId}"
+                            src="${avatarURL}" alt="">`
+                        : `<div class="cma-avatar ${presenceCls}"
+                            data-presence-user="${authorId}"></div>`;
+
+                    const slide = document.createElement("section");
+                    slide.className = "cma-reel";
+                    slide.dataset.postId = post.id;
+
+                    slide.innerHTML = `
+                        <video class="cma-reel-video"
+                            src="${videoURL}"
+                            muted loop playsinline
+                            preload="metadata"
+                            data-cma-reel-video></video>
+
+                        <button type="button"
+                            class="cma-video-sound cma-reel-sound"
+                            data-cma-reel-sound="${postId}"
+                            aria-label="Sound on/off">${Icons.soundOff}</button>
+
+                        <div class="cma-reel-overlay">
+                            <div class="cma-reel-author">
+                                <button type="button"
+                                    data-cma-open-profile="${authorId}"
+                                    style="border:0;background:none;padding:0;cursor:pointer;">
+                                    ${avatarHTML}
+                                </button>
+                                <div class="cma-reel-author-text">
+                                    <button type="button"
+                                        data-cma-open-profile="${authorId}">
+                                        <strong>${name}</strong>
+                                    </button>
+                                    ${username ? `
+                                    <button type="button"
+                                        data-cma-open-profile="${authorId}"
+                                        class="cma-post-user">
+                                        @${username}
+                                    </button>` : ""}
+                                    <span class="cma-reel-time">${time}</span>
+                                </div>
+                            </div>
+                            ${caption ? `<p class="cma-reel-caption">${caption}</p>` : ""}
+                        </div>
+
+                        <div class="cma-reel-actions">
+                            <button type="button"
+                                class="cma-reel-action cma-like-btn"
+                                data-cma-like="${postId}" aria-pressed="false">
+                                <span class="cma-like-emoji">${Icons.thumb}</span>
+                                <span class="cma-like-label">Like</span>
+                                <span class="cma-reel-count"
+                                    data-cma-reel-like-count></span>
+                            </button>
+                            <button type="button"
+                                class="cma-reel-action cma-action-btn"
+                                data-cma-comments="${postId}">
+                                <span class="cma-action-emoji">${Icons.message}</span>
+                                <span>Comment</span>
+                                <span class="cma-reel-count"
+                                    data-cma-reel-comment-count></span>
+                            </button>
+                            <button type="button"
+                                class="cma-reel-action cma-action-btn"
+                                data-cma-share="${postId}">
+                                <span class="cma-action-emoji">${Icons.share}</span>
+                                <span>Share</span>
+                            </button>
+                        </div>
+                    `;
+
+                    list.appendChild(slide);
+
+                    this.loadPostReactions(post.id);
+                    this.loadReelCommentCount(post.id, slide);
+                });
+
+                scanReelVideos();
+
+            } catch (e) {
+                // media_type column ekhono toiri na hole (SQL run
+                // hoy nai) ekhane ashbe — khali dekhabe.
+                console.warn("Reels load:", e?.message || e);
+                list.innerHTML =
+                    '<p class="cma-empty-message">Reels load kora jay nai.</p>';
+            }
+        },
+
+        async loadReelCommentCount(postId, slide) {
+            if (!postId || !slide) return;
+
+            try {
+                const { count, error } = await db
+                    .from("cma_community_comments")
+                    .select("id", { count: "exact", head: true })
+                    .eq("post_id", postId);
+
+                if (error) throw error;
+
+                const el = slide.querySelector("[data-cma-reel-comment-count]");
+                if (el) el.textContent = (count || 0) > 0 ? String(count) : "";
+            } catch (e) {
+                console.warn("Reel comment count:", e?.message || e);
+            }
+        },
+
+        // ==================================================
+        // STORIES (24 ghonta) — Facebook-style
+        // Row: Create story + gol circle (na dekha = lal ring,
+        // dekha = dhushor). Tap korle full-screen viewer:
+        // progress bar, auto-advance, dan/bam tap, close.
+        // ==================================================
+
+        async loadStories(root) {
+            const row = (root || Core.getRoot?.())?.querySelector("#cmaStoryRow");
+            if (!row) return;
+
+            try {
+                const nowIso = new Date().toISOString();
+
+                const { data: stories, error } = await db
+                    .from("cma_stories")
+                    .select("id,user_id,media_url,media_type,created_at,expires_at")
+                    .gt("expires_at", nowIso)
+                    .order("created_at", { ascending: false })
+                    .limit(100);
+
+                if (error) throw error;
+
+                const list = stories || [];
+                const me = Core.getCurrentUser();
+
+                let seen = new Set();
+
+                if (me?.id && list.length) {
+                    const { data: views } = await db
+                        .from("cma_story_views")
+                        .select("story_id")
+                        .eq("user_id", me.id)
+                        .in("story_id", list.map(s => s.id));
+
+                    (views || []).forEach(v => seen.add(v.story_id));
+                }
+
+                storySeenIds = seen;
+
+                const authorIds = [...new Set(list.map(s => s.user_id))];
+                let profileMap = {};
+
+                if (authorIds.length) {
+                    const { data: profiles } = await db
+                        .from("cma_community_profiles")
+                        .select("user_id,full_name,avatar_url,username")
+                        .in("user_id", authorIds);
+
+                    (profiles || []).forEach(p => {
+                        profileMap[p.user_id] = p;
+                    });
+                }
+
+                const groupsMap = {};
+                const order = [];
+
+                list.forEach(s => {
+                    if (!groupsMap[s.user_id]) {
+                        groupsMap[s.user_id] = { user_id: s.user_id, stories: [] };
+                        order.push(s.user_id);
+                    }
+                    groupsMap[s.user_id].stories.push(s);
+                });
+
+                storyGroups = order.map(uid => {
+                    const g = groupsMap[uid];
+                    const p = profileMap[uid] || {};
+
+                    return {
+                        user_id: uid,
+                        name: p.full_name || "Member",
+                        username: p.username || "",
+                        avatar_url: p.avatar_url || "",
+                        stories: g.stories,
+                        unseen: g.stories.some(s => !seen.has(s.id))
+                    };
+                });
+
+                this.renderStoryRow(row);
+
+            } catch (e) {
+                // Table ekhono toiri na hole (SQL run hoy nai)
+                // row khali thakbe — feed cholbe.
+                console.warn("Stories load:", e?.message || e);
+                row.innerHTML = "";
+            }
+        },
+
+        renderStoryRow(row) {
+            if (!row) return;
+
+            const me = Core.getCurrentUser();
+            const meta = me?.user_metadata || {};
+            const myAvatar = Core.safeImageURL(
+                meta.avatar_url || meta.picture || meta.avatar || ""
+            );
+            const myName = (meta.full_name || meta.display_name ||
+                me?.email?.split("@")[0] || "You");
+
+            const myAva = myAvatar
+                ? `<img src="${myAvatar}" alt="">`
+                : `<span>${Core.escapeHTML(String(myName).charAt(0).toUpperCase())}</span>`;
+
+            let html = `
+                <button type="button" class="cma-story-create"
+                    data-cma-story-create>
+                    <span class="cma-story-ava">${myAva}<span class="cma-story-plus">+</span></span>
+                    <span class="cma-story-name">Create story</span>
+                </button>
+            `;
+
+            storyGroups.forEach((g, i) => {
+                const ava = g.avatar_url
+                    ? `<img src="${Core.safeImageURL(g.avatar_url)}" alt="">`
+                    : `<span>${Core.escapeHTML(String(g.name).charAt(0).toUpperCase())}</span>`;
+
+                html += `
+                    <button type="button"
+                        class="cma-story-item ${g.unseen ? "cma-story-unseen" : "cma-story-seen"}"
+                        data-cma-story-group="${i}">
+                        <span class="cma-story-ava">${ava}</span>
+                        <span class="cma-story-name">${Core.escapeHTML(g.name)}</span>
+                    </button>
+                `;
+            });
+
+            row.innerHTML = html;
+        },
+
+        openStoryPicker() {
+            if (!Core.requireLogin()) return;
+
+            if (!storyInput) {
+                storyInput = document.createElement("input");
+                storyInput.type = "file";
+                storyInput.accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime";
+                storyInput.style.display = "none";
+
+                storyInput.addEventListener("change", async () => {
+                    const file = storyInput.files?.[0];
+                    storyInput.value = "";
+                    if (file) await this.uploadStory(file);
+                });
+
+                document.body.appendChild(storyInput);
+            }
+
+            storyInput.click();
+        },
+
+        async uploadStory(file) {
+            const user = Core.getCurrentUser();
+
+            if (!user) {
+                Core.showNotice("Please login first.", "error");
+                return;
+            }
+
+            const isVideo = file.type.startsWith("video/");
+            const isImage = file.type.startsWith("image/");
+
+            if (!isVideo && !isImage) {
+                Core.showNotice("Shudhu photo ba video deya jabe.", "error");
+                return;
+            }
+
+            if (isImage) {
+                if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                    Core.showNotice("Shudhu JPG, PNG ba WEBP photo deya jabe.", "error");
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    Core.showNotice("Photo 5 MB-er beshi hote parbe na.", "error");
+                    return;
+                }
+            }
+
+            let uploadFile = file;
+            const mediaType = isVideo ? "video" : "image";
+
+            try {
+                if (isVideo) {
+                    const dur = await Core.getVideoDuration(file);
+
+                    if (dur > 30) {
+                        Core.showNotice("Story video 30 second-er beshi hote parbe na.", "error");
+                        return;
+                    }
+
+                    if (file.size > 50 * 1024 * 1024) {
+                        Core.showNotice("Video compress hocche, ektu opekkha koro...", "info");
+
+                        const done = await Core.compressVideoFile(file);
+                        uploadFile = done.file;
+
+                        if (uploadFile.size > 50 * 1024 * 1024) {
+                            Core.showNotice("Video-ta ekhono 50 MB-er beshi — aro choto video dao.", "error");
+                            return;
+                        }
+                    }
+                }
+
+                const ext = String(
+                    (uploadFile.name.split(".").pop() || "") || (isVideo ? "mp4" : "jpg")
+                ).toLowerCase().replace(/[^a-z0-9]/g, "") || (isVideo ? "mp4" : "jpg");
+
+                const path = "stories/" + user.id + "/" + Date.now() + "." + ext;
+
+                const { error: upErr } = await db.storage
+                    .from(Core.BUCKET || "community-media")
+                    .upload(path, uploadFile, {
+                        upsert: false,
+                        contentType: uploadFile.type
+                    });
+
+                if (upErr) throw upErr;
+
+                const { data: pub } = db.storage
+                    .from(Core.BUCKET || "community-media")
+                    .getPublicUrl(path);
+
+                const url = pub?.publicUrl || "";
+                if (!url) throw new Error("Story URL hoy nai.");
+
+                const expires = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+
+                const { error: insErr } = await db
+                    .from("cma_stories")
+                    .insert({
+                        user_id: user.id,
+                        media_url: url,
+                        media_type: mediaType,
+                        expires_at: expires
+                    });
+
+                if (insErr) throw insErr;
+
+                Core.showNotice("Story published!", "success");
+                await this.loadStories();
+
+            } catch (e) {
+                console.error("Story upload:", e);
+                Core.showNotice(
+                    e?.message || "Story deya jay nai. Abar cheshta koro.",
+                    "error"
+                );
+            }
+        },
+
+        async markStorySeen(storyId) {
+            const user = Core.getCurrentUser();
+            if (!user || !storyId) return;
+
+            try {
+                await db.from("cma_story_views").upsert(
+                    { story_id: storyId, user_id: user.id },
+                    { onConflict: "story_id,user_id" }
+                );
+
+                storySeenIds.add(storyId);
+
+                // Ring update: oi author-er shob story dekha
+                // hoye gele ring dhushor hoye jabe.
+                storyGroups.forEach((g, i) => {
+                    if (!g.stories.some(s => s.id === storyId)) return;
+                    g.unseen = g.stories.some(s => !storySeenIds.has(s.id));
+
+                    const btn = document.querySelector(
+                        `[data-cma-story-group="${i}"]`
+                    );
+                    if (!btn) return;
+                    btn.classList.toggle("cma-story-unseen", g.unseen);
+                    btn.classList.toggle("cma-story-seen", !g.unseen);
+                });
+
+            } catch (e) {
+                console.warn("Story seen:", e?.message || e);
+            }
+        },
+
+        openStoryViewer(groupIndex, storyIndex) {
+            if (!storyGroups.length) return;
+
+            groupIndex = Math.max(0, Math.min(groupIndex, storyGroups.length - 1));
+            const group = storyGroups[groupIndex];
+            if (!group?.stories?.length) return;
+
+            storyIndex = Math.max(0, Math.min(storyIndex || 0, group.stories.length - 1));
+
+            this.closeStoryViewer();
+
+            const me = Core.getCurrentUser();
+            const isOwn = !!me?.id && group.user_id === me.id;
+
+            const overlay = document.createElement("div");
+            overlay.className = "cma-story-viewer";
+            overlay.id = "cmaStoryViewer";
+            overlay.innerHTML = `
+                <div class="cma-story-progress"></div>
+                <div class="cma-story-viewer-head">
+                    <span class="cma-story-viewer-ava"></span>
+                    <span class="cma-story-viewer-name"></span>
+                    <span class="cma-story-viewer-time"></span>
+                    <span class="cma-story-viewer-spacer"></span>
+                    ${isOwn ? `<button type="button" class="cma-story-delete"
+                        data-cma-story-delete aria-label="Delete story"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>` : ""}
+                    <button type="button" class="cma-story-close"
+                        data-cma-story-close aria-label="Close">×</button>
+                </div>
+                <div class="cma-story-media"></div>
+            `;
+
+            document.body.appendChild(overlay);
+
+            storyViewerState = {
+                overlay,
+                groupIndex,
+                storyIndex,
+                timer: null,
+                video: null,
+                keyHandler: null
+            };
+
+            overlay.addEventListener("click", (event) => {
+                if (event.target.closest("[data-cma-story-close]")) {
+                    this.closeStoryViewer();
+                    return;
+                }
+
+                if (event.target.closest("[data-cma-story-delete]")) {
+                    this.deleteCurrentStory();
+                    return;
+                }
+
+                if (event.target.closest("[data-cma-story-mute]")) {
+                    const v = storyViewerState?.video;
+                    if (v) {
+                        v.muted = !v.muted;
+                        event.target.closest("[data-cma-story-mute]").innerHTML =
+                            v.muted ? Icons.soundOff : Icons.soundOn;
+                    }
+                    return;
+                }
+
+                // Dan dike tap = porer story, bam dike = ager story.
+                const x = event.clientX || 0;
+                const w = window.innerWidth || 1;
+                this.storyAdvance(x < w * 0.35 ? -1 : 1);
+            });
+
+            storyViewerState.keyHandler = (event) => {
+                if (event.key === "Escape") this.closeStoryViewer();
+                if (event.key === "ArrowRight") this.storyAdvance(1);
+                if (event.key === "ArrowLeft") this.storyAdvance(-1);
+            };
+            document.addEventListener("keydown", storyViewerState.keyHandler);
+
+            this.showStoryInViewer();
+        },
+
+        showStoryInViewer() {
+            const st = storyViewerState;
+            if (!st || !st.overlay) return;
+
+            const group = storyGroups[st.groupIndex];
+            if (!group) return this.closeStoryViewer();
+
+            const story = group.stories[st.storyIndex];
+            if (!story) return this.closeStoryViewer();
+
+            if (st.timer) { clearTimeout(st.timer); st.timer = null; }
+            if (st.video) { try { st.video.pause(); } catch (e) {} st.video = null; }
+
+            // Header: avatar + nam + shomoy.
+            const avaEl = st.overlay.querySelector(".cma-story-viewer-ava");
+            const nameEl = st.overlay.querySelector(".cma-story-viewer-name");
+            const timeEl = st.overlay.querySelector(".cma-story-viewer-time");
+
+            if (avaEl) {
+                avaEl.innerHTML = group.avatar_url
+                    ? `<img src="${Core.safeImageURL(group.avatar_url)}" alt="">`
+                    : `<span>${Core.escapeHTML(String(group.name).charAt(0).toUpperCase())}</span>`;
+            }
+            if (nameEl) nameEl.textContent = group.name;
+            if (timeEl) timeEl.textContent = Core.formatRelativeTime(story.created_at);
+
+            // Progress bar: ager gulo vora, ekhon-ta cholbe, porer gulo khali.
+            const prog = st.overlay.querySelector(".cma-story-progress");
+            if (prog) {
+                prog.innerHTML = group.stories.map((s, i) => {
+                    const fill = i < st.storyIndex ? "100%"
+                        : i === st.storyIndex ? "0%" : "0%";
+                    return `<span class="cma-story-seg"><span class="cma-story-seg-fill"
+                        style="width:${fill}"></span></span>`;
+                }).join("");
+
+                const current = prog.querySelectorAll(".cma-story-seg-fill")[st.storyIndex];
+                if (current) {
+                    requestAnimationFrame(() => {
+                        const secs = story.media_type === "video" ? 0 : 5;
+                        if (secs) {
+                            current.style.transition = "width 5s linear";
+                            current.style.width = "100%";
+                        }
+                    });
+                }
+            }
+
+            // Media.
+            const mediaBox = st.overlay.querySelector(".cma-story-media");
+            if (!mediaBox) return;
+            mediaBox.innerHTML = "";
+
+            this.markStorySeen(story.id);
+
+            if (story.media_type === "video") {
+                const v = document.createElement("video");
+                v.src = story.media_url;
+                v.playsInline = true;
+                v.autoplay = true;
+                v.preload = "auto";
+
+                v.onloadedmetadata = () => {
+                    const secs = isFinite(v.duration) ? v.duration : 0;
+                    const current = st.overlay.querySelectorAll(".cma-story-seg-fill")[st.storyIndex];
+                    if (current && secs > 0) {
+                        current.style.transition = "width " + secs + "s linear";
+                        current.style.width = "100%";
+                    }
+                    // Backup timer: video kono karone na thamle.
+                    if (secs > 0) {
+                        st.timer = setTimeout(() => this.storyAdvance(1), secs * 1000 + 2000);
+                    }
+                };
+
+                v.onended = () => this.storyAdvance(1);
+
+                const muteBtn = document.createElement("button");
+                muteBtn.type = "button";
+                muteBtn.className = "cma-story-mute";
+                muteBtn.setAttribute("data-cma-story-mute", "");
+                muteBtn.setAttribute("aria-label", "Sound on/off");
+                muteBtn.innerHTML = Icons.soundOff;
+                mediaBox.appendChild(muteBtn);
+
+                mediaBox.appendChild(v);
+                st.video = v;
+                v.muted = true;
+                v.play().catch(() => {});
+            } else {
+                const img = document.createElement("img");
+                img.src = story.media_url;
+                img.alt = "Story";
+                mediaBox.appendChild(img);
+                st.timer = setTimeout(() => this.storyAdvance(1), 5000);
+            }
+        },
+
+        storyAdvance(dir) {
+            const st = storyViewerState;
+            if (!st) return;
+
+            const group = storyGroups[st.groupIndex];
+            if (!group) return this.closeStoryViewer();
+
+            const ni = st.storyIndex + dir;
+
+            if (ni < 0) {
+                if (st.groupIndex > 0) {
+                    st.groupIndex -= 1;
+                    st.storyIndex = storyGroups[st.groupIndex].stories.length - 1;
+                    this.showStoryInViewer();
+                }
+                return;
+            }
+
+            if (ni >= group.stories.length) {
+                if (st.groupIndex < storyGroups.length - 1) {
+                    st.groupIndex += 1;
+                    st.storyIndex = 0;
+                    this.showStoryInViewer();
+                } else {
+                    this.closeStoryViewer();
+                }
+                return;
+            }
+
+            st.storyIndex = ni;
+            this.showStoryInViewer();
+        },
+
+        async deleteCurrentStory() {
+            const st = storyViewerState;
+            if (!st) return;
+
+            const group = storyGroups[st.groupIndex];
+            const story = group?.stories?.[st.storyIndex];
+            if (!story) return;
+
+            const user = Core.getCurrentUser();
+            if (!user || story.user_id !== user.id) return;
+
+            if (!window.confirm("Ei story-ta muche felbe?")) return;
+
+            try {
+                const { error } = await db
+                    .from("cma_stories")
+                    .delete()
+                    .eq("id", story.id)
+                    .eq("user_id", user.id);
+
+                if (error) throw error;
+
+                // Storage thekeo file-ta soriye dao (URL theke path ber kore).
+                try {
+                    const path = String(story.media_url || "").split("/community-media/")[1];
+                    if (path) {
+                        await db.storage
+                            .from(Core.BUCKET || "community-media")
+                            .remove([decodeURIComponent(path)]);
+                    }
+                } catch (e) {}
+
+                this.closeStoryViewer();
+                Core.showNotice("Story deleted.", "success");
+                await this.loadStories();
+
+            } catch (e) {
+                console.error("Story delete:", e);
+                Core.showNotice("Story mocha jay nai. Abar cheshta koro.", "error");
+            }
+        },
+
+        closeStoryViewer() {
+            const st = storyViewerState;
+            storyViewerState = null;
+
+            if (!st) {
+                document.getElementById("cmaStoryViewer")?.remove();
+                return;
+            }
+
+            if (st.timer) clearTimeout(st.timer);
+            if (st.video) { try { st.video.pause(); } catch (e) {} }
+            if (st.keyHandler) {
+                document.removeEventListener("keydown", st.keyHandler);
+            }
+            if (st.overlay) st.overlay.remove();
         },
 
         bindEvents(root) {
@@ -297,7 +1095,9 @@
                     "[data-cma-action], [data-cma-page], " +
                     "[data-cma-post-menu], [data-cma-like], " +
                     "[data-cma-react-summary], [data-cma-share], " +
-                    "[data-cma-comments], [data-cma-remove-photo]"
+                    "[data-cma-comments], [data-cma-remove-photo], " +
+                    "[data-cma-video-sound], video[data-cma-video], " +
+                    "[data-cma-story-create], [data-cma-story-group]"
                 );
 
                 if (!button) return;
@@ -306,6 +1106,47 @@
                     window.dispatchEvent(new CustomEvent("cma:navigate", {
                         detail: { page: button.dataset.cmaPage }
                     }));
+                    return;
+                }
+
+                // Story row: Create circle / karo story kholo.
+                if (button.hasAttribute("data-cma-story-create")) {
+                    this.openStoryPicker();
+                    return;
+                }
+
+                if (button.dataset.cmaStoryGroup !== undefined) {
+                    this.openStoryViewer(
+                        Number(button.dataset.cmaStoryGroup) || 0,
+                        0
+                    );
+                    return;
+                }
+
+                // Feed video: sound button-e tap korle mute on/off.
+                if (button.hasAttribute("data-cma-video-sound")) {
+                    const card = button.closest("[data-post-id]");
+                    const video = card?.querySelector("video[data-cma-video]");
+
+                    if (video) {
+                        video.muted = !video.muted;
+                        button.innerHTML = video.muted
+                            ? Icons.soundOff
+                            : Icons.soundOn;
+                    }
+
+                    return;
+                }
+
+                // Feed video-te tap korle play/pause.
+                if (button.tagName === "VIDEO" &&
+                    button.hasAttribute("data-cma-video")) {
+                    if (button.paused) {
+                        button.play().catch(() => {});
+                    } else {
+                        button.pause();
+                    }
+
                     return;
                 }
 
@@ -327,6 +1168,15 @@
                     return;
                 }
 
+                if (action === "video") {
+                    if (!Core.requireLogin()) return;
+
+                    document.dispatchEvent(
+                        new CustomEvent("cma:select-video")
+                    );
+                    return;
+                }
+
                 if (action === "post") {
                     if (!Core.requireLogin()) return;
 
@@ -339,7 +1189,13 @@
 
                     const photoSelected = !!preview?.querySelector("img");
 
-                    if (!content && !photoSelected) {
+                    const videoPreview = root.querySelector(
+                        "#cmaSelectedVideo"
+                    );
+
+                    const videoSelected = !!videoPreview?.querySelector("video");
+
+                    if (!content && !photoSelected && !videoSelected) {
                         Core.showNotice(
                             "কিছু লিখো অথবা একটি ছবি নির্বাচন করো।",
                             "error"
@@ -365,6 +1221,46 @@
                     );
 
                     if (preview) preview.innerHTML = "";
+                    return;
+                }
+
+                if (button.hasAttribute("data-cma-remove-video")) {
+                    document.dispatchEvent(
+                        new CustomEvent("cma:remove-video")
+                    );
+
+                    const preview = root.querySelector(
+                        "#cmaSelectedVideo"
+                    );
+
+                    if (preview) preview.innerHTML = "";
+                    return;
+                }
+
+                // Reels video: sound button-e tap korle mute on/off.
+                if (button.hasAttribute("data-cma-reel-sound")) {
+                    const slide = button.closest(".cma-reel");
+                    const video = slide?.querySelector("video[data-cma-reel-video]");
+
+                    if (video) {
+                        video.muted = !video.muted;
+                        button.innerHTML = video.muted
+                            ? Icons.soundOff
+                            : Icons.soundOn;
+                    }
+
+                    return;
+                }
+
+                // Reels video-te tap korle play/pause.
+                if (button.tagName === "VIDEO" &&
+                    button.hasAttribute("data-cma-reel-video")) {
+                    if (button.paused) {
+                        button.play().catch(() => {});
+                    } else {
+                        button.pause();
+                    }
+
                     return;
                 }
 
@@ -467,6 +1363,13 @@
                 return;
             }
 
+            // Photo nile ager video preview sorbe.
+            const videoPreview = document.getElementById(
+                "cmaSelectedVideo"
+            );
+
+            if (videoPreview) videoPreview.innerHTML = "";
+
             if (preview.dataset.objectUrl) {
                 URL.revokeObjectURL(preview.dataset.objectUrl);
             }
@@ -486,6 +1389,51 @@
                     data-cma-remove-photo
                     style="display:block;margin-top:6px;">
                     Remove photo
+                </button>
+            `;
+        },
+
+        showSelectedVideo(file) {
+            const preview = document.getElementById(
+                "cmaSelectedVideo"
+            );
+
+            if (!preview || !file) return;
+
+            if (!file.type || !file.type.startsWith("video/")) {
+                Core.showNotice(
+                    "Shudhu MP4, WEBM ba MOV video deya jabe.",
+                    "error"
+                );
+                return;
+            }
+
+            // Video nile ager photo preview sorbe.
+            const photoPreview = document.getElementById(
+                "cmaSelectedPhoto"
+            );
+
+            if (photoPreview) photoPreview.innerHTML = "";
+
+            if (preview.dataset.objectUrl) {
+                URL.revokeObjectURL(preview.dataset.objectUrl);
+            }
+
+            const url = URL.createObjectURL(file);
+            preview.dataset.objectUrl = url;
+
+            preview.innerHTML = `
+                <video
+                    src="${url}"
+                    controls muted loop playsinline
+                    style="max-width:100%;max-height:260px;
+                    border-radius:12px;margin-top:10px;"></video>
+
+                <button
+                    type="button"
+                    data-cma-remove-video
+                    style="display:block;margin-top:6px;">
+                    Remove video
                 </button>
             `;
         },
@@ -514,6 +1462,7 @@
             );
 
             const imageURL = Core.safeImageURL(item.image_url);
+            const isVideo = (item.media_type || "image") === "video";
             const avatarURL = Core.safeImageURL(item.avatar_url);
 
             const isOwner =
@@ -607,13 +1556,28 @@
 
                     ${
                         imageURL
-                            ? `
-                                <img
-                                    class="cma-post-image"
-                                    src="${imageURL}"
-                                    alt="Post image"
-                                    loading="lazy">
-                            `
+                            ? (isVideo
+                                ? `
+                                    <div class="cma-post-video-wrap">
+                                        <video
+                                            class="cma-post-video"
+                                            src="${imageURL}"
+                                            muted loop playsinline
+                                            preload="metadata"
+                                            data-cma-video></video>
+                                        <button type="button"
+                                            class="cma-video-sound"
+                                            data-cma-video-sound="${postId}"
+                                            aria-label="Sound on/off">${Icons.soundOff}</button>
+                                    </div>
+                                `
+                                : `
+                                    <img
+                                        class="cma-post-image"
+                                        src="${imageURL}"
+                                        alt="Post image"
+                                        loading="lazy">
+                                `)
                             : ""
                     }
 
@@ -854,6 +1818,10 @@
 
                     likeBtn.setAttribute("aria-pressed", myType ? "true" : "false");
                     likeBtn.classList.toggle("cma-liked", !!myType);
+
+                    // Reels-er like count (rail-er pashe number).
+                    const reelCount = likeBtn.querySelector("[data-cma-reel-like-count]");
+                    if (reelCount) reelCount.textContent = total > 0 ? String(total) : "";
                 }
 
                 const summary = card.querySelector("[data-cma-react-summary]");
@@ -2171,6 +3139,144 @@
     };
 
     window.CMACommunityFeed = Feed;
+
+    // ==================================================
+    // FACEBOOK-STYLE TOP NAV — Reels
+    // Home + Profile nav-e Reels button template-ei ache.
+    // Router-er topbar (Friends / Creator / Notifications)
+    // router.js-e banano — oi file dhora jabe na, tai
+    // MutationObserver diye Reels button jog koro.
+    // "reels" router-er allowedPages-e nai, tai cma:navigate
+    // ashle router chup thake — ekhanei dhore renderReels chalao.
+    // ==================================================
+    window.addEventListener("cma:navigate", function (event) {
+        if (!event || event.detail?.page !== "reels") return;
+
+        if (typeof Feed.renderReels === "function") {
+            const root = (Core.getRoot && Core.getRoot()) ||
+                document.getElementById("pageContent");
+            Feed.renderReels(root);
+        }
+    });
+
+    function injectReelsNavItem(nav) {
+        if (!nav || nav.dataset.cmaReelsInjected === "1") return;
+
+        if (nav.querySelector(
+            '[data-cma-page="reels"], [data-cma-topbar-page="reels"], ' +
+            '[data-cma-profile-page="reels"]'
+        )) {
+            nav.dataset.cmaReelsInjected = "1";
+            return;
+        }
+
+        const profileBtn = nav.querySelector(
+            '[data-cma-page="profile"], [data-cma-topbar-page="profile"], ' +
+            '[data-cma-profile-page="profile"]'
+        );
+
+        if (!profileBtn) return;
+
+        const attr = profileBtn.hasAttribute("data-cma-topbar-page")
+            ? "data-cma-topbar-page"
+            : profileBtn.hasAttribute("data-cma-profile-page")
+                ? "data-cma-profile-page"
+                : "data-cma-page";
+
+        const btn = document.createElement("button");
+        btn.className = "cma-nav-item";
+        btn.type = "button";
+        btn.setAttribute(attr, "reels");
+        btn.innerHTML =
+            '<span class="cma-nav-icon">' + Icons.reels + "</span>" +
+            "<span>Reels</span>";
+
+        profileBtn.insertAdjacentElement("afterend", btn);
+        nav.dataset.cmaReelsInjected = "1";
+    }
+
+    function scanCommunityNavs() {
+        document.querySelectorAll(".cma-navigation").forEach(
+            injectReelsNavItem
+        );
+    }
+
+    let cmaNavScanQueued = false;
+
+    function queueNavScan() {
+        if (cmaNavScanQueued) return;
+        cmaNavScanQueued = true;
+
+        requestAnimationFrame(function () {
+            cmaNavScanQueued = false;
+            scanCommunityNavs();
+            scanFeedVideos();
+        });
+    }
+
+    new MutationObserver(queueNavScan).observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+
+    scanCommunityNavs();
+
+    // Feed-er video post: chokhe porle muted autoplay, sore
+    // gele pause — naile shob video ekshathe cholte thakto.
+    const feedVideoObserver = ("IntersectionObserver" in window)
+        ? new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                const v = entry.target;
+
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+                    v.play().catch(function () {});
+                } else {
+                    v.pause();
+                }
+            });
+        }, { threshold: [0, 0.35, 1] })
+        : null;
+
+    function scanFeedVideos() {
+        if (!feedVideoObserver) return;
+
+        document.querySelectorAll("video[data-cma-video]").forEach(function (v) {
+            if (v.dataset.cmaVideoObserved === "1") return;
+            v.dataset.cmaVideoObserved = "1";
+            feedVideoObserver.observe(v);
+        });
+    }
+
+    scanFeedVideos();
+
+    // Reels video: porday ashle muted autoplay, sore gele
+    // pause. Feed-er theke alada observer — 0.6 threshold,
+    // karon ek somoy ekta reel-i dekha jay.
+    const reelVideoObserver = ("IntersectionObserver" in window)
+        ? new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                const v = entry.target;
+
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+                    v.play().catch(function () {});
+                } else {
+                    v.pause();
+                }
+            });
+        }, { threshold: [0, 0.6, 1] })
+        : null;
+
+    function scanReelVideos() {
+        if (!reelVideoObserver) return;
+
+        document.querySelectorAll("video[data-cma-reel-video]").forEach(function (v) {
+            if (v.dataset.cmaReelObserved === "1") return;
+            v.dataset.cmaReelObserved = "1";
+            reelVideoObserver.observe(v);
+        });
+    }
+
+    scanReelVideos();
 
 })();
 

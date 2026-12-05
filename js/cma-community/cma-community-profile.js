@@ -24,6 +24,7 @@
     friends: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M20 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
     creator: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg>`,
     notification: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>`,
+    reels: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><path d="M10 8.75v6.5l5.5-3.25z" fill="currentColor" stroke="none"></path></svg>`,
     search: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>`
   };
 
@@ -125,6 +126,13 @@
 
         <button class="cma-nav-item"
           type="button"
+          data-cma-profile-page="reels">
+          <span class="cma-nav-icon">${Icons.reels}</span>
+          <span>Reels</span>
+        </button>
+
+        <button class="cma-nav-item"
+          type="button"
           data-cma-profile-page="friends">
           <span class="cma-nav-icon">${Icons.friends}</span>
           <span>Friends</span>
@@ -159,12 +167,14 @@
         color: var(--cma-text);
       }
 
+      /* Facebook-style cover: kinara gheshe, lomba — kono
+         rounded corner na, screen-er dui pashe lege thakbe. */
       .cma-profile-cover {
         position: relative;
-        height: 155px;
+        height: 200px;
         isolation: isolate;
-        margin-bottom: 55px;
-        border-radius: 16px;
+        margin: 0 -14px 55px;
+        border-radius: 0;
         overflow: visible;
         background: linear-gradient(135deg,var(--cma-panel),var(--cma-deep),var(--cma-green));
         cursor: pointer;
@@ -174,7 +184,7 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        border-radius: 16px;
+        border-radius: 0;
         pointer-events: none;
       }
 

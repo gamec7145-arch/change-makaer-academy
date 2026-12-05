@@ -23,6 +23,7 @@
     let creatorRole = null;
     let giftCreatorUntil = null; // Ranking gift: Creator 1 din (claim theke 24h)
     let selectedImage = null;
+    let selectedVideo = null;
     let submitting = false;
 
     const escapeHTML = Core.escapeHTML;
@@ -298,7 +299,7 @@
         const input = root.querySelector("#cmaCreatorContent");
         const content = input?.value.trim() || "";
 
-        if (!content && !selectedImage) {
+        if (!content && !selectedImage && !selectedVideo) {
             notice("Write something or select a photo first.", "error");
             return;
         }
@@ -314,7 +315,53 @@
         let uploadedPath = null;
 
         try {
-            let imageUrl = "";
+            let mediaUrl = "";
+            let mediaType = "image";
+
+            if (selectedVideo) {
+                const videoExtensions = {
+                    "video/mp4": "mp4",
+                    "video/webm": "webm",
+                    "video/quicktime": "mov"
+                };
+
+                const videoExt = videoExtensions[selectedVideo.type];
+
+                if (!videoExt) {
+                    throw new Error("Shudhu MP4, WEBM ba MOV video deya jabe.");
+                }
+
+                if (selectedVideo.size > 50 * 1024 * 1024) {
+                    throw new Error("Video 50 MB-er beshi hote parbe na.");
+                }
+
+                uploadedPath =
+                    currentUser.id + "/" +
+                    Date.now() + "." + videoExt;
+
+                const { error: uploadError } = await db
+                    .storage
+                    .from(BUCKET)
+                    .upload(uploadedPath, selectedVideo, {
+                        upsert: false,
+                        contentType: selectedVideo.type
+                    });
+
+                if (uploadError) throw uploadError;
+
+                const { data: publicData } = db
+                    .storage
+                    .from(BUCKET)
+                    .getPublicUrl(uploadedPath);
+
+                mediaUrl = publicData?.publicUrl || "";
+
+                if (!mediaUrl) {
+                    throw new Error("Video URL could not be created.");
+                }
+
+                mediaType = "video";
+            }
 
             if (selectedImage) {
                 const extensions = {
@@ -352,11 +399,13 @@
                     .from(BUCKET)
                     .getPublicUrl(uploadedPath);
 
-                imageUrl = publicData?.publicUrl || "";
+                mediaUrl = publicData?.publicUrl || "";
 
-                if (!imageUrl) {
+                if (!mediaUrl) {
                     throw new Error("Image URL could not be created.");
                 }
+
+                mediaType = "image";
             }
 
             const { data: newPost, error } = await db
@@ -364,7 +413,8 @@
                 .insert({
                     user_id: currentUser.id,
                     content: content,
-                    image_url: imageUrl,
+                    image_url: mediaUrl,
+                    media_type: mediaType,
                     post_scope: "creator_panel"
                 })
                 .select("id")
@@ -374,6 +424,7 @@
 
             input.value = "";
             selectedImage = null;
+            selectedVideo = null;
 
             const preview = root.querySelector(
                 "#cmaCreatorPreview"
@@ -386,6 +437,12 @@
             );
 
             if (fileInput) fileInput.value = "";
+
+            const videoInput = root.querySelector(
+                "#cmaCreatorVideoInput"
+            );
+
+            if (videoInput) videoInput.value = "";
 
             var claimedPts = false;
             var postPts = 20;
@@ -436,6 +493,15 @@
         });
 
         root.addEventListener("change", event => {
+            if (event.target.id === "cmaCreatorVideoInput") {
+                const file = event.target.files?.[0];
+
+                if (!file) return;
+
+                handleCreatorVideo(file, root, event.target);
+                return;
+            }
+
             if (event.target.id !== "cmaCreatorPhotoInput") return;
 
             const file = event.target.files?.[0];
@@ -460,6 +526,12 @@
                 return;
             }
 
+            // Photo nile video sorbe — eksathe ekta-i media.
+            selectedVideo = null;
+
+            const videoInput = root.querySelector("#cmaCreatorVideoInput");
+            if (videoInput) videoInput.value = "";
+
             selectedImage = file;
 
             const preview = root.querySelector(
@@ -479,6 +551,20 @@
         });
 
         root.addEventListener("click", event => {
+            if (event.target.id === "cmaCreatorRemoveVideo") {
+                selectedVideo = null;
+
+                const fileInput = root.querySelector(
+                    "#cmaCreatorVideoInput"
+                );
+
+                if (fileInput) fileInput.value = "";
+
+                root.querySelector(
+                    "#cmaCreatorPreview"
+                ).innerHTML = "";
+            }
+
             if (event.target.id === "cmaCreatorRemovePhoto") {
                 selectedImage = null;
 
@@ -493,6 +579,75 @@
                 ).innerHTML = "";
             }
         });
+    }
+
+    // Creator video: 60s + 50 MB cap, boro hole 720p-e compress.
+    async function handleCreatorVideo(file, root, input) {
+        const allowed = ["video/mp4", "video/webm", "video/quicktime"];
+
+        if (!allowed.includes(file.type)) {
+            notice("Shudhu MP4, WEBM ba MOV video deya jabe.", "error");
+            input.value = "";
+            return;
+        }
+
+        try {
+            const dur = await Core.getVideoDuration(file);
+
+            if (dur > 60) {
+                notice("Video 60 second-er beshi hote parbe na.", "error");
+                input.value = "";
+                return;
+            }
+        } catch (e) {
+            notice("Video-ta pora jay nai. Onno video dao.", "error");
+            input.value = "";
+            return;
+        }
+
+        let finalFile = file;
+
+        if (file.size > 50 * 1024 * 1024) {
+            notice("Video compress hocche, ektu opekkha koro...", "info");
+
+            try {
+                const done = await Core.compressVideoFile(file);
+                finalFile = done.file;
+
+                if (finalFile.size > 50 * 1024 * 1024) {
+                    notice("Video-ta ekhono 50 MB-er beshi — aro choto video dao.", "error");
+                    input.value = "";
+                    return;
+                }
+            } catch (e) {
+                notice(e?.message || "Video compress kora jay nai.", "error");
+                input.value = "";
+                return;
+            }
+        }
+
+        // Video nile photo sorbe — eksathe ekta-i media.
+        selectedImage = null;
+
+        const photoInput = root.querySelector("#cmaCreatorPhotoInput");
+        if (photoInput) photoInput.value = "";
+
+        selectedVideo = finalFile;
+
+        const preview = root.querySelector("#cmaCreatorPreview");
+        const objectURL = URL.createObjectURL(finalFile);
+
+        preview.innerHTML = `
+            <video src="${objectURL}" alt="Selected video"
+                controls muted loop playsinline
+                style="max-width:100%;max-height:260px;border-radius:12px;">
+            </video>
+            <button type="button"
+                class="cma-creator-remove"
+                id="cmaCreatorRemoveVideo">
+                Remove video
+            </button>
+        `;
     }
 
     async function deleteCreatorPost(postId) {
@@ -535,6 +690,7 @@
         if (!root) return;
 
         selectedImage = null;
+        selectedVideo = null;
 
         const session = await Core.loadSession();
         currentUser = session?.user || null;
@@ -601,6 +757,13 @@
                                     hidden
                                 >
 
+                                <input
+                                    type="file"
+                                    id="cmaCreatorVideoInput"
+                                    accept="video/mp4,video/webm,video/quicktime"
+                                    hidden
+                                >
+
                                 <div id="cmaCreatorPreview"
                                     class="cma-creator-preview"></div>
 
@@ -609,6 +772,12 @@
                                         class="cma-creator-photo"
                                         id="cmaCreatorChoosePhoto">
                                         ▧ Photo
+                                    </button>
+
+                                    <button type="button"
+                                        class="cma-creator-photo"
+                                        id="cmaCreatorChooseVideo">
+                                        ▶ Video
                                     </button>
 
                                     <button type="submit"
@@ -648,6 +817,14 @@
             ).addEventListener("click", () => {
                 root.querySelector(
                     "#cmaCreatorPhotoInput"
+                ).click();
+            });
+
+            root.querySelector(
+                "#cmaCreatorChooseVideo"
+            ).addEventListener("click", () => {
+                root.querySelector(
+                    "#cmaCreatorVideoInput"
                 ).click();
             });
         }

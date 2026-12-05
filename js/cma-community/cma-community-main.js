@@ -24,8 +24,10 @@
 
     let currentUser = null;
     let selectedImage = null;
+    let selectedVideo = null;
     let postsCache = [];
     let photoInput = null;
+    let videoInput = null;
     let submittingPost = false;
     let eventsBound = false;
 
@@ -263,6 +265,103 @@
         }
     }
 
+    function clearSelectedVideo() {
+        selectedVideo = null;
+
+        if (videoInput) {
+            videoInput.value = "";
+        }
+
+        const preview = document.getElementById("cmaSelectedPhoto");
+
+        if (preview) {
+            preview.innerHTML = "";
+        }
+    }
+
+    // Reels video: 60s + 50 MB cap. Boro hole upload-er age
+    // 720p-e compress koro (Core.compressVideoFile).
+    async function handleSelectedVideo(file) {
+        const allowed = [
+            "video/mp4",
+            "video/webm",
+            "video/quicktime"
+        ];
+
+        if (!allowed.includes(file.type)) {
+            notify("Shudhu MP4, WEBM ba MOV video deya jabe.", "error");
+            if (videoInput) videoInput.value = "";
+            return;
+        }
+
+        try {
+            const dur = await Core.getVideoDuration(file);
+
+            if (dur > 60) {
+                notify("Video 60 second-er beshi hote parbe na.", "error");
+                if (videoInput) videoInput.value = "";
+                return;
+            }
+        } catch (e) {
+            notify("Video-ta pora jay nai. Onno video dao.", "error");
+            if (videoInput) videoInput.value = "";
+            return;
+        }
+
+        let finalFile = file;
+
+        if (file.size > 50 * 1024 * 1024) {
+            notify("Video compress hocche, ektu opekkha koro...", "info");
+
+            try {
+                const done = await Core.compressVideoFile(file);
+                finalFile = done.file;
+
+                if (finalFile.size > 50 * 1024 * 1024) {
+                    notify("Video-ta ekhono 50 MB-er beshi — aro choto video dao.", "error");
+                    if (videoInput) videoInput.value = "";
+                    return;
+                }
+            } catch (e) {
+                notify(e?.message || "Video compress kora jay nai.", "error");
+                if (videoInput) videoInput.value = "";
+                return;
+            }
+        }
+
+        // Photo ar video eksathe na — video nile photo sorbe.
+        clearSelectedPhoto();
+        selectedVideo = finalFile;
+
+        if (typeof Feed.showSelectedVideo === "function") {
+            Feed.showSelectedVideo(finalFile);
+        }
+
+        notify("Video selected.", "success");
+    }
+
+    function createVideoInput() {
+        if (videoInput) return videoInput;
+
+        videoInput = document.createElement("input");
+        videoInput.type = "file";
+        videoInput.accept = "video/mp4,video/webm,video/quicktime";
+        videoInput.style.display = "none";
+        videoInput.id = "cmaMainVideoInput";
+
+        videoInput.addEventListener("change", async function () {
+            const file = videoInput.files?.[0];
+
+            if (!file) return;
+
+            await handleSelectedVideo(file);
+        });
+
+        document.body.appendChild(videoInput);
+
+        return videoInput;
+    }
+
     function createPhotoInput() {
         if (photoInput) return photoInput;
 
@@ -295,6 +394,8 @@
                 return;
             }
 
+            // Photo nile video sorbe — eksathe ekta-i media.
+            clearSelectedVideo();
             selectedImage = file;
 
             if (typeof Feed.showSelectedPhoto === "function") {
@@ -330,7 +431,7 @@
             }
         },
 
-        async createPost(content, imageFile) {
+        async createPost(content, imageFile, videoFile) {
             if (submittingPost) return false;
 
             submittingPost = true;
@@ -347,12 +448,65 @@
 
                 content = String(content || "").trim();
 
-                if (!content && !imageFile) {
+                if (!content && !imageFile && !videoFile) {
                     notify("Write something or select a photo first.", "error");
                     return false;
                 }
 
-                let imageUrl = "";
+                let mediaUrl = "";
+                let mediaType = "image";
+
+                if (videoFile) {
+                    const allowedVideo = [
+                        "video/mp4",
+                        "video/webm",
+                        "video/quicktime"
+                    ];
+
+                    if (!allowedVideo.includes(videoFile.type)) {
+                        notify("Shudhu MP4, WEBM ba MOV video deya jabe.", "error");
+                        return false;
+                    }
+
+                    if (videoFile.size > 50 * 1024 * 1024) {
+                        notify("Video 50 MB-er beshi hote parbe na.", "error");
+                        return false;
+                    }
+
+                    const extensions = {
+                        "video/mp4": "mp4",
+                        "video/webm": "webm",
+                        "video/quicktime": "mov"
+                    };
+
+                    const filePath =
+                        user.id + "/" +
+                        Date.now() + "." +
+                        extensions[videoFile.type];
+
+                    const { error: uploadError } = await db
+                        .storage
+                        .from(BUCKET)
+                        .upload(filePath, videoFile, {
+                            upsert: false,
+                            contentType: videoFile.type
+                        });
+
+                    if (uploadError) throw uploadError;
+
+                    const { data: publicData } = db
+                        .storage
+                        .from(BUCKET)
+                        .getPublicUrl(filePath);
+
+                    mediaUrl = publicData?.publicUrl || "";
+
+                    if (!mediaUrl) {
+                        throw new Error("Uploaded video URL is unavailable.");
+                    }
+
+                    mediaType = "video";
+                }
 
                 if (imageFile) {
                     const allowed = [
@@ -397,11 +551,13 @@
                         .from(BUCKET)
                         .getPublicUrl(filePath);
 
-                    imageUrl = publicData?.publicUrl || "";
+                    mediaUrl = publicData?.publicUrl || "";
 
-                    if (!imageUrl) {
+                    if (!mediaUrl) {
                         throw new Error("Uploaded image URL is unavailable.");
                     }
+
+                    mediaType = "image";
                 }
 
                 const { data: newPost, error } = await db
@@ -409,7 +565,8 @@
                     .insert({
                         user_id: user.id,
                         content: content,
-                        image_url: imageUrl
+                        image_url: mediaUrl,
+                        media_type: mediaType
                     })
                     .select("id")
                     .single();
@@ -417,6 +574,7 @@
                 if (error) throw error;
 
                 clearSelectedPhoto();
+                clearSelectedVideo();
 
                 const input = document.getElementById("cmaPostInput");
                 if (input) input.value = "";
@@ -749,8 +907,9 @@
                         "";
 
                     const image = detail.image || selectedImage;
+                    const video = detail.video || selectedVideo;
 
-                    await this.createPost(content, image);
+                    await this.createPost(content, image, video);
                 }
             );
 
@@ -758,6 +917,7 @@
                 "cma:select-photo",
                 async event => {
                     if (event.detail?.file) {
+                        clearSelectedVideo();
                         selectedImage = event.detail.file;
 
                         if (Feed.showSelectedPhoto) {
@@ -782,6 +942,32 @@
                 "cma:remove-photo",
                 () => {
                     clearSelectedPhoto();
+                }
+            );
+
+            document.addEventListener(
+                "cma:select-video",
+                async event => {
+                    if (event.detail?.file) {
+                        await handleSelectedVideo(event.detail.file);
+                        return;
+                    }
+
+                    const user = await ensureUser();
+
+                    if (!user) {
+                        notify("Please login first.", "error");
+                        return;
+                    }
+
+                    createVideoInput().click();
+                }
+            );
+
+            document.addEventListener(
+                "cma:remove-video",
+                () => {
+                    clearSelectedVideo();
                 }
             );
 
