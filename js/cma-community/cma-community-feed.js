@@ -308,6 +308,10 @@
             root = root || Core.getRoot?.();
             if (!root) return;
 
+            // Reels khulle body kalo rakho — upore/niche kono
+            // shada strip thakleo kalo dekhabe (video-r moto).
+            document.body.classList.add("cma-reels-open");
+
             this.closeStoryViewer();
 
             root.innerHTML = `
@@ -3827,7 +3831,11 @@
     // ashle router chup thake — ekhanei dhore renderReels chalao.
     // ==================================================
     window.addEventListener("cma:navigate", function (event) {
-        if (!event || event.detail?.page !== "reels") return;
+        const page = event.detail?.page;
+        // Reels khulle body kalo, onno page-e gele shoriye dao —
+        // naile shob page kalo hoye thakbe.
+        document.body.classList.toggle("cma-reels-open", page === "reels");
+        if (!event || page !== "reels") return;
 
         if (typeof Feed.renderReels === "function") {
             const root = (Core.getRoot && Core.getRoot()) ||

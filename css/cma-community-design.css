@@ -2758,13 +2758,28 @@ html body.community-active {
      niche shada strip — duitai main viewport-er sathe na
      milar karone hoto (body-r 110px bottom padding + dvh).
      Fixed hole main viewport-er sathe lege thake, video
-     ekdom kinara porjonto jay. */
+     ekdom kinara porjonto jay.
+     height:100dvh SORIYE DEWA HOYECHE (2026-12-07): fixed
+     main-e inset:0 (top:0 + bottom:0) thaklei puro viewport
+     jure jay; height:100dvh thakle Chrome dvh hisab-e main-ke
+     viewport-er cheye chhoto kore fele — upore ~25px ar niche
+     ~15px shada strip pore (screenshot-e mapa). */
   position: fixed;
   inset: 0;
   z-index: 1;
   padding: 0;
-  height: 100dvh;
   overflow: hidden;
+  /* Video kalo, tai main-er background-o kalo — video jekhane
+     na pouchay, sekhane kalo dekhabe, shada na. */
+  background: #000;
+}
+
+/* Reels khola thakle body + innerPage kalo — main-er baireo
+   kono shada strip thakle kalo dekhabe (video-r moto). Class-ta
+   feed.js (renderReels + cma:navigate) toggle kore. */
+body.cma-reels-open,
+body.cma-reels-open #innerPage {
+  background: #000 !important;
 }
 
 .cma-reels-page .cma-navigation {
