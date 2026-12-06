@@ -337,7 +337,7 @@ body.community-active #pageContent {
   gap: 10px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 8px var(--cma-pad) 10px;
+  padding: 0 var(--cma-pad);
   margin: 0 calc(-1 * var(--cma-pad));
 }
 
@@ -615,7 +615,6 @@ body.community-active #pageContent {
   margin: 0 calc(-1 * var(--cma-pad));
   background: var(--cma-card);
   border: 0;
-  border-bottom: 8px solid var(--cma-bg);
   border-radius: 0;
 }
 
