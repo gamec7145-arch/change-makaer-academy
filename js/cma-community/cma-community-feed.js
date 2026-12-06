@@ -429,6 +429,8 @@
                             preload="metadata"
                             data-cma-reel-video></video>
 
+                        <div class="cma-reel-play-state" aria-hidden="true"></div>
+
                         <button type="button"
                             class="cma-video-sound cma-reel-sound"
                             data-cma-reel-sound="${postId}"
@@ -1117,6 +1119,7 @@
                     "[data-cma-react-summary], [data-cma-share], " +
                     "[data-cma-comments], [data-cma-remove-photo], " +
                     "[data-cma-video-sound], video[data-cma-video], " +
+                    "[data-cma-reel-sound], video[data-cma-reel-video], " +
                     "[data-cma-story-create], [data-cma-story-group]"
                 );
 
@@ -1214,10 +1217,15 @@
                 // Reels video-te tap korle play/pause.
                 if (button.tagName === "VIDEO" &&
                     button.hasAttribute("data-cma-reel-video")) {
+                    const slide = button.closest(".cma-reel");
                     if (button.paused) {
+                        delete button.dataset.cmaUserPaused;
                         button.play().catch(() => {});
+                        flashReelPlayState(slide, "play");
                     } else {
                         button.pause();
+                        button.dataset.cmaUserPaused = "1";
+                        flashReelPlayState(slide, "pause");
                     }
 
                     return;
@@ -3924,15 +3932,40 @@
     // Reels video: porday ashle muted autoplay, sore gele
     // pause. Feed-er theke alada observer — 0.6 threshold,
     // karon ek somoy ekta reel-i dekha jay.
+    // Tap kore pause/play korle reel-er majhkhane icon-ta khanik
+    // dekhiye abar lukiye felo (Facebook/Instagram-er moto).
+    function flashReelPlayState(slide, kind) {
+        if (!slide) return;
+        const el = slide.querySelector(".cma-reel-play-state");
+        if (!el) return;
+
+        el.innerHTML = kind === "pause"
+            ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+            : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+
+        el.classList.add("show");
+        clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(function () {
+            el.classList.remove("show");
+        }, 700);
+    }
+
     const reelVideoObserver = ("IntersectionObserver" in window)
         ? new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 const v = entry.target;
 
                 if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-                    v.play().catch(function () {});
+                    // User nije pause korle auto-play koro na — tap kore
+                    // play korlei cholbe.
+                    if (v.dataset.cmaUserPaused !== "1") {
+                        v.play().catch(function () {});
+                    }
                 } else {
                     v.pause();
+                    // Reel chokh-er baire gele manual pause-ta muche dao,
+                    // jate fire ashle abar auto-play hoy.
+                    delete v.dataset.cmaUserPaused;
                 }
             });
         }, { threshold: [0, 0.6, 1] })

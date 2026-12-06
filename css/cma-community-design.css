@@ -2762,9 +2762,57 @@ html body.community-active {
   flex-shrink: 0;
 }
 
+/* Reels page: header + nav video-r upore vasbe (Facebook-er moto),
+   nijera kono jayga nibe na. Shada background soriye gradient +
+   shada icon/text, jate video-r upore pora jay. */
+.cma-reels-page .cma-header {
+  position: relative;
+  z-index: 10;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  color: #fff;
+}
+
+.cma-reels-page .cma-header .cma-green {
+  color: #fff;
+}
+
+.cma-reels-page .cma-header .cma-icon-button {
+  background: rgba(0, 0, 0, 0.35);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+
+.cma-reels-page .cma-navigation {
+  position: relative;
+  z-index: 10;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+  border-bottom: none;
+  box-shadow: none;
+}
+
+.cma-reels-page .cma-navigation .cma-nav-item {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.cma-reels-page .cma-navigation .cma-nav-item.active {
+  color: #fff;
+  border-bottom-color: #fff;
+  box-shadow: none;
+}
+
+/* Header + nav (~103px) video-r upore vashe, tai sound button-ta
+   oder niche namate hobe — naile header-er pichone lukabe. */
+.cma-reels-page .cma-reel-sound {
+  top: 112px;
+}
+
 .cma-reels {
-  flex: 1;
-  min-height: 0;
+  /* Facebook Reels-er moto full-screen: feed-ta puro viewport
+     jure thakbe (header/nav video-r upore vasbe, jayga nibe na),
+     tai prottek reel puro screen-e dekhabe. */
+  position: absolute;
+  inset: 0;
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
@@ -2800,6 +2848,35 @@ html body.community-active {
   top: 12px;
   right: 12px;
   z-index: 3;
+}
+
+/* Tap kore pause/play korle majhkhane jeta dekhabe (Facebook-er moto). */
+.cma-reel-play-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  z-index: 4;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.cma-reel-play-state.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.cma-reel-play-state svg {
+  width: 34px;
+  height: 34px;
 }
 
 .cma-reel-overlay {
