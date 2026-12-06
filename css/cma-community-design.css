@@ -340,6 +340,11 @@ body.community-active #pageContent {
   padding: 0 var(--cma-pad);
   margin: 0 calc(-1 * var(--cma-pad));
   border-bottom: 1px solid var(--cma-border);
+  /* Strip-er background = card-er rong (shada light-e / dark surface
+     dark-e), Facebook-er moto: ekta matro card thakleo dan dik-er
+     khali jayga page-er dhushor na dekhiye shada section-er moto
+     dekhabe; page-er dhushor background akhane faka porbe na. */
+  background: var(--cma-card);
 }
 
 .cma-story-row::-webkit-scrollbar {
@@ -348,8 +353,10 @@ body.community-active #pageContent {
 
 .cma-story-card {
   flex: 0 0 auto;
-  width: 108px;
-  height: 190px;
+  /* Facebook-er card-er onupat-er kachakachi (FB ~99x194, ratio
+     0.51): age 108x190 (0.57) chilo, akhon 104x198 (0.53). */
+  width: 104px;
+  height: 198px;
   padding: 0;
   border: 0;
   border-radius: 14px;
@@ -1436,6 +1443,11 @@ body.community-active #pageContent {
   flex-direction: column;
   gap: 0;
   margin: 0 calc(-1 * var(--cma-pad));
+  /* Main stylesheet-er global `section{padding:27px 0}` (style.css)
+     akhane dhuke jeto — story row-r niche 27px dhushor faka toiri
+     hoto. Feed list-er nijer padding 0, jate prothom post story
+     row-r 1px tan-er gaye lege thake. */
+  padding: 0;
 }
 
 /* Profile-er injectStyles-e .cma-profile-posts gap:12px ache —
