@@ -2754,9 +2754,14 @@ html body.community-active {
 .cma-reels-page {
   display: flex;
   flex-direction: column;
-  /* Niche shada strip (main-er bottom padding) jate na thake:
-     Reels page-er main-er padding 0, video ekdom kinara
-     porjonto jabe. */
+  /* Puro viewport jure thakbe (fixed): upore dhushor band ar
+     niche shada strip — duitai main viewport-er sathe na
+     milar karone hoto (body-r 110px bottom padding + dvh).
+     Fixed hole main viewport-er sathe lege thake, video
+     ekdom kinara porjonto jay. */
+  position: fixed;
+  inset: 0;
+  z-index: 1;
   padding: 0;
   height: 100dvh;
   overflow: hidden;
