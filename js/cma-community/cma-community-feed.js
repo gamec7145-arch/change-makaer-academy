@@ -276,10 +276,10 @@
 
                     ${this.topNavHTML("home")}
 
+                    ${this.renderComposer()}
+
                     <section class="cma-story-row" id="cmaStoryRow"
                         aria-label="Stories"></section>
-
-                    ${this.renderComposer()}
 
                     <section class="cma-feed-list" id="cmaFeedList">
                         <div class="cma-empty-feed">
