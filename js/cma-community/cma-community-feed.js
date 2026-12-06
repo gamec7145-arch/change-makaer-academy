@@ -106,9 +106,9 @@
             }));
         },
 
-        // Facebook-style entry: pill-e tap korle Create Post
-        // screen khulbe. Inline textarea / Publish ar nai —
-        // lekha, chobi, video shob oi screen-e hobe.
+        // Facebook-style entry, ek line-e: avatar + pill + Photo/Video.
+        // Age duita row chilo (pill upore, button niche) — tai composer
+        // lomba hoye beshi space nito. Ekhon FB-er moto ek row.
         renderComposer() {
             return `
                 <section class="cma-composer">
@@ -132,16 +132,13 @@
                             aria-label="Create a post">
                             What's on your mind?
                         </button>
-                    </div>
-
-                    <div class="cma-composer-bottom">
 
                         <button
                             type="button"
                             class="cma-photo-button"
                             data-cma-action="photo">
                             <svg viewBox="0 0 24 24"
-                                width="16" height="16"
+                                width="20" height="20"
                                 fill="none" stroke="currentColor"
                                 stroke-width="1.8"
                                 stroke-linecap="round"
@@ -150,7 +147,7 @@
                                 <circle cx="8.5" cy="9" r="1.5"/>
                                 <path d="m21 15-5-5L5 20"/>
                             </svg>
-                            <span>Add Photo</span>
+                            <span>Photo</span>
                         </button>
 
                         <button
@@ -158,7 +155,7 @@
                             class="cma-photo-button"
                             data-cma-action="video">
                             <svg viewBox="0 0 24 24"
-                                width="16" height="16"
+                                width="20" height="20"
                                 fill="none" stroke="currentColor"
                                 stroke-width="1.8"
                                 stroke-linecap="round"
@@ -166,7 +163,7 @@
                                 <rect x="2" y="5" width="15" height="14" rx="2"/>
                                 <path d="m17 10 5-3v10l-5-3z"/>
                             </svg>
-                            <span>Add Video</span>
+                            <span>Video</span>
                         </button>
 
                     </div>

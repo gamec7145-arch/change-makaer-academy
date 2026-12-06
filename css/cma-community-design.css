@@ -337,7 +337,7 @@ body.community-active #pageContent {
   gap: 10px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 12px var(--cma-pad) 10px;
+  padding: 8px var(--cma-pad) 10px;
   margin: 0 calc(-1 * var(--cma-pad));
 }
 
@@ -764,6 +764,30 @@ body.community-active #pageContent {
 
 .cma-composer-pill:active {
   background: var(--cma-bubble);
+}
+
+/* Ek line-er composer: pill-ta jayga nibe, Photo/Video button
+   duita choto (icon upore, naam niche) — Facebook-er moto. */
+.cma-composer-top .cma-composer-pill {
+  flex: 1;
+  width: auto;
+}
+
+.cma-composer-top .cma-photo-button {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  padding: 4px 4px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cma-composer-top .cma-photo-button svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* 5b. CREATE POST SCREEN — Facebook-style.
