@@ -1450,6 +1450,21 @@ body.community-active #pageContent {
   padding: 0;
 }
 
+/* Prothom post: story row-r 1px tan-er gaye lege thakbe.
+   MAPA (fresh 14:00 screenshot, 360 CSS px frame, FB reference):
+   story row card-er tolay lege thake (row height = card 198px,
+   upore 0px) — faka-ta purotai divider-er NICHE:
+   divider -> avatar ring = 19px = 12px post padding-top
+   (max-width:380px query) + ~7px avatar centering offset
+   (header ~66px lomba, avatar 38px, majhkhane boshe; ring 4px
+   baire jay). Facebook-e ekoi map = 6px. Tai shudhu prothom
+   post-er padding-top 0: notun gap = 0 + 7 = ~7px, FB-er 6px-er
+   kachakachi. Onno post gulo (post-to-post) ager motoi 12px
+   thakbe — ekhane shudhu prothom-ta bodlano holo. */
+.cma-feed-list > .cma-post-card:first-child {
+  padding-top: 0;
+}
+
 /* Profile-er injectStyles-e .cma-profile-posts gap:12px ache —
    tai ekhane beshi specificity diye gap 0 koro. */
 #cmaProfileTabContent .cma-profile-posts {
