@@ -234,7 +234,7 @@ body.community-active #pageContent {
   justify-content: space-between;
   gap: 0;
   padding: 9px var(--cma-pad) 0;
-  margin: 0 calc(-1 * var(--cma-pad)) 15px;
+  margin: 0 calc(-1 * var(--cma-pad));
   border-bottom: 1px solid var(--cma-border);
   position: sticky;
   top: 0;
@@ -612,7 +612,7 @@ body.community-active #pageContent {
 .cma-composer {
   width: calc(100% + 2 * var(--cma-pad));
   min-width: 0;
-  padding: 12px 16px 14px;
+  padding: 8px 16px 10px;
   margin: 0 calc(-1 * var(--cma-pad));
   background: var(--cma-card);
   border: 0;
@@ -1482,7 +1482,7 @@ body.community-active #pageContent {
   display: block;
   width: 100%;
   min-width: 0;
-  padding: 14px 0;
+  padding: 10px 0;
   margin: 0;
   border: 0;
   border-bottom: 1px solid var(--cma-border);
