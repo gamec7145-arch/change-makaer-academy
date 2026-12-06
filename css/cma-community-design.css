@@ -2782,7 +2782,10 @@ html body.community-active {
   z-index: 10;
   width: 100%;
   margin: 0;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+  /* Uporer dhushor band-er karon chilo ei gradient — video-r
+     upore gradient dile band-er moto dekha jay. Puro transparent
+     rakho; porar jonno title/icon-e shadow-e jothesto. */
+  background: transparent;
   color: #fff;
 }
 
@@ -2803,6 +2806,11 @@ html body.community-active {
   font-weight: 800;
   letter-spacing: 0.2px;
   color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.cma-reels-page .cma-header .cma-back-arrow {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
 }
 
 .cma-reels-page .cma-navigation {
@@ -2810,7 +2818,9 @@ html body.community-active {
   z-index: 10;
   width: 100%;
   margin: 0;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  /* Header-er motoi: gradient soriye puro transparent — upore
+     kono dhushor band thakbe na, video-i dekhabe. */
+  background: transparent;
   border-bottom: none;
   box-shadow: none;
 }
@@ -2823,6 +2833,8 @@ html body.community-active {
 
 .cma-reels-page .cma-navigation .cma-nav-item {
   color: rgba(255, 255, 255, 0.75);
+  /* Gradient nai, tai alo video-te icon porar jonno shadow. */
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
 }
 
 .cma-reels-page .cma-navigation .cma-nav-item.active {

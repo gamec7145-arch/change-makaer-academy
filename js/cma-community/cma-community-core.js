@@ -17,6 +17,39 @@
   let sessionReady = false;
 
   // =========================================
+  // DESIGN CSS CACHE-BUST (2026-12-07)
+  // =========================================
+  // design.css index.html-e ?v=3 diye load hoy ar Service Worker
+  // precache-e atke thake — notun CSS phone-e pouchay na, tai
+  // Reels-er fix-gulo dekhay na. Ekhane notun version-er URL-e
+  // stylesheet inject korle browser fresh CSS fetch kore.
+  // *** design.css bodlale DESIGN_CSS_VERSION-tao barao. ***
+  (function ensureFreshDesignCSS() {
+    var DESIGN_CSS_VERSION = "4";
+    try {
+      var links = document.querySelectorAll(
+        'link[href*="cma-community-design.css"]'
+      );
+      var hasFresh = false;
+      links.forEach(function (l) {
+        if ((l.getAttribute("href") || "").indexOf("v=" + DESIGN_CSS_VERSION) !== -1) {
+          hasFresh = true;
+        }
+      });
+      if (hasFresh) return;
+
+      var nl = document.createElement("link");
+      nl.rel = "stylesheet";
+      nl.href = "/css/cma-community-design.css?v=" + DESIGN_CSS_VERSION;
+      nl.onload = function () {
+        // Notun CSS lege gele purono link-gulo soriye dao.
+        links.forEach(function (l) { l.remove(); });
+      };
+      document.head.appendChild(nl);
+    } catch (e) { /* CSS cache-bust na holeo app cholbe. */ }
+  })();
+
+  // =========================================
   // HTML SECURITY
   // =========================================
 
