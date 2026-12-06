@@ -61,7 +61,13 @@ html[data-theme="dark"] {
 body.community-active {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  /* DAN PASHE ~24px GAP-ER KARON + FIX (2026-12-06): overflow-x: hidden
+     body-ke scroll container banay dey, tai phone-er Chrome dan pashe
+     scrollbar-er jonno ~24px jayga kete nito — post/composer dan kinara
+     chhute parto na, dhushor strip dekha jeto. overflow-x: clip dile
+     horizontal overflow kata thake, kintu kono scroll container toiri
+     hoy na, tai scrollbar-er gutter ashe na ar layout full 360px pay. */
+  overflow-x: clip;
   background: var(--cma-bg);
 }
 
