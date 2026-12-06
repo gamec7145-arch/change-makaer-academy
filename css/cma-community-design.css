@@ -2754,6 +2754,10 @@ html body.community-active {
 .cma-reels-page {
   display: flex;
   flex-direction: column;
+  /* Niche shada strip (main-er bottom padding) jate na thake:
+     Reels page-er main-er padding 0, video ekdom kinara
+     porjonto jabe. */
+  padding: 0;
   height: 100dvh;
   overflow: hidden;
 }
@@ -2762,13 +2766,18 @@ html body.community-active {
   flex-shrink: 0;
 }
 
-/* Reels page: header + nav video-r upore vasbe (Facebook-er moto),
-   nijera kono jayga nibe na. Shada background soriye gradient +
-   shada icon/text, jate video-r upore pora jay. */
+/* Reels page: Facebook-er moto — nav ekdom upore (tab bar), tar
+   niche "Reels" title row; duitai video-r upore vasbe, nijera
+   kono jayga nibe na. Shada background soriye gradient + shada
+   icon/text, jate video-r upore pora jay. Main-er padding 0, tai
+   header/nav-er bleed (calc + negative margin) soriye shadha
+   100% width — naile 22px overflow hobe. */
 .cma-reels-page .cma-header {
   position: relative;
   z-index: 10;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  width: 100%;
+  margin: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
   color: #fff;
 }
 
@@ -2783,12 +2792,28 @@ html body.community-active {
   box-shadow: none;
 }
 
+/* Facebook-er "Reels" title — boro, mota, shada. */
+.cma-reels-page .cma-reels-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #fff;
+}
+
 .cma-reels-page .cma-navigation {
   position: relative;
   z-index: 10;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0));
+  width: 100%;
+  margin: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
   border-bottom: none;
   box-shadow: none;
+}
+
+/* Facebook Reels-e time dekhay na — author-er pashe shudhu
+   naam + @username + caption. */
+.cma-reels-page .cma-reel-time {
+  display: none;
 }
 
 .cma-reels-page .cma-navigation .cma-nav-item {

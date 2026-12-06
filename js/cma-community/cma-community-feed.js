@@ -313,14 +313,11 @@
             root.innerHTML = `
                 <main class="cma-community cma-reels-page">
 
+                    ${this.topNavHTML("reels")}
+
                     <header class="cma-header">
                         <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-                        <a href="?" class="cma-header-title"
-            style="color:inherit;text-decoration:none;"
-            aria-label="Back to main page">
-                            <span>Change Maker</span>
-                            <span class="cma-green">Community</span>
-                        </a>
+                        <span class="cma-header-title cma-reels-title">Reels</span>
 
                         <div style="display:flex;align-items:center;gap:10px;">
                             <button class="cma-icon-button"
@@ -336,8 +333,6 @@
                             </button>
                         </div>
                     </header>
-
-                    ${this.topNavHTML("reels")}
 
                     <section class="cma-reels" id="cmaReelsList">
                         <p class="cma-empty-message">Loading reels...</p>
@@ -465,7 +460,6 @@
                                 class="cma-reel-action cma-like-btn"
                                 data-cma-like="${postId}" aria-pressed="false">
                                 <span class="cma-like-emoji">${Icons.thumb}</span>
-                                <span class="cma-like-label">Like</span>
                                 <span class="cma-reel-count"
                                     data-cma-reel-like-count></span>
                             </button>
@@ -473,7 +467,6 @@
                                 class="cma-reel-action cma-action-btn"
                                 data-cma-comments="${postId}">
                                 <span class="cma-action-emoji">${Icons.message}</span>
-                                <span>Comment</span>
                                 <span class="cma-reel-count"
                                     data-cma-reel-comment-count></span>
                             </button>
@@ -481,7 +474,6 @@
                                 class="cma-reel-action cma-action-btn"
                                 data-cma-share="${postId}">
                                 <span class="cma-action-emoji">${Icons.share}</span>
-                                <span>Share</span>
                             </button>
                         </div>
                     `;
