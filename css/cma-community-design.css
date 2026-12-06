@@ -102,9 +102,11 @@ body.community-active #pageContent {
   margin: 0;
   /* Page padding ak jayga theke: shob bleed (feed/composer/story/
      header/nav) var(--cma-pad) use kore, tai choto screen-e
-     padding komleo bleed ar milbe na — card ak pashe porbe na. */
+     padding komleo bleed ar milbe na — card ak pashe porbe na.
+     Top padding 0: shada header ekdom upore lege thakbe, upore
+     kono dhushor strip thakbe na (onno page-er moto). */
   --cma-pad: 14px;
-  padding: var(--cma-pad);
+  padding: 0 var(--cma-pad) var(--cma-pad);
   position: relative;
   background: var(--cma-bg);
   color: var(--cma-text);
@@ -2586,7 +2588,7 @@ button.cma-comment-input:active {
 @media (min-width: 700px) {
   .cma-community {
     --cma-pad: 24px;
-    padding: 20px var(--cma-pad);
+    padding: 0 var(--cma-pad) 20px;
   }
 
   .cma-header,
