@@ -749,7 +749,12 @@
                     (uploadFile.name.split(".").pop() || "") || (isVideo ? "mp4" : "jpg")
                 ).toLowerCase().replace(/[^a-z0-9]/g, "") || (isVideo ? "mp4" : "jpg");
 
-                const path = "stories/" + user.id + "/" + Date.now() + "." + ext;
+                // Storage policy: community-media bucket-e upload-er
+                // poth-er PROTHOM folder-ta nijer user id hote hobe
+                // (foldername(name)[1] = auth.uid()). "stories/..." diye
+                // shuru korle prothom folder "stories" hoy, tai RLS
+                // error dito — user id age, tarpor stories/ folder.
+                const path = user.id + "/stories/" + Date.now() + "." + ext;
 
                 const { error: upErr } = await db.storage
                     .from(Core.BUCKET || "community-media")
