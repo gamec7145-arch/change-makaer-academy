@@ -339,6 +339,7 @@ body.community-active #pageContent {
   scrollbar-width: none;
   padding: 0 var(--cma-pad);
   margin: 0 calc(-1 * var(--cma-pad));
+  border-bottom: 1px solid var(--cma-border);
 }
 
 .cma-story-row::-webkit-scrollbar {
@@ -615,6 +616,7 @@ body.community-active #pageContent {
   margin: 0 calc(-1 * var(--cma-pad));
   background: var(--cma-card);
   border: 0;
+  border-bottom: 1px solid var(--cma-border);
   border-radius: 0;
 }
 
@@ -1472,9 +1474,10 @@ body.community-active #pageContent {
   font-size: 13px;
 }
 
-/* 7. POST CARD — Facebook-style: flat, edge-to-edge.
+/* 7. POST CARD — Facebook Lite-style: flat, edge-to-edge.
    Kono rounded corner, shadow ba side margin na — post gulo
-   akdom kinara gheshe, majhe 8px gap (Facebook-er moto). */
+   akdom kinara gheshe, majhe khali halka 1px tan (FB Lite-er moto,
+   8px grey gap na). */
 .cma-post-card {
   display: block;
   width: 100%;
@@ -1482,7 +1485,7 @@ body.community-active #pageContent {
   padding: 14px 0;
   margin: 0;
   border: 0;
-  border-bottom: 8px solid var(--cma-bg);
+  border-bottom: 1px solid var(--cma-border);
   border-radius: 0;
   background: var(--cma-card);
   color: var(--cma-text);
