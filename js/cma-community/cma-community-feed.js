@@ -61,6 +61,10 @@
     let longPressFired = false;
     let suppressNextClick = false;
 
+    // Create Post screen (Facebook-style): khola thakle state,
+    // na thakle null. tags = Map(user_id -> profile).
+    let createPostState = null;
+
     const Icons = {
         home: `<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>`,
         profile: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`,
@@ -73,7 +77,16 @@
         thumb: `<svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`,
         share: `<svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>`,
         soundOff: `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
-        soundOn: `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`
+        soundOn: `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`,
+        globe: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>`,
+        photo: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>`,
+        video: `<svg viewBox="0 0 24 24"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3z"/></svg>`,
+        camera: `<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+        tag: `<svg viewBox="0 0 24 24"><path d="M20.59 13.41 12 22 2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+        pin: `<svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+        back: `<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>`,
+        x: `<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+        check: `<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`
     };
 
     const Feed = {
@@ -93,6 +106,9 @@
             }));
         },
 
+        // Facebook-style entry: pill-e tap korle Create Post
+        // screen khulbe. Inline textarea / Publish ar nai —
+        // lekha, chobi, video shob oi screen-e hobe.
         renderComposer() {
             return `
                 <section class="cma-composer">
@@ -109,12 +125,13 @@
                             </svg>
                         </div>
 
-                        <textarea
-                            class="cma-post-input"
-                            id="cmaPostInput"
-                            placeholder="What's on your mind?"
-                            rows="1"
-                            aria-label="Write a post"></textarea>
+                        <button
+                            type="button"
+                            class="cma-composer-pill"
+                            data-cma-action="create-post"
+                            aria-label="Create a post">
+                            What's on your mind?
+                        </button>
                     </div>
 
                     <div class="cma-composer-bottom">
@@ -152,22 +169,7 @@
                             <span>Add Video</span>
                         </button>
 
-                        <button
-                            type="button"
-                            class="cma-post-button"
-                            data-cma-action="post">
-                            Publish
-                        </button>
-
                     </div>
-
-                    <div
-                        id="cmaSelectedPhoto"
-                        class="cma-selected-photo"></div>
-
-                    <div
-                        id="cmaSelectedVideo"
-                        class="cma-composer-media"></div>
 
                 </section>
             `;
@@ -1180,81 +1182,20 @@
                     return;
                 }
 
-                if (action === "photo") {
-                    if (!Core.requireLogin()) return;
+                if (action === "create-post") {
+                    this.openCreatePost(null);
+                    return;
+                }
 
-                    document.dispatchEvent(
-                        new CustomEvent("cma:select-photo")
-                    );
+                if (action === "photo") {
+                    // Screen khule sathe sathe photo picker.
+                    this.openCreatePost("photo");
                     return;
                 }
 
                 if (action === "video") {
-                    if (!Core.requireLogin()) return;
-
-                    document.dispatchEvent(
-                        new CustomEvent("cma:select-video")
-                    );
-                    return;
-                }
-
-                if (action === "post") {
-                    if (!Core.requireLogin()) return;
-
-                    const input = root.querySelector("#cmaPostInput");
-                    const content = input?.value.trim() || "";
-
-                    const preview = root.querySelector(
-                        "#cmaSelectedPhoto"
-                    );
-
-                    const photoSelected = !!preview?.querySelector("img");
-
-                    const videoPreview = root.querySelector(
-                        "#cmaSelectedVideo"
-                    );
-
-                    const videoSelected = !!videoPreview?.querySelector("video");
-
-                    if (!content && !photoSelected && !videoSelected) {
-                        Core.showNotice(
-                            "কিছু লিখো অথবা একটি ছবি নির্বাচন করো।",
-                            "error"
-                        );
-                        return;
-                    }
-
-                    document.dispatchEvent(
-                        new CustomEvent("cma:submit-post", {
-                            detail: { content }
-                        })
-                    );
-                    return;
-                }
-
-                if (button.hasAttribute("data-cma-remove-photo")) {
-                    document.dispatchEvent(
-                        new CustomEvent("cma:remove-photo")
-                    );
-
-                    const preview = root.querySelector(
-                        "#cmaSelectedPhoto"
-                    );
-
-                    if (preview) preview.innerHTML = "";
-                    return;
-                }
-
-                if (button.hasAttribute("data-cma-remove-video")) {
-                    document.dispatchEvent(
-                        new CustomEvent("cma:remove-video")
-                    );
-
-                    const preview = root.querySelector(
-                        "#cmaSelectedVideo"
-                    );
-
-                    if (preview) preview.innerHTML = "";
+                    // Screen khule sathe sathe video picker.
+                    this.openCreatePost("video");
                     return;
                 }
 
@@ -1407,11 +1348,16 @@
 
                 <button
                     type="button"
+                    class="cma-create-media-x"
                     data-cma-remove-photo
-                    style="display:block;margin-top:6px;">
-                    Remove photo
+                    aria-label="Remove photo">
+                    ${Icons.x}
                 </button>
             `;
+
+            if (typeof this.updateCreatePostState === "function") {
+                this.updateCreatePostState();
+            }
         },
 
         showSelectedVideo(file) {
@@ -1452,11 +1398,691 @@
 
                 <button
                     type="button"
+                    class="cma-create-media-x"
                     data-cma-remove-video
-                    style="display:block;margin-top:6px;">
-                    Remove video
+                    aria-label="Remove video">
+                    ${Icons.x}
                 </button>
             `;
+
+            if (typeof this.updateCreatePostState === "function") {
+                this.updateCreatePostState();
+            }
+        },
+
+        // ==================================================
+        // CREATE POST SCREEN — Facebook-style.
+        // Feed-e pill-e tap korle khule: header (back +
+        // "Create post" + Post), author + Public, boro
+        // textarea, media preview, tag chips, location,
+        // option list (Photo / Video / Camera / Tag people /
+        // Check in). Publish Main.createPost diye hoy.
+        // ==================================================
+
+        openCreatePost(initialAction) {
+            if (!Core.requireLogin()) return;
+
+            // Screen khola thakle shudhu picker kholo.
+            if (createPostState) {
+                if (initialAction === "photo") {
+                    this.triggerCreatePostPhoto();
+                } else if (initialAction === "video") {
+                    this.triggerCreatePostVideo();
+                }
+                return;
+            }
+
+            // Notun screen shob shomoy khali theke shuru hobe.
+            document.dispatchEvent(new CustomEvent("cma:remove-photo"));
+            document.dispatchEvent(new CustomEvent("cma:remove-video"));
+
+            const me = Core.getCurrentUser();
+            const meta = me?.user_metadata || {};
+            const name = Core.escapeHTML(
+                meta.full_name ||
+                meta.display_name ||
+                (me?.email ? me.email.split("@")[0] : "") ||
+                "Community Member"
+            );
+
+            const composerAvatar = document.querySelector(
+                "#cmaComposerAvatar img"
+            );
+            const avatarURL = Core.safeImageURL(
+                composerAvatar?.getAttribute("src") ||
+                meta.avatar_url ||
+                meta.picture ||
+                ""
+            );
+            const avatarHTML = avatarURL
+                ? `<img src="${avatarURL}" alt="Profile picture">`
+                : Icons.profile;
+
+            const overlay = document.createElement("div");
+            overlay.className = "cma-create-overlay";
+            overlay.id = "cmaCreatePostOverlay";
+            overlay.innerHTML = `
+                <div class="cma-create-sheet" role="dialog" aria-modal="true" aria-label="Create post">
+                    <div class="cma-create-head">
+                        <button type="button" class="cma-create-back" data-cma-create-close aria-label="Back">${Icons.back}</button>
+                        <span class="cma-create-title">Create post</span>
+                        <button type="button" class="cma-create-post-btn" data-cma-create-submit disabled>Post</button>
+                    </div>
+                    <div class="cma-create-body">
+                        <div class="cma-create-author">
+                            <span class="cma-create-ava">${avatarHTML}</span>
+                            <span class="cma-create-who">
+                                <strong>${name}</strong>
+                                <span class="cma-create-public">${Icons.globe}<span>Public</span></span>
+                            </span>
+                        </div>
+                        <textarea class="cma-create-input" id="cmaCreatePostInput" placeholder="What's on your mind?" rows="3" aria-label="What's on your mind?"></textarea>
+                        <div class="cma-create-error" id="cmaCreatePostError" role="alert" hidden></div>
+                        <div class="cma-create-media">
+                            <div id="cmaSelectedPhoto" class="cma-selected-photo"></div>
+                            <div id="cmaSelectedVideo" class="cma-composer-media"></div>
+                        </div>
+                        <div class="cma-create-chips" id="cmaCreatePostChips"></div>
+                        <div class="cma-create-loc" id="cmaCreatePostLocation"></div>
+                        <div class="cma-create-options">
+                            <button type="button" class="cma-create-opt" data-cma-create-opt="photo">
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#16a34a">${Icons.photo}</span><span>Photo</span>
+                            </button>
+                            <button type="button" class="cma-create-opt" data-cma-create-opt="video">
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#C92A44">${Icons.video}</span><span>Video</span>
+                            </button>
+                            <button type="button" class="cma-create-opt" data-cma-create-opt="camera">
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#D97706">${Icons.camera}</span><span>Camera</span>
+                            </button>
+                            <button type="button" class="cma-create-opt" data-cma-create-opt="tag">
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#6B7482">${Icons.tag}</span><span>Tag people</span>
+                            </button>
+                            <button type="button" class="cma-create-opt" data-cma-create-opt="checkin">
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#C92A44">${Icons.pin}</span><span>Check in</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="cmaCreateSubSheet"></div>
+            `;
+
+            document.body.appendChild(overlay);
+
+            // Camera: pichoner camera khulbe (mobile); desktop-e picker.
+            const cameraInput = document.createElement("input");
+            cameraInput.type = "file";
+            cameraInput.accept = "image/*";
+            cameraInput.setAttribute("capture", "environment");
+            cameraInput.style.display = "none";
+            cameraInput.id = "cmaCreateCameraInput";
+            cameraInput.addEventListener("change", () => {
+                const file = cameraInput.files?.[0];
+                cameraInput.value = "";
+                if (!file) return;
+
+                const allowed = ["image/jpeg", "image/png", "image/webp"];
+                if (!allowed.includes(file.type)) {
+                    Core.showNotice("Only JPG, PNG and WEBP images are allowed.", "error");
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    Core.showNotice("Image must be under 5MB.", "error");
+                    return;
+                }
+
+                document.dispatchEvent(new CustomEvent("cma:select-photo", {
+                    detail: { file }
+                }));
+            });
+            overlay.appendChild(cameraInput);
+
+            createPostState = {
+                overlay,
+                cameraInput,
+                tags: new Map(),
+                tagWorking: null,
+                tagResults: [],
+                tagToken: 0,
+                location: "",
+                submitting: false,
+                keyHandler: null,
+                navHandler: null
+            };
+
+            // Screen-er shob tap ekhanei dhora hoy (feed-er
+            // root delegation body-te thaka overlay-e kaj kore na).
+            overlay.addEventListener("click", (event) => {
+                this.handleCreatePostClick(event);
+            });
+
+            overlay.addEventListener("input", (event) => {
+                if (event.target.id === "cmaCreatePostInput") {
+                    const ta = event.target;
+                    ta.style.height = "auto";
+                    ta.style.height = Math.min(ta.scrollHeight, 320) + "px";
+                    this.hideCreatePostError();
+                    this.updateCreatePostState();
+                }
+                if (event.target.id === "cmaCreateTagSearch") {
+                    this.onCreatePostTagSearch(event.target.value);
+                }
+            });
+
+            createPostState.keyHandler = (event) => {
+                if (event.key !== "Escape") return;
+                event.preventDefault();
+                if (overlay.querySelector("#cmaCreateSubSheet .cma-create-sub")) {
+                    this.closeCreatePostSubSheet();
+                    return;
+                }
+                this.closeCreatePost(false);
+            };
+            document.addEventListener("keydown", createPostState.keyHandler);
+
+            // Onno page-e gele screen bondho hobe (draft muche jabe).
+            createPostState.navHandler = () => {
+                this.closeCreatePost(true);
+            };
+            window.addEventListener("cma:navigate", createPostState.navHandler);
+
+            document.body.style.overflow = "hidden";
+
+            const textarea = overlay.querySelector("#cmaCreatePostInput");
+            if (textarea) textarea.focus();
+
+            this.updateCreatePostState();
+
+            if (initialAction === "photo") {
+                this.triggerCreatePostPhoto();
+            } else if (initialAction === "video") {
+                this.triggerCreatePostVideo();
+            }
+        },
+
+        triggerCreatePostPhoto() {
+            document.dispatchEvent(new CustomEvent("cma:select-photo"));
+        },
+
+        triggerCreatePostVideo() {
+            document.dispatchEvent(new CustomEvent("cma:select-video"));
+        },
+
+        handleCreatePostOption(kind) {
+            const st = createPostState;
+            if (!st) return;
+
+            if (kind === "photo") {
+                this.triggerCreatePostPhoto();
+            } else if (kind === "video") {
+                this.triggerCreatePostVideo();
+            } else if (kind === "camera") {
+                st.cameraInput?.click();
+            } else if (kind === "tag") {
+                this.openTagPicker();
+            } else if (kind === "checkin") {
+                this.openCheckIn();
+            }
+        },
+
+        handleCreatePostClick(event) {
+            const st = createPostState;
+            if (!st) return;
+
+            const target = event.target;
+
+            // Desktop backdrop-e tap = bondho (mobile-e sheet
+            // puro screen jure, tai ekhane tap porbe na).
+            if (target === st.overlay) {
+                this.closeCreatePost(false);
+                return;
+            }
+
+            if (target.closest("[data-cma-create-close]")) {
+                this.closeCreatePost(false);
+                return;
+            }
+
+            if (target.closest("[data-cma-create-submit]")) {
+                this.submitCreatePost();
+                return;
+            }
+
+            const opt = target.closest("[data-cma-create-opt]");
+            if (opt) {
+                this.handleCreatePostOption(opt.dataset.cmaCreateOpt);
+                return;
+            }
+
+            if (target.closest("[data-cma-remove-photo]")) {
+                document.dispatchEvent(new CustomEvent("cma:remove-photo"));
+                const p = st.overlay.querySelector("#cmaSelectedPhoto");
+                if (p) p.innerHTML = "";
+                this.updateCreatePostState();
+                return;
+            }
+
+            if (target.closest("[data-cma-remove-video]")) {
+                document.dispatchEvent(new CustomEvent("cma:remove-video"));
+                const p = st.overlay.querySelector("#cmaSelectedVideo");
+                if (p) p.innerHTML = "";
+                this.updateCreatePostState();
+                return;
+            }
+
+            const untag = target.closest("[data-cma-create-untag]");
+            if (untag) {
+                st.tags.delete(untag.dataset.cmaCreateUntag);
+                this.renderCreatePostTags();
+                this.updateCreatePostState();
+                return;
+            }
+
+            if (target.closest("[data-cma-create-unloc]")) {
+                st.location = "";
+                this.renderCreatePostLocation();
+                return;
+            }
+
+            if (target.closest("[data-cma-create-tag-done]")) {
+                if (st.tagWorking) {
+                    st.tags = new Map(st.tagWorking);
+                    st.tagWorking = null;
+                }
+                this.renderCreatePostTags();
+                this.updateCreatePostState();
+                this.closeCreatePostSubSheet();
+                return;
+            }
+
+            if (target.closest("[data-cma-create-checkin-done]")) {
+                const input = st.overlay.querySelector("#cmaCreateCheckInInput");
+                st.location = String(input?.value || "").trim();
+                this.renderCreatePostLocation();
+                this.closeCreatePostSubSheet();
+                return;
+            }
+
+            if (target.closest("[data-cma-create-discard]")) {
+                this.closeCreatePost(true);
+                return;
+            }
+
+            if (target.closest("[data-cma-create-sub-close]") ||
+                target.closest("[data-cma-create-keep]")) {
+                this.closeCreatePostSubSheet();
+                return;
+            }
+
+            const tagRow = target.closest("[data-cma-create-tag-row]");
+            if (tagRow) {
+                const id = tagRow.dataset.cmaCreateTagRow;
+                if (st.tagWorking) {
+                    if (st.tagWorking.has(id)) {
+                        st.tagWorking.delete(id);
+                    } else {
+                        const found = (st.tagResults || [])
+                            .find(p => p.user_id === id);
+                        if (found) st.tagWorking.set(id, found);
+                    }
+                    tagRow.classList.toggle(
+                        "on",
+                        !!st.tagWorking.has(id)
+                    );
+                }
+                return;
+            }
+        },
+
+        updateCreatePostState() {
+            const st = createPostState;
+            if (!st) return;
+
+            const ta = st.overlay.querySelector("#cmaCreatePostInput");
+            const hasText = !!ta?.value.trim();
+            const hasPhoto = !!st.overlay.querySelector("#cmaSelectedPhoto img");
+            const hasVideo = !!st.overlay.querySelector("#cmaSelectedVideo video");
+
+            const btn = st.overlay.querySelector("[data-cma-create-submit]");
+            if (btn) {
+                btn.disabled = !(hasText || hasPhoto || hasVideo) || st.submitting;
+                btn.textContent = st.submitting ? "Posting..." : "Post";
+            }
+        },
+
+        isCreatePostDirty() {
+            const st = createPostState;
+            if (!st) return false;
+
+            const ta = st.overlay.querySelector("#cmaCreatePostInput");
+            return !!(
+                ta?.value.trim() ||
+                st.tags.size ||
+                st.location ||
+                st.overlay.querySelector("#cmaSelectedPhoto img") ||
+                st.overlay.querySelector("#cmaSelectedVideo video")
+            );
+        },
+
+        closeCreatePost(force) {
+            const st = createPostState;
+            if (!st) return;
+
+            if (!force && this.isCreatePostDirty()) {
+                this.openDiscardSheet();
+                return;
+            }
+
+            // Draft muche felo (media state main-er kache thake).
+            document.dispatchEvent(new CustomEvent("cma:remove-photo"));
+            document.dispatchEvent(new CustomEvent("cma:remove-video"));
+
+            // Preview-er object URL gulo chere dao.
+            ["cmaSelectedPhoto", "cmaSelectedVideo"].forEach(id => {
+                const preview = st.overlay.querySelector("#" + id);
+                if (preview?.dataset.objectUrl) {
+                    URL.revokeObjectURL(preview.dataset.objectUrl);
+                    delete preview.dataset.objectUrl;
+                }
+            });
+
+            if (st.keyHandler) {
+                document.removeEventListener("keydown", st.keyHandler);
+            }
+            if (st.navHandler) {
+                window.removeEventListener("cma:navigate", st.navHandler);
+            }
+
+            document.body.style.overflow = "";
+            st.overlay.remove();
+            createPostState = null;
+        },
+
+        showCreatePostError(message) {
+            const st = createPostState;
+            if (!st) return;
+            const el = st.overlay.querySelector("#cmaCreatePostError");
+            if (!el) return;
+            el.textContent = message;
+            el.hidden = false;
+        },
+
+        hideCreatePostError() {
+            const st = createPostState;
+            if (!st) return;
+            const el = st.overlay.querySelector("#cmaCreatePostError");
+            if (el) el.hidden = true;
+        },
+
+        createPostTagAvatar(profile) {
+            const url = Core.safeImageURL(profile?.avatar_url || "");
+            if (url) return `<img src="${url}" alt="">`;
+            const initial = String(profile?.full_name || "M")
+                .trim().charAt(0).toUpperCase() || "M";
+            return Core.escapeHTML(initial);
+        },
+
+        renderCreatePostTags() {
+            const st = createPostState;
+            if (!st) return;
+            const host = st.overlay.querySelector("#cmaCreatePostChips");
+            if (!host) return;
+
+            host.innerHTML = [...st.tags.values()].map(p => `
+                <span class="cma-create-chip">
+                    <span class="cma-create-chip-ava">${this.createPostTagAvatar(p)}</span>
+                    <span>${Core.escapeHTML(p.full_name || "Member")}</span>
+                    <button type="button" data-cma-create-untag="${Core.escapeHTML(p.user_id)}" aria-label="Remove tag">${Icons.x}</button>
+                </span>`).join("");
+        },
+
+        renderCreatePostLocation() {
+            const st = createPostState;
+            if (!st) return;
+            const host = st.overlay.querySelector("#cmaCreatePostLocation");
+            if (!host) return;
+
+            host.innerHTML = st.location
+                ? `<span class="cma-create-loc-row">${Icons.pin}<span>${Core.escapeHTML(st.location)}</span><button type="button" data-cma-create-unloc aria-label="Remove location">${Icons.x}</button></span>`
+                : "";
+        },
+
+        openTagPicker() {
+            const st = createPostState;
+            if (!st) return;
+
+            st.tagWorking = new Map(st.tags);
+
+            const host = st.overlay.querySelector("#cmaCreateSubSheet");
+            if (!host) return;
+
+            host.innerHTML = `
+                <div class="cma-create-sub">
+                    <div class="cma-create-sub-backdrop" data-cma-create-sub-close></div>
+                    <div class="cma-create-sub-card">
+                        <div class="cma-create-sub-head">
+                            <button type="button" class="cma-create-sub-back" data-cma-create-sub-close aria-label="Back">${Icons.back}</button>
+                            <span class="cma-create-sub-title">Tag people</span>
+                            <button type="button" class="cma-create-sub-done" data-cma-create-tag-done>Done</button>
+                        </div>
+                        <label class="cma-create-sub-search">
+                            ${Icons.search}
+                            <input type="search" id="cmaCreateTagSearch" placeholder="Search people" autocomplete="off">
+                        </label>
+                        <div class="cma-create-sub-list" id="cmaCreateTagList">
+                            <p class="cma-create-sub-hint">খুঁজতে নাম বা @username লিখো।</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const input = host.querySelector("#cmaCreateTagSearch");
+            if (input) input.focus();
+
+            this.loadCreatePostTagSuggestions();
+        },
+
+        async loadCreatePostTagSuggestions() {
+            const st = createPostState;
+            if (!st) return;
+            const token = ++st.tagToken;
+
+            try {
+                const list = await this.searchTagPeople("");
+                if (token !== st.tagToken || createPostState !== st) return;
+                st.tagResults = list;
+                this.renderTagResults(list);
+            } catch (e) {
+                console.error("Tag suggestions error:", e);
+            }
+        },
+
+        async onCreatePostTagSearch(value) {
+            const st = createPostState;
+            if (!st) return;
+            const token = ++st.tagToken;
+            const query = String(value || "").trim();
+
+            await new Promise(r => setTimeout(r, 250));
+
+            if (token !== st.tagToken || createPostState !== st) return;
+
+            try {
+                const list = await this.searchTagPeople(query);
+                if (token !== st.tagToken || createPostState !== st) return;
+                st.tagResults = list;
+                this.renderTagResults(list);
+            } catch (e) {
+                console.error("Tag search error:", e);
+                const listEl = st.overlay.querySelector("#cmaCreateTagList");
+                if (listEl) {
+                    listEl.innerHTML = `<p class="cma-create-sub-hint">খোঁজা যায় নাই। আবার চেষ্টা করো।</p>`;
+                }
+            }
+        },
+
+        async searchTagPeople(query) {
+            const me = Core.getCurrentUser();
+            const safe = String(query || "")
+                .replace(/[%,()\\*_]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+
+            let req;
+            if (safe) {
+                req = db.from("cma_community_profiles")
+                    .select("user_id, full_name, avatar_url, username")
+                    .or("full_name.ilike.%" + safe + "%,username.ilike.%" + safe + "%")
+                    .neq("user_id", me?.id || "")
+                    .limit(20);
+            } else {
+                req = db.from("cma_community_profiles")
+                    .select("user_id, full_name, avatar_url, username")
+                    .neq("user_id", me?.id || "")
+                    .order("full_name", { ascending: true })
+                    .limit(20);
+            }
+
+            const { data, error } = await req;
+            if (error) throw error;
+            return data || [];
+        },
+
+        renderTagResults(list) {
+            const st = createPostState;
+            if (!st) return;
+            const host = st.overlay.querySelector("#cmaCreateTagList");
+            if (!host) return;
+
+            if (!list?.length) {
+                host.innerHTML = `<p class="cma-create-sub-hint">কাউকে পাওয়া যায় নাই।</p>`;
+                return;
+            }
+
+            host.innerHTML = list.map(p => {
+                const on = !!st.tagWorking?.has(p.user_id);
+                const uname = p.username || p.full_name || "member";
+                return `
+                <button type="button" class="cma-create-tag-row${on ? " on" : ""}" data-cma-create-tag-row="${Core.escapeHTML(p.user_id)}">
+                    <span class="cma-create-tag-ava">${this.createPostTagAvatar(p)}</span>
+                    <span class="cma-create-tag-who">
+                        <strong>${Core.escapeHTML(p.full_name || "Member")}</strong>
+                        <span>@${Core.escapeHTML(uname)}</span>
+                    </span>
+                    <span class="cma-create-tag-check">${Icons.check}</span>
+                </button>`;
+            }).join("");
+        },
+
+        openCheckIn() {
+            const st = createPostState;
+            if (!st) return;
+
+            const host = st.overlay.querySelector("#cmaCreateSubSheet");
+            if (!host) return;
+
+            host.innerHTML = `
+                <div class="cma-create-sub">
+                    <div class="cma-create-sub-backdrop" data-cma-create-sub-close></div>
+                    <div class="cma-create-sub-card">
+                        <div class="cma-create-sub-head">
+                            <button type="button" class="cma-create-sub-back" data-cma-create-sub-close aria-label="Back">${Icons.back}</button>
+                            <span class="cma-create-sub-title">Check in</span>
+                            <button type="button" class="cma-create-sub-done" data-cma-create-checkin-done>Done</button>
+                        </div>
+                        <label class="cma-create-sub-search">
+                            ${Icons.pin}
+                            <input type="text" id="cmaCreateCheckInInput" placeholder="Where are you? (e.g. Mymensingh)" value="${Core.escapeHTML(st.location)}" autocomplete="off">
+                        </label>
+                        <p class="cma-create-sub-hint">জায়গার নাম লিখো — GPS লাগবে না।</p>
+                    </div>
+                </div>
+            `;
+
+            const input = host.querySelector("#cmaCreateCheckInInput");
+            if (input) input.focus();
+        },
+
+        openDiscardSheet() {
+            const st = createPostState;
+            if (!st) return;
+
+            const host = st.overlay.querySelector("#cmaCreateSubSheet");
+            if (!host) return;
+
+            host.innerHTML = `
+                <div class="cma-create-sub">
+                    <div class="cma-create-sub-backdrop" data-cma-create-sub-close></div>
+                    <div class="cma-create-sub-card cma-create-sub-confirm">
+                        <p class="cma-create-confirm-title">পোস্ট বাতিল করবে?</p>
+                        <p class="cma-create-confirm-text">এখন চলে গেলে তোমার লেখা, ছবি, ট্যাগ আর লোকেশন মুছে যাবে।</p>
+                        <div class="cma-create-confirm-actions">
+                            <button type="button" class="cma-create-confirm-keep" data-cma-create-keep>এডিট চালিয়ে যাও</button>
+                            <button type="button" class="cma-create-confirm-discard" data-cma-create-discard>বাতিল করো</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        },
+
+        closeCreatePostSubSheet() {
+            const st = createPostState;
+            if (!st) return;
+            const host = st.overlay.querySelector("#cmaCreateSubSheet");
+            if (host) host.innerHTML = "";
+            st.tagWorking = null;
+        },
+
+        async submitCreatePost() {
+            const st = createPostState;
+            if (!st || st.submitting) return;
+
+            const textarea = st.overlay.querySelector("#cmaCreatePostInput");
+            const content = String(textarea?.value || "").trim();
+            const hasPhoto = !!st.overlay.querySelector("#cmaSelectedPhoto img");
+            const hasVideo = !!st.overlay.querySelector("#cmaSelectedVideo video");
+
+            if (!content && !hasPhoto && !hasVideo) {
+                this.showCreatePostError("কিছু লিখো অথবা একটি ছবি/ভিডিও নির্বাচন করো।");
+                return;
+            }
+
+            const Main = window.CMACommunityMain;
+            if (!Main || typeof Main.createPost !== "function") {
+                this.showCreatePostError("পোস্ট করা যায় নাই। আবার চেষ্টা করো।");
+                return;
+            }
+
+            st.submitting = true;
+            this.updateCreatePostState();
+
+            const media = typeof Main.getSelectedMedia === "function"
+                ? Main.getSelectedMedia()
+                : { image: null, video: null };
+
+            let ok = false;
+            try {
+                ok = await Main.createPost(
+                    content,
+                    media.image || null,
+                    media.video || null,
+                    [...st.tags.keys()],
+                    st.location || null
+                );
+            } catch (e) {
+                console.error("Create post submit error:", e);
+                ok = false;
+            }
+
+            if (!createPostState) return;
+
+            if (ok) {
+                this.closeCreatePost(true);
+                return;
+            }
+
+            st.submitting = false;
+            this.showCreatePostError("পোস্ট করা যায় নাই। আবার চেষ্টা করো।");
+            this.updateCreatePostState();
         },
 
         createPostCard(post) {
@@ -1493,6 +2119,32 @@
 
             const postId = Core.escapeHTML(item.id || "");
             const authorId = Core.escapeHTML(item.user_id || "");
+
+            // Tag people: "with @user1, @user2 +N more" — prottek
+            // @username-e tap korle oi profile khulbe.
+            const taggedProfiles = Array.isArray(item.tagged_profiles)
+                ? item.tagged_profiles.filter(Boolean)
+                : [];
+            const taggedShown = taggedProfiles.slice(0, 2);
+            const taggedExtra = taggedProfiles.length - taggedShown.length;
+
+            const taggedLine = taggedShown.length
+                ? `
+                    <span class="cma-post-tagged">with ${taggedShown.map(tp => `
+                        <button
+                            type="button"
+                            data-cma-open-profile="${Core.escapeHTML(tp.user_id || "")}"
+                            class="cma-post-user"
+                            aria-label="Open ${Core.escapeHTML(tp.full_name || "")}'s profile">@${Core.escapeHTML(tp.username || tp.full_name || "member")}</button>`).join(", ")}${taggedExtra > 0 ? ` +${taggedExtra} more` : ""}
+                    </span>`
+                : "";
+
+            // Check in: jaygar naam alada subtle line-e.
+            const locationText = String(item.location || "").trim();
+            const locationLine = locationText
+                ? `
+                    <span class="cma-post-location">${Icons.pin}<span>${Core.escapeHTML(locationText)}</span></span>`
+                : "";
 
             // Avatar ring = presence: active hole theme accent
             // (light-e lal, dark-e nil), offline hole dhushor.
@@ -1551,6 +2203,8 @@
                             </button>` : ""}
 
                             <span>${time}</span>
+                            ${taggedLine}
+                            ${locationLine}
                         </div>
 
                         ${

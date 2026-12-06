@@ -743,6 +743,655 @@ body.community-active #pageContent {
   margin-top: 10px;
 }
 
+/* Facebook-style entry pill: ager inline textarea-r bodle
+   ekta button — tap korle Create Post screen khulbe. */
+.cma-composer-pill {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--cma-border);
+  border-radius: 999px;
+  background: var(--cma-panel);
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cma-composer-pill:active {
+  background: var(--cma-bubble);
+}
+
+/* 5b. CREATE POST SCREEN — Facebook-style.
+   Phone-e full-screen, desktop-e majhkhane card. */
+.cma-create-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: var(--cma-card);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cma-create-sheet {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--cma-card);
+}
+
+.cma-create-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--cma-card);
+  border-bottom: 1px solid var(--cma-border);
+}
+
+.cma-create-back {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cma-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cma-create-back svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  color: var(--cma-text);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.cma-create-post-btn {
+  min-width: 64px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cma-mint);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cma-create-post-btn:disabled {
+  background: var(--cma-bubble);
+  color: var(--cma-muted);
+  cursor: default;
+}
+
+.cma-create-body {
+  padding: 14px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cma-create-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cma-create-ava {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cma-avatar);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cma-create-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cma-create-ava svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-who {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cma-create-who strong {
+  color: var(--cma-text);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.cma-create-public {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--cma-bubble);
+  color: var(--cma-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cma-create-public svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-input {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  max-height: 320px;
+  padding: 4px 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+  background: transparent;
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.cma-create-input::placeholder {
+  color: var(--cma-muted);
+}
+
+.cma-create-error {
+  color: var(--cma-danger);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cma-create-media #cmaSelectedPhoto,
+.cma-create-media #cmaSelectedVideo {
+  position: relative;
+}
+
+.cma-create-media img,
+.cma-create-media video {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.cma-create-media-x {
+  position: absolute;
+  top: 18px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cma-create-media-x svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.cma-create-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cma-create-chips:empty {
+  display: none;
+}
+
+.cma-create-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 999px;
+  background: var(--cma-bubble);
+  color: var(--cma-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cma-create-chip-ava {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cma-avatar);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.cma-create-chip-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cma-create-chip button {
+  border: 0;
+  background: none;
+  color: var(--cma-muted);
+  padding: 2px;
+  display: flex;
+  cursor: pointer;
+}
+
+.cma-create-chip button svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.cma-create-loc-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cma-muted);
+  font-size: 13px;
+}
+
+.cma-create-loc-row > svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-loc-row button {
+  border: 0;
+  background: none;
+  color: var(--cma-muted);
+  padding: 2px;
+  display: flex;
+  cursor: pointer;
+}
+
+.cma-create-loc-row button svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.cma-create-options {
+  border-top: 1px solid var(--cma-border);
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cma-create-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cma-create-opt:active {
+  background: var(--cma-bubble);
+}
+
+.cma-create-opt-icon {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  background: var(--cma-bubble);
+  color: var(--cma-opt-c, var(--cma-mint));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cma-create-opt-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Create screen-er vitorer sheet: Tag people / Check in /
+   Discard confirm. Phone-e nicher sheet, desktop-e card. */
+.cma-create-sub {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+}
+
+.cma-create-sub-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.cma-create-sub-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 78vh;
+  overflow-y: auto;
+  background: var(--cma-card);
+  border-radius: 18px 18px 0 0;
+  padding: 10px 16px 24px;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.cma-create-sub-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--cma-border);
+}
+
+.cma-create-sub-back {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cma-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cma-create-sub-back svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-sub-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  color: var(--cma-text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cma-create-sub-done {
+  border: 0;
+  background: none;
+  color: var(--cma-mint);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 6px 4px;
+  cursor: pointer;
+}
+
+.cma-create-sub-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 999px;
+  background: var(--cma-bubble);
+  color: var(--cma-muted);
+}
+
+.cma-create-sub-search svg {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-sub-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.cma-create-sub-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cma-create-sub-hint {
+  color: var(--cma-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  padding: 18px 8px;
+  margin: 0;
+}
+
+.cma-create-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--cma-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cma-create-tag-row:active {
+  background: var(--cma-bubble);
+}
+
+.cma-create-tag-ava {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cma-avatar);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cma-create-tag-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cma-create-tag-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cma-create-tag-who strong {
+  color: var(--cma-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cma-create-tag-who span {
+  color: var(--cma-muted);
+  font-size: 12px;
+}
+
+.cma-create-tag-check {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--cma-border);
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cma-create-tag-check svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-tag-row.on .cma-create-tag-check {
+  background: var(--cma-mint);
+  border-color: var(--cma-mint);
+  color: #FFFFFF;
+}
+
+.cma-create-confirm-title {
+  color: var(--cma-text);
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+  margin: 14px 0 6px;
+}
+
+.cma-create-confirm-text {
+  color: var(--cma-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  margin: 0 0 16px;
+}
+
+.cma-create-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.cma-create-confirm-keep,
+.cma-create-confirm-discard {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cma-create-confirm-keep {
+  border: 1px solid var(--cma-border);
+  background: transparent;
+  color: var(--cma-text);
+}
+
+.cma-create-confirm-discard {
+  border: 0;
+  background: var(--cma-mint);
+  color: #FFFFFF;
+}
+
 /* 6. FEED */
 
 .cma-section-title {
@@ -864,6 +1513,36 @@ body.community-active #pageContent {
   font-weight: 600;
   cursor: pointer;
   text-align: left;
+}
+
+/* Post card-e tag: "with @user1, @user2 +N more". */
+.cma-post-tagged {
+  color: var(--cma-muted);
+  font-size: 11px;
+}
+
+.cma-post-tagged .cma-post-user {
+  font-size: 11px;
+}
+
+/* Post card-e check in: pin + jayga, alada subtle line. */
+.cma-post-location {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cma-muted);
+  font-size: 11px;
+}
+
+.cma-post-location svg {
+  width: 12px;
+  height: 12px;
+  min-width: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .cma-cc-user {
@@ -1691,7 +2370,8 @@ button.cma-comment-input:active {
   width: 100%;
 }
 
-.cma-profile-composer .cma-post-input {
+.cma-profile-composer .cma-post-input,
+.cma-profile-composer .cma-composer-pill {
   width: 100%;
   min-width: 0;
 }
@@ -1720,7 +2400,9 @@ button.cma-comment-input:active {
   left: 16px;
   right: 16px;
   bottom: 20px;
-  z-index: 9999;
+  /* Create Post screen (10000) + tar sheet (10001)-er uporeo
+     toast dekhte hobe — na hole error chokhe porbe na. */
+  z-index: 10002;
   padding: 13px 16px;
   border-radius: 12px;
   background: var(--cma-card);
@@ -1885,6 +2567,36 @@ button.cma-comment-input:active {
     max-width: 850px;
     margin-left: auto;
     margin-right: auto;
+  }
+
+  /* Create Post screen: desktop-e dim backdrop + majhkhane card. */
+  .cma-create-overlay {
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 16px;
+  }
+
+  .cma-create-sheet {
+    width: 100%;
+    max-width: 560px;
+    min-height: 0;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+  }
+
+  .cma-create-sub-card {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(480px, calc(100% - 32px));
+    max-height: 70vh;
+    border-radius: 18px;
   }
 }
 

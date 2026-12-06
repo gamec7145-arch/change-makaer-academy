@@ -208,7 +208,7 @@
         `;
     }
 
-    function renderCard(post, profile) {
+    function renderCard(post, profile, taggedProfiles) {
         const card = Feed.createPostCard({
             ...post,
             caption: post.content || "",
@@ -216,6 +216,7 @@
             author_name: profile?.full_name || "Community Member",
             avatar_url: profile?.avatar_url || "",
             user_id: post.user_id,
+            tagged_profiles: taggedProfiles || [],
             created_at: post.created_at
         });
 
@@ -272,10 +273,39 @@
             profileMap[profile.user_id] = profile;
         });
 
+        // Tag kora manush-der profile ekbar-e ano (post card-e
+        // "with @user1, @user2" dekhate).
+        const taggedIds = [
+            ...new Set(
+                posts.flatMap(post => post.tagged_user_ids || [])
+                    .filter(Boolean)
+            )
+        ];
+
+        const taggedMap = {};
+
+        if (taggedIds.length) {
+            const { data: taggedProfiles, error: taggedError } = await db
+                .from("cma_community_profiles")
+                .select("user_id, full_name, avatar_url, username")
+                .in("user_id", taggedIds);
+
+            if (taggedError) {
+                console.error("Creator tagged profile error:", taggedError);
+            }
+
+            (taggedProfiles || []).forEach(profile => {
+                taggedMap[profile.user_id] = profile;
+            });
+        }
+
         list.innerHTML = posts
             .map(post => renderCard(
                 post,
-                profileMap[post.user_id]
+                profileMap[post.user_id],
+                (post.tagged_user_ids || [])
+                    .map(id => taggedMap[id])
+                    .filter(Boolean)
             ))
             .join("");
 

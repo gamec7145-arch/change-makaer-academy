@@ -431,7 +431,7 @@
             }
         },
 
-        async createPost(content, imageFile, videoFile) {
+        async createPost(content, imageFile, videoFile, taggedUserIds, location) {
             if (submittingPost) return false;
 
             submittingPost = true;
@@ -447,6 +447,12 @@
                 await syncCurrentUserProfile(user);
 
                 content = String(content || "").trim();
+
+                // Tag people + Check in (Create Post screen theke ashe).
+                const taggedIds = Array.isArray(taggedUserIds)
+                    ? [...new Set(taggedUserIds.filter(Boolean))]
+                    : [];
+                const place = String(location || "").trim() || null;
 
                 if (!content && !imageFile && !videoFile) {
                     notify("Write something or select a photo first.", "error");
@@ -560,23 +566,55 @@
                     mediaType = "image";
                 }
 
-                const { data: newPost, error } = await db
+                // Tag/location column duita na thakle (SQL ekhono run
+                // hoy nai) insert fail korbe — tokhon column chara
+                // abar cheshta koro, jate post kora bondho na hoy.
+                const postPayload = {
+                    user_id: user.id,
+                    content: content,
+                    image_url: mediaUrl,
+                    media_type: mediaType,
+                    tagged_user_ids: taggedIds,
+                    location: place
+                };
+
+                let insertRes = await db
                     .from("cma_community_posts")
-                    .insert({
-                        user_id: user.id,
-                        content: content,
-                        image_url: mediaUrl,
-                        media_type: mediaType
-                    })
+                    .insert(postPayload)
                     .select("id")
                     .single();
+
+                if (
+                    insertRes.error &&
+                    /tagged_user_ids|location/.test(
+                        insertRes.error.message || ""
+                    )
+                ) {
+                    console.warn(
+                        "Post tags/location columns missing — retrying without them. Run supabase/community-post-tags-location-setup.sql.",
+                        insertRes.error
+                    );
+
+                    insertRes = await db
+                        .from("cma_community_posts")
+                        .insert({
+                            user_id: user.id,
+                            content: content,
+                            image_url: mediaUrl,
+                            media_type: mediaType
+                        })
+                        .select("id")
+                        .single();
+                }
+
+                const { data: newPost, error } = insertRes;
 
                 if (error) throw error;
 
                 clearSelectedPhoto();
                 clearSelectedVideo();
 
-                const input = document.getElementById("cmaPostInput");
+                const input = document.getElementById("cmaCreatePostInput");
                 if (input) input.value = "";
 
                 await this.loadPosts();
@@ -631,6 +669,10 @@
                     posts.map(post => post.user_id)
                 );
 
+                // Tag kora manush-der profile ekbar-e ano (post card-e
+                // "with @user1, @user2" dekhate).
+                const taggedMap = await this.loadTaggedProfiles(posts);
+
                 list.innerHTML = "";
 
                 if (!posts.length) {
@@ -648,6 +690,9 @@
                         caption: post.content || "",
                         image_url: post.image_url || "",
                         created_at: post.created_at,
+                        tagged_profiles: (post.tagged_user_ids || [])
+                            .map(id => taggedMap[id])
+                            .filter(Boolean),
                         is_owner: currentUser?.id === post.user_id
                     });
 
@@ -677,7 +722,23 @@
                 throw error;
             }
         },
-                async loadUserPosts(user, root) {
+                // Post card-e tag dekhate: shob post-er tagged_user_ids
+        // ekbar-e collect kore profile gulo ek query-te ano.
+        async loadTaggedProfiles(posts) {
+            const ids = [
+                ...new Set(
+                    (posts || [])
+                        .flatMap(post => post.tagged_user_ids || [])
+                        .filter(Boolean)
+                )
+            ];
+
+            if (!ids.length) return {};
+
+            return loadPublicProfiles(ids);
+        },
+
+        async loadUserPosts(user, root) {
             user = user || currentUser;
 
             if (!user) {
@@ -718,6 +779,8 @@
 
                 const profileMap = await loadPublicProfiles([user.id]);
 
+                const taggedMap = await this.loadTaggedProfiles(posts);
+
                 posts.forEach(post => {
                     const author = makeAuthor(user.id, profileMap);
 
@@ -727,6 +790,9 @@
                         caption: post.content || "",
                         image_url: post.image_url || "",
                         created_at: post.created_at,
+                        tagged_profiles: (post.tagged_user_ids || [])
+                            .map(id => taggedMap[id])
+                            .filter(Boolean),
                         is_owner: currentUser?.id === post.user_id
                     });
 
@@ -902,14 +968,20 @@
                     const content =
                         detail.content ??
                         document.querySelector(
-                            "#cmaPostContent, #cmaPostInput, [name='post_content']"
+                            "#cmaPostContent, #cmaCreatePostInput, [name='post_content']"
                         )?.value ??
                         "";
 
                     const image = detail.image || selectedImage;
                     const video = detail.video || selectedVideo;
 
-                    await this.createPost(content, image, video);
+                    await this.createPost(
+                        content,
+                        image,
+                        video,
+                        detail.taggedUserIds || [],
+                        detail.location || null
+                    );
                 }
             );
 
@@ -1007,6 +1079,15 @@
 
         getPostsCache() {
             return postsCache.slice();
+        },
+
+        // Create Post screen theke: ekhon select kora media
+        // (main-er state-e thake) niye sorasori publish kora jay.
+        getSelectedMedia() {
+            return {
+                image: selectedImage,
+                video: selectedVideo
+            };
         },
 
         syncCurrentUserProfile
