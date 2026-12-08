@@ -34,8 +34,15 @@
     document.head.appendChild(ml);
   }
 
+  // Neaara-r moto (2026-12-08): Chrome-er nijer Install button
+  // (address bar-e, upore) dekhate preventDefault() kora hoy NA.
+  // Age preventDefault() chilo bole Chrome-er install UI chapa
+  // porto — tai CMA-te web khulle upore kono Install button
+  // ashto na, khali homepage-er Install Now button chilo. Neaara-te
+  // kono preventDefault() nai, tai Chrome-er install button upore
+  // dekha jay. Event-ta tobuo dhore rakha hoy, jate homepage-er
+  // Install Now button chapleo prompt khole.
   window.addEventListener("beforeinstallprompt", function (e) {
-    e.preventDefault();
     deferredPrompt = e;
     updateBtn();
   });
