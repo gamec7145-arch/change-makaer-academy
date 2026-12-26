@@ -3,7 +3,8 @@
 //   - text prosno  -> likhe likhe (streaming) uttor
 //   - photo upload -> AI photo pore uttor dey
 //   - single thread -> phone-e save (localStorage), kono multi-chat drawer nai
-// Backend: POST /api/nexa-chat  (api/cma.js, Gemini free tier)
+// Backend: POST /api/nexa-chat  (api/nexa-chat.js -> api/_nexa-core.js,
+// Home Nexa-r shathe same power; ekhane shudhu login badhyo)
 // NOTE: kono page UI nai, kono DOM chat rendering nai, kono router dependency nai.
 // Messages thread (caller) UI render + input handling nijer moto korbe,
 // ar streaming / storage-r jonno ei helper-ke call korbe.

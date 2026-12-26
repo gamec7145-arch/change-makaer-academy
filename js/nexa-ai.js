@@ -5,7 +5,8 @@
 //   - photo upload -> AI photo pore uttor dey
 //   - chat history -> phone-e save (localStorage), drawer theke dekha/delete
 // Route (router.js): ?page=demo-ai  (ba ?page=nexa)
-// Backend: POST /api/nexa  (api/nexa.js, Gemini free tier)
+// Backend: POST /api/nexa  (api/nexa.js -> api/_nexa-core.js,
+// Messages Nexa-r shathe same power; ekhane guest-o cholbe)
 // ==================================================
 (function () {
   "use strict";
@@ -437,11 +438,27 @@
       scrollDown(false);
     }
 
-    fetch("/api/nexa", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: ctrl ? ctrl.signal : undefined
+    // Login thakle session token pathai (per-user rate limit-er jonno);
+    // guest hole token nai, Home Nexa ager motoi cholbe. Power duita
+    // jaygay-i same (api/_nexa-core.js).
+    var tokenPromise = (function () {
+      var client = window.cmaSupabase;
+      if (!client || !client.auth || !client.auth.getSession) return Promise.resolve(null);
+      return client.auth.getSession().then(function (r) {
+        var s = r && r.data && r.data.session;
+        return s && s.access_token ? s.access_token : null;
+      }).catch(function () { return null; });
+    })();
+
+    tokenPromise.then(function (token) {
+      var headers = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = "Bearer " + token;
+      return fetch("/api/nexa", {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      });
     }).then(function (r) {
       var type = r.headers.get("content-type") || "";
       if (!r.ok || type.indexOf("text/event-stream") === -1) {
