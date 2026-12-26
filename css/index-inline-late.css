@@ -107,9 +107,9 @@
  html body #cmaBannerDots{bottom:12px!important}
 
  /* ---------- INTRO: plain section under hero (no overlapping card) ---------- */
- html body #homePage .cma-intro{margin:0!important;padding:16px 16px 4px!important;background:none!important}
+ html body #homePage .cma-intro{margin:0!important;padding:16px 16px 0!important;background:none!important}
  html body #homePage .cma-intro-inner{padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;border:0!important}
- html body #homePage .intro-chip{margin:0 0 14px!important;padding:6px 13px!important;font-size:11.5px!important;box-shadow:none!important}
+ html body #homePage .intro-chip{margin:0!important;padding:6px 13px!important;font-size:11.5px!important;box-shadow:none!important}
  html body #homePage .cma-intro h1{font-size:clamp(21px,6.1vw,26px)!important;line-height:1.32!important;margin:0 auto 8px!important;max-width:100%!important}
  html body #homePage .cma-intro p{font-size:13.5px!important;line-height:1.6!important;margin:0 auto 14px!important;max-width:300px!important;text-wrap:balance}
  html body #homePage .cma-intro .cma-intro-actions{gap:10px!important;margin-top:0!important;padding:0!important}
