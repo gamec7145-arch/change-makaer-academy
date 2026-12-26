@@ -404,7 +404,7 @@ function cmaInsertTopBar(root, activePage) {
         <a href="?" class="cma-header-title"
             style="color:inherit;text-decoration:none;"
             aria-label="Back to main page">
-          <span>Change Maker</span>
+          <span>CMA</span>
           <span class="cma-green">Community</span>
         </a>
 
