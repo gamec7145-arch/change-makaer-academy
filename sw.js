@@ -1,9 +1,9 @@
 /* CMA Service Worker: network-first with timeout, cache fallback.
    Slow/unstable net e-o app khulbe; notun deploy hole auto update hobe. */
-const VERSION = "cma-v39";
+const VERSION = "cma-v40";
 const CACHE = "cma-cache-" + VERSION;
 const CORE = [
-  "./", "index.html", "manifest.webmanifest", "android-app/assets/icon.png", "css/style.css", "css/cma-community-design.css?v=20261226-community1", "css/theme-dark.css?v=8", "js/theme.js", "js/nexa-ai.js", "header-logo.png", "header-logo-dark.png",
+  "./", "index.html", "manifest.webmanifest", "android-app/assets/icon.png", "css/style.css", "css/cma-community-design.css?v=20261226-headercenter1", "css/theme-dark.css?v=8", "js/theme.js", "js/nexa-ai.js", "header-logo.png", "header-logo-dark.png",
   "css/index-inline.css?v=20261226-speed1", "css/index-inline-late.css?v=20261226-speed1", "js/index-inline.js?v=20261226-speed1",
   "js/shared.js", "js/home.js", "js/navigation.js", "js/offline-batches.js",
   "js/online-batches.js", "js/exam-preparation.js", "js/study-materials.js",

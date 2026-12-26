@@ -128,18 +128,32 @@ body.community-active #pageContent {
      thakle right margin box-ke chowra kore na). Tai bleed width: */
   width: calc(100% + 2 * var(--cma-pad));
   min-height: 46px;
-  display: flex;
+  /* Grid 1fr/auto/1fr: back baame, title sotti majhkhane,
+     search/menu daane — flex space-between-e title baam dike
+     chepe thakto karon dan diker icon jora boro. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   margin: 0 calc(-1 * var(--cma-pad));
   padding: 0 var(--cma-pad);
   background: var(--cma-card);
 }
 
+.cma-header > :first-child {
+  justify-self: start;
+}
+
+.cma-header > :last-child {
+  justify-self: end;
+}
+
 .cma-header-title {
   display: flex;
   align-items: center;
+  justify-content: center;
+  justify-self: center;
+  text-align: center;
   flex-wrap: nowrap;
   font-size: 19px;
   font-weight: 800;
@@ -151,6 +165,12 @@ body.community-active #pageContent {
 .cma-green {
   color: var(--cma-green);
   margin-left: 4px;
+}
+
+/* Menu page-e title shudhu ekta span ("Menu") — margin thakle
+   majhkhan theke ektu shore jeto. */
+.cma-header-title > .cma-green:only-child {
+  margin-left: 0;
 }
 
 .cma-icon-button {
@@ -223,6 +243,7 @@ body.community-active #pageContent {
 /* Tir + title shudhu thakle (dan-e icon na thakle) title jeno tir-er
    gaye lege thake — space-between-e title dan dike chole jeto. */
 .cma-header--start {
+  display: flex;
   justify-content: flex-start;
 }
 
@@ -2754,7 +2775,29 @@ html body.community-active {
    Account nav theke menu khulle main bottom nav thakbe
    (Account active), tai community-r nav-hide override. */
 html body.account-menu-active .cma-bottom-nav {
-  display: flex !important;
+  /* flex dile 5 item content onujayi chepe baame jome jeto,
+     label overlap korto. Grid-e soman 5 vag. */
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+
+/* Bottom nav shob page-e ek rokom: 5 item soman vag,
+   icon+label majhkhane, label chepe/overlap hobe na. */
+html body .cma-bottom-nav {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+html body .cma-bottom-nav a {
+  min-width: 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+html body .cma-bottom-nav a span:not(.nav-icon) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 html body.account-menu-active {
   padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important;
