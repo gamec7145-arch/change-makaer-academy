@@ -330,8 +330,60 @@ function createHandler(options) {
   };
 }
 
+// Non-streaming reply: same model race/prompt/limit, kintu puro
+// answer collect kore return kore. api/nexa-reply.js use kore
+// (streaming fail hole fallback + app bondho kore khulle resume).
+// Return: { ok:true, text } ba { ok:false, status }.
+async function generateReply(key, contents, image) {
+  let upstream;
+  try {
+    upstream = await raceGemini(key, contents, image || null);
+  } catch (err) {
+    console.error("Gemini fetch failed", err);
+    return { ok: false, status: 502 };
+  }
+  if (!upstream.ok || !upstream.body) {
+    let detail = "";
+    try { detail = (await upstream.text()).slice(0, 300); } catch (e) {}
+    console.error("Gemini error", upstream.status, detail);
+    if (upstream.status === 429) return { ok: false, status: 429 };
+    if (upstream.status === 401 || upstream.status === 403) return { ok: false, status: 500 };
+    return { ok: false, status: 502 };
+  }
+  const raw = await upstream.text();
+  let text = "";
+  let blocked = false;
+  for (const line of raw.split("\n")) {
+    if (!line.startsWith("data:")) continue;
+    const data = line.slice(5).trim();
+    if (!data || data === "[DONE]") continue;
+    let j;
+    try { j = JSON.parse(data); } catch (e) { continue; }
+    if (j.promptFeedback && j.promptFeedback.blockReason) blocked = true;
+    const cand = j.candidates && j.candidates[0];
+    if (!cand) continue;
+    for (const part of (cand.content && cand.content.parts) || []) {
+      if (part.text && !part.thought) text += part.text;
+    }
+    if (cand.finishReason === "SAFETY" || cand.finishReason === "PROHIBITED_CONTENT") blocked = true;
+  }
+  if (!text.trim()) {
+    text = blocked
+      ? "দুঃখিত, এই প্রশ্নের উত্তর আমি দিতে পারছি না। অন্যভাবে জিজ্ঞেস করো।"
+      : "দুঃখিত, উত্তর খুঁজে পাইনি। আবার বলো?";
+  }
+  return { ok: true, text };
+}
+
 module.exports = {
   createHandler,
+  generateReply,
+  verifyUser,
+  cleanMessages,
+  limited,
+  originOk,
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
   // test-er jonno
   _internals: {
     SYSTEM_PROMPT, MODEL, FALLBACK,

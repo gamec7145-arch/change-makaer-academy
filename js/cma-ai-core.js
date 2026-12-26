@@ -5,6 +5,8 @@
 //   - single thread -> phone-e save (localStorage), kono multi-chat drawer nai
 // Backend: POST /api/nexa-chat  (api/nexa-chat.js -> api/_nexa-core.js,
 // Home Nexa-r shathe same power; ekhane shudhu login badhyo)
+// Streaming fail hole / app bondho kore khulle hariye jawa reply:
+// POST /api/nexa-reply (server reply DB-te save kore dey).
 // NOTE: kono page UI nai, kono DOM chat rendering nai, kono router dependency nai.
 // Messages thread (caller) UI render + input handling nijer moto korbe,
 // ar streaming / storage-r jonno ei helper-ke call korbe.
@@ -62,7 +64,6 @@
   var busy = false;
   var ctrl = null;
   var generation = 0;   // stop/switch hole purono kaj batil
-  var pollTimer = null;
 
   // ---------- storage (single thread) ----------
   function loadMessages() {
@@ -133,6 +134,9 @@
     return window.cmaSupabase || null;
   }
 
+  var resumeAttemptedFor = "";
+  var resumeTimer = null;
+
   function syncFromDb() {
     var client = dbClient();
     if (!client) return Promise.resolve();
@@ -177,6 +181,7 @@
             });
             saveMessages(local);
           }
+          maybeResumeReply(rows);
         });
     }).catch(function () {});
   }
@@ -184,13 +189,16 @@
   // Login thakle user message DB-teo jay: server reply baniye push
   // pathate pare (app theke ber hoye geleo). App-e thakle streaming
   // answer age ashe, server-er ta dedupe hoye jay.
-  function insertUserToServer(text) {
+  function insertUserToServer(text, skipInsert) {
     var client = dbClient();
     if (!client) return Promise.resolve(null);
     return client.auth.getSession().then(function (r) {
       var user = r && r.data && r.data.session && r.data.session.user;
       if (!user) return null;
       return ensureChat(client, user, text).then(function (chatId) {
+        if (skipInsert) {
+          return { userId: user.id, chatId: chatId, since: new Date().toISOString() };
+        }
         return client
           .from("cma_ai_messages")
           .insert({
@@ -231,67 +239,122 @@
       .catch(function () {});
   }
 
-  // Streaming fail hole server-er reply-r jonno opekkha
-  function pollForReply(info, cb) {
+  function authToken() {
     var client = dbClient();
+    if (!client || !client.auth) return Promise.resolve(null);
+    return client.auth.getSession().then(function (r) {
+      var sess = r && r.data && r.data.session;
+      return sess && sess.access_token ? sess.access_token : null;
+    }).catch(function () { return null; });
+  }
+
+  function validChatId(id) {
+    return id && String(id).indexOf("local-") !== 0 ? id : null;
+  }
+
+  // Streaming fail hole server reply: /api/nexa-reply puro answer
+  // baniye DB-teo save kore. Photo hole eita chole na (img DB-te nai).
+  function serverReplyFallback(history, info, cb) {
     var gen = generation;
-    var started = Date.now();
     busy = true;
-    return new Promise(function (resolve) {
-      var timer = setInterval(function () {
-        if (gen !== generation) {
-          clearInterval(timer);
-          if (pollTimer === timer) pollTimer = null;
-          resolve(true);
-          return;
-        }
-        if (Date.now() - started > 60000) {
-          clearInterval(timer);
-          if (pollTimer === timer) pollTimer = null;
-          busy = false;
-          cb.onError(FAIL_MSG + " আবার চেষ্টা করো।");
-          resolve(true);
-          return;
-        }
-        var q = client
-          .from("cma_ai_messages")
-          .select("content,created_at")
-          .eq("user_id", info.userId)
-          .eq("role", "assistant")
-          .gt("created_at", info.since);
-        q = info.chatId
-          ? q.eq("chat_id", info.chatId)
-          : q.is("chat_id", null);
-        q.order("created_at", { ascending: true })
-          .limit(1)
-          .then(function (res) {
-            if (res && !res.error && res.data && res.data.length) {
-              clearInterval(timer);
-              if (pollTimer === timer) pollTimer = null;
-              if (gen !== generation) { resolve(true); return; }
-              busy = false;
-              var reply = res.data[0].content;
-              var cur = loadMessagesFor(info.chatId);
-              var exists = cur.some(function (m) {
-                return m.role === "assistant" && m.content === reply;
-              });
-              if (!exists) {
-                cur.push({
-                  role: "assistant",
-                  content: reply,
-                  created_at:
-                    Date.parse(res.data[0].created_at) || Date.now()
-                });
-                saveMessagesFor(info.chatId, cur);
-              }
-              cb.onDone(reply);
-              resolve(true);
-            }
-          })
-          .catch(function () {});
-      }, 1000);
-      pollTimer = timer;
+    return authToken().then(function (token) {
+      if (!token) throw new Error("no-token");
+      return fetch("/api/nexa-reply", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          mode: "reply",
+          messages: history,
+          chat_id: validChatId(info ? info.chatId : getCurrentChatId()),
+          save_user: !info
+        })
+      });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d.reply) throw new Error(d.error || FAIL_MSG);
+        return d.reply;
+      });
+    }).then(function (reply) {
+      busy = false;
+      if (gen !== generation) return;
+      var chatId = info ? info.chatId : getCurrentChatId();
+      var cur = loadMessagesFor(chatId);
+      var exists = cur.some(function (m) {
+        return m.role === "assistant" && m.content === reply;
+      });
+      if (!exists) {
+        cur.push({ role: "assistant", content: reply, created_at: Date.now() });
+        saveMessagesFor(chatId, cur);
+      }
+      cb.onDone(reply);
+    }).catch(function (err) {
+      busy = false;
+      if (gen !== generation) return;
+      var offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      cb.onError(offline ? OFFLINE_MSG : ((err && err.message) || FAIL_MSG));
     });
+  }
+
+  // App bondho kore dile streaming reply hariye jay, kintu user
+  // message DB-te thake. App khulle / fire ele: sesh DB message
+  // user-er hole ar 45s purono hole server-ke resume korte boli,
+  // reply DB+local duijaygay eshe jay. Cholti send thakle na.
+  function maybeResumeReply(rows) {
+    if (busy || document.hidden || !rows || !rows.length) return;
+    var last = rows[rows.length - 1];
+    if (!last || last.role !== "user") return;
+    var local = loadMessages();
+    var localLast = local[local.length - 1];
+    if (!localLast || localLast.role !== "user" ||
+        localLast.content !== last.content) return;
+    var key = String(last.created_at) + "|" + last.content;
+    if (resumeAttemptedFor === key) return;
+    var age = Date.now() - (Date.parse(last.created_at) || 0);
+    if (age < 45000) {
+      // Ekhono streaming cholte pare; ektu pore abar check.
+      if (!resumeTimer) {
+        resumeTimer = setTimeout(function () {
+          resumeTimer = null;
+          syncFromDb();
+        }, 50000);
+      }
+      return;
+    }
+    resumeAttemptedFor = key;
+    authToken().then(function (token) {
+      if (!token || busy) return null;
+      return fetch("/api/nexa-reply", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          mode: "resume",
+          chat_id: validChatId(getCurrentChatId())
+        })
+      });
+    }).then(function (r) {
+      if (!r) return null;
+      return r.json().catch(function () { return {}; });
+    }).then(function (d) {
+      if (d && d.reply) {
+        var cur = loadMessages();
+        var exists = cur.some(function (m) {
+          return m.role === "assistant" && m.content === d.reply;
+        });
+        if (!exists) {
+          cur.push({ role: "assistant", content: d.reply, created_at: Date.now() });
+          saveMessages(cur);
+        }
+        try {
+          window.dispatchEvent(new CustomEvent("cma-nexa-updated"));
+        } catch (e) {}
+      }
+    }).catch(function () {});
   }
 
   // ---------- multi-chat ----------
@@ -463,7 +526,6 @@
   function stop() {
     generation++;
     busy = false;
-    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     if (ctrl) { try { ctrl.abort(); } catch (e) {} ctrl = null; }
   }
 
@@ -525,7 +587,7 @@
       // app-e instant streaming answer. Photo hole shudhu streaming.
       var serverInfo = null;
       var serverPromise = (!img && text)
-        ? insertUserToServer(text).then(function (info) {
+        ? insertUserToServer(text, !!opts.skipUser).then(function (info) {
             serverInfo = info;
             return info;
           })
@@ -556,16 +618,11 @@
             });
           }
           onDone(full);
-        } else if (errText && serverPromise) {
-          // Streaming fail: server-er reply ashle setai dekhao
+        } else if (errText && !img && text) {
+          // Streaming fail: server reply baniye DB-te save kore dibe
+          ctrl = null;
           serverPromise.then(function (info) {
-            if (info) {
-              pollForReply(info, { onDone: onDone, onError: onError });
-            } else {
-              busy = false;
-              ctrl = null;
-              onError(errText);
-            }
+            serverReplyFallback(history, info, { onDone: onDone, onError: onError });
           });
         } else if (errText) {
           busy = false;

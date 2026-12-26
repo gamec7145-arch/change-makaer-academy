@@ -210,7 +210,7 @@ function loadCmaAiCore() {
   if (cmaAiCorePromise) return cmaAiCorePromise;
   cmaAiCorePromise = new Promise(function (resolve, reject) {
     const script = document.createElement("script");
-    script.src = "js/cma-ai-core.js?v=20261226-accountmenu1";
+    script.src = "js/cma-ai-core.js?v=20261226-nexareply1";
     script.async = false;
     script.addEventListener("load", function () {
       if (window.CMANexaAI) resolve(true);

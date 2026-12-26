@@ -3232,6 +3232,15 @@
       });
   }
 
+  // Server resume reply ele (app bondho kore kholar pore) open
+  // Nexa thread-ta refresh kore dao.
+  window.addEventListener("cma-nexa-updated", function () {
+    if (!activeConversation?.isAi) return;
+    activeMessages = loadAiMessages();
+    paintMessages(true);
+    updateAiInboxPreview();
+  });
+
   // ---------- Nexa AI thread (local store + /api/nexa-chat) ----------
   let aiRenameChatId = null;
   let aiDeleteChatId = null;
