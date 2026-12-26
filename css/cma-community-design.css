@@ -128,11 +128,10 @@ body.community-active #pageContent {
      thakle right margin box-ke chowra kore na). Tai bleed width: */
   width: calc(100% + 2 * var(--cma-pad));
   min-height: 46px;
-  /* Grid 1fr/auto/1fr: back baame, title sotti majhkhane,
-     search/menu daane — flex space-between-e title baam dike
-     chepe thakto karon dan diker icon jora boro. */
+  /* Grid auto/auto/1fr: back arrow + title ekshathe baame
+     (title tir-er thik pashe), search/menu daane. */
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto auto 1fr;
   align-items: center;
   gap: 10px;
   margin: 0 calc(-1 * var(--cma-pad));
@@ -151,9 +150,9 @@ body.community-active #pageContent {
 .cma-header-title {
   display: flex;
   align-items: center;
-  justify-content: center;
-  justify-self: center;
-  text-align: center;
+  justify-content: flex-start;
+  justify-self: start;
+  text-align: left;
   flex-wrap: nowrap;
   font-size: 19px;
   font-weight: 800;
@@ -168,7 +167,7 @@ body.community-active #pageContent {
 }
 
 /* Menu page-e title shudhu ekta span ("Menu") — margin thakle
-   majhkhan theke ektu shore jeto. */
+   back arrow theke ektu shore jeto. */
 .cma-header-title > .cma-green:only-child {
   margin-left: 0;
 }
