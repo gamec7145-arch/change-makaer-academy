@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Secrets — kokhono commit na
+.env
+.env.*
+!.env.example
+
+# Android / Capacitor build artifacts
+android-app/android/app/build/
+android-app/android/build/
+android-app/android/.gradle/
+*.aab
+
+# NOTE: downloads/change-maker-academy.apk iccha korei ignore kora hoy nai.
+# version.json oi APK-tei point kore, ar site theke app update oi file
+# diyei hoy — tai APK repo-te tracked thaka lagbe.
+# NOTE: android-app/debug.keystore-o ignore kora jay nai, karon file-ta
+# already repo-te tracked (ignore korle tracked file muche na).
+# Eita debug keystore (release signing key na), tobu future-e repo theke
+# soriye newa valo — push diye delete kora jay na bole ekhon flag roilo.
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs / temp
+*.log
+.tmp/
