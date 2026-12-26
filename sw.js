@@ -1,15 +1,16 @@
 /* CMA Service Worker: network-first with timeout, cache fallback.
    Slow/unstable net e-o app khulbe; notun deploy hole auto update hobe. */
-const VERSION = "cma-v34";
+const VERSION = "cma-v35";
 const CACHE = "cma-cache-" + VERSION;
 const CORE = [
-  "./", "index.html", "manifest.webmanifest", "android-app/assets/icon.png", "css/style.css", "css/cma-community-design.css?v=20261226-community1", "css/theme-dark.css?v=8", "js/theme.js", "js/nexa-ai.js", "header-logo-dark.png",
+  "./", "index.html", "manifest.webmanifest", "android-app/assets/icon.png", "css/style.css", "css/cma-community-design.css?v=20261226-community1", "css/theme-dark.css?v=8", "js/theme.js", "js/nexa-ai.js", "header-logo.png", "header-logo-dark.png",
+  "css/index-inline.css?v=20261226-speed1", "css/index-inline-late.css?v=20261226-speed1", "js/index-inline.js?v=20261226-speed1",
   "js/shared.js", "js/home.js", "js/navigation.js", "js/offline-batches.js",
   "js/online-batches.js", "js/exam-preparation.js", "js/study-materials.js",
   "js/supabase-config.js", "js/account.js", "js/app-lock.js", "js/screen-guard.js",
   "js/app-update.js", "js/push.js", "js/push-ask.js", "js/web-push.js", "js/push-broadcast.js", "js/pwa-install.js",
   "js/free-courses.js", "js/class-prep.js", "js/admission.js", "js/teachers.js", "js/guide.js", "js/router.js", "js/cma-video.js", "js/member-links.js", "js/homepage-content.js",
-  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"
 ];
 const NETWORK_TIMEOUT = 8000; // ei somoyer moddhe network na ele cache dekhabe, kintu background e notun ta niye page auto-reload hobe
 
