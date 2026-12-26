@@ -1,6 +1,6 @@
 
 /* ==========================================
-   CHANGE MAKER ACADEMY
+   CMA COMMUNITY
    COMMUNITY FRIENDS SYSTEM
    Friend Requests + Friends List
 ========================================== */
@@ -18,7 +18,6 @@
     const db = Core.db;
 
     let currentUser = null;
-    let searchTimer = null;
 
     const escapeHTML = Core.escapeHTML;
 
@@ -46,7 +45,7 @@
         const { data, error } = await db
             .from("cma_community_profiles")
             .select(
-                "user_id,full_name,avatar_url,short_description"
+                "user_id,full_name,username,avatar_url,short_description"
             )
             .in("user_id", uniqueIds);
 
@@ -69,8 +68,14 @@
             profile?.full_name || "Community Member"
         );
 
+        const username = escapeHTML(profile?.username || "");
+
         const avatar = Core.safeImageURL(
             profile?.avatar_url || ""
+        );
+
+        const initial = escapeHTML(
+            (profile?.full_name || "M").trim().charAt(0).toUpperCase()
         );
 
         return `
@@ -79,16 +84,16 @@
                     ${
                         avatar
                         ? `<img src="${avatar}" alt="">`
-                        : `<div class="cma-friend-avatar">👤</div>`
+                        : `<div class="cma-friend-avatar">${initial}</div>`
                     }
 
                     <div class="cma-friend-info">
                         <strong>${name}</strong>
+                        ${username ? `<span class="cma-friend-username">@${username}</span>` : ""}
+                        ${profile?.short_description ? `
                         <span>
-                            ${escapeHTML(
-                                profile?.short_description || ""
-                            )}
-                        </span>
+                            ${escapeHTML(profile.short_description)}
+                        </span>` : ""}
                     </div>
                 </div>
 
@@ -104,44 +109,39 @@
         return `
         <style>
         .cma-friends-page {
-            padding: 16px;
+            padding: 16px 12px 28px;
             color: var(--cma-text);
         }
 
         .cma-friends-page h2 {
-            margin: 0 0 16px;
+            margin: 2px 4px 14px;
             font-size: 21px;
         }
 
         .cma-friends-section {
-            margin-top: 24px;
+            margin-top: 18px;
         }
 
         .cma-friends-section h3 {
-            font-size: 16px;
-            margin: 0 0 12px;
+            font-size: 15px;
+            margin: 0 4px 10px;
         }
 
-        .cma-friend-search {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 14px;
-        }
-
-        .cma-friend-search input {
-            min-width: 0;
-            flex: 1;
-            padding: 12px;
-            border-radius: 12px;
-            border: 1px solid var(--cma-border);
-            background: var(--cma-deep);
-            color: white;
-            outline: none;
+        .cma-friends-section h3 span {
+            color: var(--cma-muted);
+            font-weight: 600;
         }
 
         .cma-friend-card {
-            padding: 13px 0;
-            border-bottom: 1px solid var(--cma-border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+            border: 1px solid var(--cma-border);
+            border-radius: 14px;
+            background: var(--cma-card);
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
         }
 
         .cma-friend-identity {
@@ -152,12 +152,15 @@
 
         .cma-friend-identity img,
         .cma-friend-avatar {
-            width: 46px;
-            height: 46px;
+            width: 52px;
+            height: 52px;
             flex-shrink: 0;
             border-radius: 50%;
             object-fit: cover;
-            background: var(--cma-panel);
+            background: var(--cma-avatar);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 19px;
         }
 
         .cma-friend-avatar {
@@ -169,35 +172,49 @@
             min-width: 0;
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 2px;
+        }
+
+        .cma-friend-info strong {
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .cma-friend-info .cma-friend-username {
+            color: var(--cma-muted);
+            font-size: 13px;
         }
 
         .cma-friend-info span {
             color: var(--cma-muted);
             font-size: 12px;
+            overflow-wrap: anywhere;
         }
 
         .cma-friend-actions {
             display: flex;
             gap: 8px;
-            margin-top: 10px;
             flex-wrap: wrap;
         }
 
-        .cma-friend-actions button,
-        .cma-friend-search button {
+        .cma-friend-actions button {
             border: 0;
             border-radius: 9px;
-            padding: 9px 13px;
+            padding: 10px 16px;
             background: var(--cma-green);
             color: #FFFFFF;
             font-weight: 700;
+            font-size: 14px;
             cursor: pointer;
         }
 
+        .cma-friend-actions button:active {
+            opacity: 0.85;
+        }
+
         .cma-friend-actions .secondary {
-            background: var(--cma-border);
-            color: white;
+            background: var(--cma-panel);
+            color: var(--cma-text);
         }
 
         .cma-friend-profile {
@@ -207,7 +224,11 @@
         }
 
         .cma-friends-empty {
-            padding: 15px 0;
+            padding: 14px;
+            margin-bottom: 10px;
+            border: 1px solid var(--cma-border);
+            border-radius: 14px;
+            background: var(--cma-card);
             color: var(--cma-muted);
             font-size: 13px;
         }
@@ -263,34 +284,24 @@
                 <div class="cma-friends-page">
                     <h2>Friends</h2>
 
-                    <form class="cma-friend-search"
-                        id="cmaFriendSearchForm">
-
-                        <input
-                            id="cmaFriendSearchInput"
-                            type="search"
-                            placeholder="Search community members..."
-                            autocomplete="off"
-                        >
-
-                        <button type="submit">Search</button>
-                    </form>
-
-                    <div id="cmaFriendSearchResults"></div>
-
                     <section class="cma-friends-section">
-                        <h3>Friend Requests</h3>
-                        <div id="cmaIncomingRequests"></div>
-                    </section>
-
-                    <section class="cma-friends-section">
-                        <h3>Sent Requests</h3>
+                        <h3>Sent Requests <span id="cmaOutgoingCount"></span></h3>
                         <div id="cmaOutgoingRequests"></div>
                     </section>
 
                     <section class="cma-friends-section">
-                        <h3>My Friends</h3>
+                        <h3>Friend Requests <span id="cmaIncomingCount"></span></h3>
+                        <div id="cmaIncomingRequests"></div>
+                    </section>
+
+                    <section class="cma-friends-section">
+                        <h3>My Friends <span id="cmaFriendsCount"></span></h3>
                         <div id="cmaAcceptedFriends"></div>
+                    </section>
+
+                    <section class="cma-friends-section">
+                        <h3>People You May Know <span id="cmaSuggestedCount"></span></h3>
+                        <div id="cmaSuggestedFriends"></div>
                     </section>
                 </div>
             </main>
@@ -343,6 +354,15 @@
             );
 
             const profiles = await loadProfiles(ids);
+
+            const setCount = (id, n) => {
+                const el = root.querySelector("#" + id);
+                if (el) el.textContent = n ? `(${n})` : "";
+            };
+
+            setCount("cmaIncomingCount", incoming.length);
+            setCount("cmaOutgoingCount", outgoing.length);
+            setCount("cmaFriendsCount", friends.length);
 
             incomingBox.innerHTML = incoming.length
                 ? incoming.map(row => {
@@ -408,6 +428,8 @@
                     You have no friends yet.
                    </p>`;
 
+            await loadSuggestions(root, rows);
+
         } catch (error) {
             console.error("Friends loading:", error);
 
@@ -421,106 +443,72 @@
         }
     }
 
-    async function searchMembers(root, query) {
-        const box =
-            root.querySelector("#cmaFriendSearchResults");
+    // People You May Know: real members with no relationship
+    // to you yet (not self, no request either way, not
+    // already friends). Nothing invented — only real rows.
+    async function loadSuggestions(root, rows) {
+        const box = root.querySelector("#cmaSuggestedFriends");
 
-        if (!query || query.length < 2) {
-            box.innerHTML =
-                `<p class="cma-friends-empty">
-                    Enter at least 2 characters.
-                 </p>`;
-            return;
-        }
+        if (!box) return;
 
         box.innerHTML =
-            `<p class="cma-friends-message">Searching...</p>`;
+            `<p class="cma-friends-message">Loading...</p>`;
 
-        const { data, error } = await db
-            .from("cma_community_profiles")
-            .select(
-                "user_id,full_name,avatar_url,short_description"
-            )
-            .ilike("full_name", `%${query}%`)
-            .neq("user_id", currentUser.id)
-            .limit(20);
+        try {
+            const excluded = new Set([currentUser.id]);
 
-        if (error) {
-            console.error(error);
-            box.innerHTML =
-                `<p class="cma-friends-empty">
-                    Search failed. Please try again.
-                 </p>`;
-            return;
-        }
+            (rows || []).forEach(row => {
+                excluded.add(row.requester_id);
+                excluded.add(row.addressee_id);
+            });
 
-        const results = data || [];
+            const { data, error } = await db
+                .from("cma_community_profiles")
+                .select(
+                    "user_id,full_name,username,avatar_url,short_description"
+                )
+                .neq("user_id", currentUser.id)
+                .order("full_name", { ascending: true })
+                .limit(30);
 
-        if (!results.length) {
-            box.innerHTML =
-                `<p class="cma-friends-empty">
-                    No members found.
-                 </p>`;
-            return;
-        }
+            if (error) throw error;
 
-        const relationships =
-            await getRelationships(currentUser.id);
+            const suggestions = (data || [])
+                .filter(p => !excluded.has(p.user_id))
+                .slice(0, 10);
 
-        box.innerHTML = results.map(profile => {
-            const existing = relationships.find(row =>
-                row.requester_id === profile.user_id ||
-                row.addressee_id === profile.user_id
-            );
+            const countEl =
+                root.querySelector("#cmaSuggestedCount");
 
-            let action = "";
+            if (countEl) {
+                countEl.textContent = suggestions.length
+                    ? `(${suggestions.length})`
+                    : "";
+            }
 
-            if (!existing) {
-                action = `
+            box.innerHTML = suggestions.length
+                ? suggestions.map(profile => memberCard(
+                    profile,
+                    profile.user_id,
+                    `
                     <button
                         data-friend-add="${profile.user_id}"
                     >Add Friend</button>
-                `;
-            } else if (existing.status === "accepted") {
-                action = `
-                    <span class="cma-friends-message">
-                        Already Friends
-                    </span>
-                `;
-            } else {
-                action = `
-                    <span class="cma-friends-message">
-                        Request Pending
-                    </span>
-                `;
-            }
-
-            return memberCard(
-                profile,
-                profile.user_id,
-                action
-            );
-        }).join("");
+                    `
+                )).join("")
+                : `<p class="cma-friends-empty">
+                    No new people to suggest right now.
+                   </p>`;
+        } catch (error) {
+            console.error("Friend suggestions:", error);
+            box.innerHTML = "";
+        }
     }
 
     function bindEvents(root) {
         if (root.dataset.cmaFriendsBound === "true") return;
 
         root.dataset.cmaFriendsBound = "true";
-
-        root.addEventListener("submit", async event => {
-            if (event.target.id !== "cmaFriendSearchForm") {
-                return;
-            }
-
-            event.preventDefault();
-
-            const query = root.querySelector(
-                "#cmaFriendSearchInput"
-            ).value.trim();
-
-            await searchMembers(root, query);
-        });
 
         root.addEventListener("click", async event => {
             const button = event.target.closest("button");
@@ -563,12 +551,6 @@
                 } else {
                     notice("Friend request sent.", "success");
                     await refresh(root);
-
-                    const query = root.querySelector(
-                        "#cmaFriendSearchInput"
-                    ).value.trim();
-
-                    await searchMembers(root, query);
                 }
 
                 button.disabled = false;

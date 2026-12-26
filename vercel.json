@@ -44,6 +44,9 @@
   "functions": {
     "api/nexa.js": {
       "maxDuration": 30
+    },
+    "api/nexa-chat.js": {
+      "maxDuration": 60
     }
   }
 }

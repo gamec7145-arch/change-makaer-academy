@@ -1,6 +1,6 @@
 
 /* =========================================
-   CHANGE MAKER ACADEMY
+   CMA COMMUNITY
    COMMUNITY CORE
    Shared utilities and session management
    SESSION RACE CONDITION FIX
@@ -25,7 +25,7 @@
   // stylesheet inject korle browser fresh CSS fetch kore.
   // *** design.css bodlale DESIGN_CSS_VERSION-tao barao. ***
   (function ensureFreshDesignCSS() {
-    var DESIGN_CSS_VERSION = "5";
+    var DESIGN_CSS_VERSION = "24";
     try {
       var links = document.querySelectorAll(
         'link[href*="cma-community-design.css"]'
@@ -494,7 +494,7 @@
     if (currentUser) return true;
 
     showNotice(
-      "Please log in from the Account page to continue.",
+      "Please log in to CMA Community to continue.",
       "error"
     );
 
@@ -970,7 +970,7 @@
 
         }).catch(function (error) {
           console.error(
-            "CMA Auth Profile Sync Error:",
+            "CMA Community Auth Profile Sync Error:",
             error
           );
         });

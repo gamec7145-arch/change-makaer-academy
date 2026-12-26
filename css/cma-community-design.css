@@ -16,7 +16,7 @@
   --cma-accl: #EF4A52;
   --cma-acc-rgb: 217, 58, 74;
   --cma-mint: #C92A44;
-  --cma-red: #C92A44;
+  --cma-red: #D93A4A;
   --cma-presence-off: #9AA3AD;
   --cma-text: #1C2236;
   --cma-white: #1C2236;
@@ -184,8 +184,9 @@ body.community-active #pageContent {
   stroke-linejoin: round;
 }
 
-/* Community theke main page-e ferar back arrow: shudhu ekta tan,
-   kono box / background / border nai — akdom minimal. */
+/* Community theke main page-e ferar back arrow: 40px tap area,
+   22px tir, Reels-e kalo gol background (video-r upore porar
+   jonno) — Reels override-e dekhun. */
 .cma-back-arrow {
   width: 40px;
   height: 40px;
@@ -195,10 +196,10 @@ body.community-active #pageContent {
   align-items: center;
   justify-content: center;
   margin-left: -8px;
-  /* Title jeno tir-er gaye lege thake, majhe kuno space na:
-     box-er vetor tir-er pore khali jayga (~17px) + header gap (10px)
-     — duita-i tule dewa holo. Tap area 40px-i thakbe. */
-  margin-right: -27px;
+  /* AGE CHILO margin-right: -27px — title-ke 27px bame tene
+     22px tir-er upore boshato, tai "Reels" hoye jeto "eels".
+     Ekhon flex gap (10px)-i title-er age thik space dey. */
+  margin-right: 0;
   color: var(--cma-text);
   text-decoration: none;
   cursor: pointer;
@@ -2666,12 +2667,17 @@ button.cma-comment-input:active {
   overflow: visible;
 }
 
+/* Cover full-bleed: profile #pageContent-e render hoy (puro
+   viewport), tai width:100% + margin:0 — dan dike -14px
+   margin dile 14px faka porto (user screenshot-e mapa).
+   Injected profile styles-er sathe milano, jate cascade
+   order bodleo eki result ashe. */
 .cma-profile-cover {
   position: relative;
   width: 100%;
   height: 200px;
-  margin-bottom: 0;
-  border-radius: 20px;
+  margin: 0 0 55px;
+  border-radius: 0;
   overflow: visible;
   isolation: isolate;
   background: linear-gradient(135deg, var(--cma-panel), var(--cma-deep), var(--cma-green));
@@ -2686,7 +2692,7 @@ button.cma-comment-input:active {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  border-radius: 16px;
+  border-radius: 0;
   pointer-events: none;
 }
 
@@ -2747,8 +2753,9 @@ html body.community-active {
 
 /* ==================================================
    REELS — vertical full-screen video (9:16),
-   ekta kore scroll-snap-e. Sound toggle, caption +
-   @username overlay, dan dike action rail.
+   ekta kore scroll-snap-e. Caption + @username
+   overlay, dan dike action rail (Instagram-er moto:
+   kono title bar nai, shudhu vasman back chevron).
    ================================================== */
 
 .cma-reels-page {
@@ -2815,28 +2822,30 @@ body.cma-reels-open #innerPage {
   box-shadow: none;
 }
 
-/* Facebook-er "Reels" title — boro, mota, shada. */
+/* "Reels" title — boro, mota, shada. Header-er 40px button /
+   22px tir-er sathe miliye 24px theke 22px — ager cheye ektu
+   kom jore, title-ta header-e boshe thake. */
 .cma-reels-page .cma-reels-title {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: 0.2px;
   color: #fff;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
-.cma-reels-page .cma-header .cma-back-arrow {
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
-}
-
+/* Facebook Reels-er moto: Reels-e kono vasman back chevron
+   nai — upore nav bar-i navigation. Back-arrow-er CSS
+   ekhane ar dorkar nai. */
 .cma-reels-page .cma-navigation {
   position: relative;
   z-index: 10;
   width: 100%;
   margin: 0;
-  /* Header-er motoi: gradient soriye puro transparent — upore
-     kono dhushor band thakbe na, video-i dekhabe. */
-  background: transparent;
-  border-bottom: none;
+  /* Facebook-er dark nav bar: solid kalo, halka border —
+     video-r upore vashe, icon shada. Transparent na, karon
+     design-e nav bar-ta alada band hishebe dekha jay. */
+  background: rgba(0, 0, 0, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: none;
 }
 
@@ -2853,15 +2862,33 @@ body.cma-reels-open #innerPage {
 }
 
 .cma-reels-page .cma-navigation .cma-nav-item.active {
-  color: #fff;
-  border-bottom-color: #fff;
+  /* Active Reels: CMA Community brand purple (Facebook-er niler
+     bodle — app-e --cma-red-i brand rong #D93A4A). */
+  color: var(--cma-red);
+  border-bottom-color: var(--cma-red);
   box-shadow: none;
 }
 
-/* Header + nav (~103px) video-r upore vashe, tai sound button-ta
-   oder niche namate hobe — naile header-er pichone lukabe. */
+/* Header (~46px) video-r upore vashe, tai sound button-ta or
+   thik niche — top 76px: header-er gaye lege thakbe, majh
+   khaner faka kalo jaygay eka vasbe na. Age top chilo 112px —
+   button-ta header theke ~70px niche, faka jaygay eka pore
+   thakto. Base .cma-video-sound-e bottom:10px ache — duita
+   eksathe thakle over-constrained hoy, tai bottom:auto. */
 .cma-reels-page .cma-reel-sound {
-  top: 112px;
+  top: 76px;
+  bottom: auto;
+  /* Mute toggle — chhoto + halka, chokhe beshi porbe na.
+     32px theke 28px, glyph 18px theke 16px. */
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.cma-reels-page .cma-reel-sound svg {
+  width: 16px;
+  height: 16px;
 }
 
 .cma-reels {
@@ -2936,13 +2963,40 @@ body.cma-reels-open #innerPage {
   height: 34px;
 }
 
+/* Facebook: double-tap-e majhkhane boro shada thumbs-up burst —
+   khanik boro hoye fade hoye jay. */
+.cma-reel-like-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  z-index: 5;
+  width: 96px;
+  height: 96px;
+  color: #fff;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.5));
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.cma-reel-like-burst.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.cma-reel-like-burst svg {
+  width: 96px;
+  height: 96px;
+}
+
 .cma-reel-overlay {
   position: absolute;
   left: 0;
-  right: 64px;
+  right: 0;
   bottom: 0;
   z-index: 2;
-  padding: 12px 14px 18px;
+  padding: 10px 14px 14px;
   background: linear-gradient(
     to top,
     rgba(0, 0, 0, 0.65),
@@ -2955,7 +3009,7 @@ body.cma-reels-open #innerPage {
 .cma-reel-author {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   pointer-events: auto;
 }
 
@@ -2991,13 +3045,64 @@ body.cma-reels-open #innerPage {
   font-size: 13px;
 }
 
+/* Facebook Reels: naam-er pashe globe (public) + Follow pill. */
+.cma-reel-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cma-reel-globe {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.cma-reel-globe svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-reel-follow {
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: transparent;
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.cma-reel-follow:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
 .cma-reel-time {
   color: rgba(255, 255, 255, 0.7);
   font-size: 12px;
 }
 
 .cma-reel-caption {
-  margin: 10px 0 0;
+  display: block;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  margin: 8px 0 0;
+  /* Dan-niche "..." button (32px) — caption jeno or niche
+     na jay, dan dike jayga chhere dao. */
+  padding-right: 44px;
   font-size: 14px;
   line-height: 1.45;
   color: #fff;
@@ -3007,13 +3112,13 @@ body.cma-reels-open #innerPage {
 
 .cma-reel-actions {
   position: absolute;
-  right: 8px;
+  right: 10px;
   bottom: 90px;
   z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
 }
 
 .cma-reel-action {
@@ -3023,7 +3128,9 @@ body.cma-reels-open #innerPage {
   gap: 3px;
   border: 0;
   background: none;
-  padding: 0;
+  /* Gol background nai (Facebook-er moto khali icon), tobu tap
+     korar jayga boro thakbe — padding-e tap target. */
+  padding: 6px 8px;
   cursor: pointer;
   color: #fff;
   font-size: 12px;
@@ -3033,13 +3140,20 @@ body.cma-reels-open #innerPage {
 
 .cma-reel-action .cma-like-emoji,
 .cma-reel-action .cma-action-emoji {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
+  /* Facebook Reels-er moto: khali icon, kono gol background na.
+     Icon 24px + mota stroke — alo video-teo pora jay drop-shadow-e.
+     Age 28px chilo — beshi boro lagto, tai chhoto kora holo. */
+  width: 24px;
+  height: 24px;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Long-press-e emoji reaction (❤️😂) pick korle setao boro
+     dekhabe — SVG-te font-size-er kono provab pore na. */
+  font-size: 22px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
 }
 
 .cma-reel-action .cma-like-emoji svg,
@@ -3048,26 +3162,111 @@ body.cma-reels-open #innerPage {
   height: 24px;
   fill: none;
   stroke: #fff;
-  stroke-width: 1.8;
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .cma-reel-action.cma-liked .cma-like-emoji {
-  background: var(--cma-red);
+  background: transparent;
 }
 
 .cma-reel-action.cma-liked .cma-like-emoji svg {
-  fill: #fff;
-  stroke: #fff;
+  fill: var(--cma-red);
+  stroke: var(--cma-red);
 }
 
 .cma-reel-count {
   min-height: 14px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   color: #fff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* "..." (more) button: caption-er dan-niche, gol kalo. */
+.cma-reel-more {
+  position: absolute;
+  right: 12px;
+  bottom: 58px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cma-reel-more svg {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
+}
+
+/* "..." menu: chhoto shada popup — Share / Copy link.
+   Save / Report app-e nai, tai menu-teo nei (fake button na). */
+.cma-reel-more-menu {
+  position: absolute;
+  right: 12px;
+  bottom: 96px;
+  z-index: 6;
+  min-width: 140px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  padding: 4px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+
+.cma-reel-more-menu.open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.cma-reel-more-menu button {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111;
+  text-align: left;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cma-reel-more-menu button:active {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Video progress bar: slide-er ekdom nicher kinaray thin bar,
+   video-r currentTime/duration theke JS-e bhorbe. */
+.cma-reel-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+
+.cma-reel-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #fff;
 }
 
 /* Composer-er video preview (photo preview-er motoi). */
@@ -3085,4 +3284,2186 @@ body.cma-reels-open #innerPage {
   color: var(--cma-red);
   font-size: 13px;
   font-weight: 600;
+}
+
+/* =========================================
+   CMA COMMUNITY — AI conversation bits
+   (Community-only build: pinned Nexa AI row)
+========================================= */
+.cma-msg-ai-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #D93A4A;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.5;
+  vertical-align: 2px;
+}
+html[data-theme="dark"] .cma-msg-ai-badge {
+  background: #F0566B;
+  color: #1E1033;
+}
+
+/* =========================================
+   CMA COMMUNITY MENU PAGE (hamburger menu)
+   Header redesign 2026-12-07.
+   Shob color --cma-* variable diye — dark mode safe.
+========================================= */
+
+.cma-menu {
+  padding: 12px 12px 32px;
+}
+
+.cma-menu-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 6px 2px;
+  margin: 0 0 4px;
+  color: var(--cma-green);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Profile card (menu home top) */
+
+.cma-menu-profile {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 16px;
+  padding: 14px;
+  margin: 4px 0 12px;
+}
+
+.cma-menu-profile-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.cma-menu-profile-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--cma-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-menu-profile-sub {
+  font-size: 13px;
+  color: var(--cma-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-menu-profile-link {
+  display: inline-block;
+  margin-top: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cma-green);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Tiles grid */
+
+.cma-menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.cma-menu-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  color: var(--cma-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cma-menu-tile:active {
+  opacity: 0.85;
+}
+
+.cma-menu-tile-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--cma-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cma-green);
+}
+
+.cma-menu-tile-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-menu-tile-label {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Sections, rows, cards */
+
+.cma-menu-section {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cma-text);
+  margin: 18px 0 10px;
+}
+
+.cma-menu-empty {
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  padding: 20px 16px;
+  margin: 12px 0;
+  text-align: center;
+  color: var(--cma-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cma-menu-empty p {
+  margin: 0;
+}
+
+.cma-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  color: var(--cma-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.cma-menu-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cma-menu-row-title {
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-menu-row-sub {
+  font-size: 13px;
+  color: var(--cma-muted);
+}
+
+.cma-menu-row-side {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cma-green);
+}
+
+.cma-menu-card {
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+
+.cma-menu-card-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cma-text);
+}
+
+.cma-menu-card-text {
+  font-size: 14px;
+  color: var(--cma-text);
+  line-height: 1.5;
+  margin-top: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cma-menu-card-meta {
+  font-size: 12px;
+  color: var(--cma-muted);
+  margin-top: 8px;
+}
+
+.cma-menu-price {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cma-green);
+  margin-top: 4px;
+}
+
+.cma-menu-status {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: capitalize;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-top: 6px;
+  background: var(--cma-soft);
+  color: var(--cma-muted);
+}
+
+.cma-menu-status--approved {
+  background: var(--cma-soft);
+  color: var(--cma-green);
+}
+
+.cma-menu-status--rejected {
+  background: var(--cma-soft);
+  color: #dc2626;
+}
+
+/* Avatars, posts */
+
+.cma-menu-avatar {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cma-avatar);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cma-menu-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cma-menu-avatar--initial {
+  color: var(--cma-on-avatar);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.cma-menu-post {
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.cma-menu-post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cma-menu-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cma-text);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cma-menu-person .cma-menu-avatar {
+  width: 38px;
+  height: 38px;
+}
+
+.cma-menu-person .cma-menu-avatar--initial {
+  font-size: 16px;
+}
+
+.cma-menu-person-name {
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-menu-date {
+  flex: none;
+  font-size: 12px;
+  color: var(--cma-muted);
+}
+
+.cma-menu-badge {
+  font-size: 13px;
+  color: var(--cma-muted);
+  margin-top: 8px;
+}
+
+.cma-menu-post-text {
+  font-size: 14px;
+  color: var(--cma-text);
+  line-height: 1.5;
+  margin: 10px 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cma-menu-thumb {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 0;
+  background: var(--cma-soft);
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.cma-menu-thumb img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+}
+
+/* Forms */
+
+.cma-menu-form {
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 6px;
+}
+
+.cma-menu-form .cma-menu-section {
+  margin-top: 0;
+}
+
+.cma-menu-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  padding: 11px 12px;
+  background: var(--cma-soft);
+  border: 1px solid var(--cma-border);
+  border-radius: 12px;
+  color: var(--cma-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.cma-menu-input::placeholder {
+  color: var(--cma-muted);
+}
+
+.cma-menu-file-label {
+  display: block;
+  font-size: 13px;
+  color: var(--cma-muted);
+  margin-bottom: 10px;
+}
+
+.cma-menu-file-label input {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  color: var(--cma-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.cma-menu-button {
+  display: inline-block;
+  padding: 11px 18px;
+  background: var(--cma-red);
+  color: var(--cma-on-accent);
+  border: none;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cma-menu-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cma-menu-note {
+  font-size: 13px;
+  color: var(--cma-muted);
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+/* Help page */
+
+.cma-menu-help h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cma-text);
+  margin: 14px 0 6px;
+}
+
+.cma-menu-help p {
+  font-size: 14px;
+  color: var(--cma-text);
+  line-height: 1.6;
+  margin: 0 0 8px;
+}
+
+/* Composer avatar tap-able */
+
+.cma-composer-avatar {
+  cursor: pointer;
+}
+
+.cma-composer-avatar:focus-visible {
+  outline: 2px solid var(--cma-green);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   LANGUAGE CHOOSER SHEET (cma-lang.js)
+========================================= */
+
+.cma-lang-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, .5);
+}
+
+.cma-lang-sheet-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--cma-card);
+  border-radius: 18px 18px 0 0;
+  padding: 8px 14px 22px;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, .2);
+}
+
+.cma-lang-sheet-title {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cma-text);
+  padding: 12px 0 8px;
+}
+
+.cma-lang-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 12px;
+  margin-top: 8px;
+  background: var(--cma-soft);
+  border: 1px solid var(--cma-border);
+  border-radius: 12px;
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-lang-option[aria-checked="true"] {
+  border-color: var(--cma-green);
+}
+
+.cma-lang-close {
+  background: transparent;
+}
+
+/* =========================================
+   PWA INSTALL FLOAT BAR + SHEET (2026-12-08)
+   Prottek visit-e Install dekhabe — Chrome-er
+   address-bar icon Chrome-er iccha moto ashe.
+   Bar-ta TRANSIENT floating bar: viewport-er
+   niche slide-up hoye ashe, 8s pore nijei
+   chole jay (X chaple tokhoni jay). Feed-er
+   layout-er ongsho NA — body-te overlay.
+   Installed (standalone) hole bar/tile
+   JS thekei render hoy na.
+========================================= */
+
+.cma-install-float {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  min-width: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 12px;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  background: var(--cma-card);
+  border: 0;
+  border-top: 1px solid var(--cma-border);
+  border-radius: 0;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+  transform: translateY(110%);
+  transition: transform 0.35s ease;
+}
+
+.cma-install-float--visible {
+  transform: translateY(0);
+}
+
+.cma-install-float-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: var(--cma-soft);
+}
+
+.cma-install-float-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--cma-text);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cma-install-float-btn {
+  flex: none;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cma-green);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cma-install-float-btn:active {
+  opacity: 0.85;
+}
+
+.cma-install-float-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cma-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Manual install steps sheet (prompt na thakle) */
+
+.cma-install-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483001;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  animation: cmaInstallIn 0.18s ease both;
+}
+
+.cma-install-sheet-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--cma-card);
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  color: var(--cma-text);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.cma-install-sheet-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cma-soft);
+  color: var(--cma-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cma-install-sheet-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  object-fit: cover;
+  background: var(--cma-soft);
+}
+
+.cma-install-sheet-title {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.cma-install-sheet-sub {
+  margin: 6px 0 0;
+  color: var(--cma-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.cma-install-steps {
+  margin: 14px 0 0;
+  padding: 0 0 0 20px;
+  color: var(--cma-text);
+  font-size: 14.5px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.cma-install-steps li {
+  margin-top: 6px;
+}
+
+.cma-install-sheet-ok {
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cma-green);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cma-install-sheet-ok:active {
+  opacity: 0.85;
+}
+
+@keyframes cmaInstallIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ==================================================
+   SOUNDS — "USE THIS SOUND"
+   ================================================== */
+
+/* Reel-er audio disc: rail-er ekdom niche, "..." button-er
+   corner-e (YouTube-er moto). Prottek audio-r nijer cover:
+   reel sound hole video-r frame, library hole music note.
+   Sound cholle disc-ta ghurbe. */
+/* Hide reaction: reel-er Like number + feed card-er summary lukabe. */
+.cma-reel-hide-reactions [data-cma-reel-like-count] { display: none; }
+.cma-hide-reactions .cma-react-summary { display: none !important; }
+
+.cma-reel-sound-disc {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  overflow: hidden;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
+}
+
+.cma-reel-sound-disc .cma-disc-cover,
+.cma-reel-sound-disc .cma-disc-note {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cma-reel-sound-disc .cma-disc-cover video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cma-reel-sound-disc .cma-disc-note svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-reel-sound-disc.playing {
+  animation: cma-disc-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes cma-disc-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); }
+  50% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.15); }
+}
+
+.cma-reel-sound-disc.playing .cma-disc-note {
+  background: var(--cma-red, #c92a44);
+}
+
+@keyframes cma-disc-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Reel-er mute button: slide-er upor-dan konay. */
+.cma-reel-mute {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.cma-reel-mute svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cma-reel-mute .cma-mute-ico-on { display: none; }
+.cma-reel-mute.on .cma-mute-ico-on { display: block; }
+.cma-reel-mute.on .cma-mute-ico-off { display: none; }
+
+/* Reel-er "♪ title" line: caption-er niche, shada. */
+.cma-reel-sound-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-right: 44px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  pointer-events: auto;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.cma-reel-sound-line .cma-reel-sound-ico {
+  flex-shrink: 0;
+  display: inline-flex;
+}
+
+.cma-reel-sound-line .cma-reel-sound-ico svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-reel-sound-line .cma-reel-sound-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Composer-e bechhe neya sound-er chip. */
+.cma-create-sound-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 6px 8px 6px 10px;
+  border-radius: 999px;
+  background: var(--cma-card, #f0f2f5);
+  color: var(--cma-text, #1c1e21);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cma-create-sound-ico {
+  display: inline-flex;
+  color: var(--cma-purple, #D93A4A);
+}
+
+.cma-create-sound-ico svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-sound-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-create-sound-x {
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  padding: 2px;
+  cursor: pointer;
+  color: inherit;
+  display: inline-flex;
+}
+
+.cma-create-sound-x svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Sound picker (composer subsheet). */
+.cma-sound-picker .cma-sound-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px 0;
+}
+
+.cma-sound-tab {
+  border: 0;
+  background: var(--cma-card, #f0f2f5);
+  color: var(--cma-text, #1c1e21);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-sound-tab.on {
+  background: var(--cma-purple, #D93A4A);
+  color: #fff;
+}
+
+.cma-sound-list {
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.cma-sound-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--cma-border, #e4e6eb);
+}
+
+.cma-sound-preview {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cma-purple, #D93A4A);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cma-sound-preview svg {
+  width: 17px;
+  height: 17px;
+}
+
+.cma-sound-info {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--cma-text, #1c1e21);
+  font: inherit;
+}
+
+.cma-sound-row-title {
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-sound-row-sub {
+  font-size: 12px;
+  color: var(--cma-muted, #65676b);
+}
+
+.cma-sound-use {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cma-card, #f0f2f5);
+  color: var(--cma-text, #1c1e21);
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-sound-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--cma-border, #e4e6eb);
+}
+
+.cma-sound-upload[hidden] {
+  display: none;
+}
+
+.cma-sound-upload input[type="text"] {
+  border: 1px solid var(--cma-border, #e4e6eb);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14px;
+  background: var(--cma-bg, #fff);
+  color: var(--cma-text, #1c1e21);
+}
+
+.cma-sound-file-btn {
+  border: 1px dashed var(--cma-border, #ccd0d5);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  color: var(--cma-text, #1c1e21);
+}
+
+.cma-sound-file-name {
+  font-size: 12px;
+  color: var(--cma-muted, #65676b);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-sound-upload-btn {
+  border: 0;
+  border-radius: 999px;
+  background: var(--cma-purple, #D93A4A);
+  color: #fff;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-sound-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+}
+
+/* Sound page. */
+.cma-sound-page {
+  padding-bottom: 24px;
+}
+
+.cma-sound-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.cma-sound-back {
+  border: 0;
+  background: none;
+  padding: 6px;
+  cursor: pointer;
+  color: var(--cma-text, #1c1e21);
+  display: inline-flex;
+}
+
+.cma-sound-back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.cma-sound-head-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--cma-text, #1c1e21);
+}
+
+.cma-sound-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+}
+
+.cma-sound-disc-big {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #D93A4A, #c92a44);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  animation: cma-disc-spin 6s linear infinite;
+}
+
+.cma-sound-disc-big svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-sound-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cma-sound-title {
+  font-size: 17px;
+  color: var(--cma-text, #1c1e21);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-sound-author,
+.cma-sound-uses {
+  font-size: 13px;
+  color: var(--cma-muted, #65676b);
+}
+
+.cma-sound-use-btn {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 6px 16px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cma-red, #c92a44);
+  color: #fff;
+  padding: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cma-sound-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.cma-sound-grid-item {
+  border: 0;
+  padding: 0;
+  background: #000;
+  aspect-ratio: 9 / 16;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.cma-sound-grid-item video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ===== YouTube-style Sound page ===== */
+.cma-sound-cover {
+  flex-shrink: 0;
+  width: 112px;
+  height: 112px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #111;
+  display: grid;
+  place-items: center;
+}
+
+.cma-sound-cover-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cma-sound-cover .cma-sound-disc-big {
+  width: 112px;
+  height: 112px;
+  border-radius: 0;
+}
+
+.cma-sound-actions {
+  display: flex;
+  gap: 10px;
+  padding: 4px 16px 12px;
+}
+
+.cma-sound-act-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--cma-border, #ccd0d5);
+  background: var(--cma-card, #fff);
+  color: var(--cma-text, #1c1e21);
+  border-radius: 999px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-sound-act-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cma-sound-act-btn.saved {
+  color: var(--cma-red, #c92a44);
+  border-color: var(--cma-red, #c92a44);
+}
+
+.cma-sound-section-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cma-text, #1c1e21);
+  padding: 14px 16px 8px;
+  margin: 0;
+}
+
+.cma-sound-explore-list {
+  padding: 0 8px;
+}
+
+.cma-sound-explore-list .cma-sound-row {
+  border-bottom: 0;
+}
+
+.cma-sound-row-cover {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #111;
+  display: grid;
+  place-items: center;
+}
+
+.cma-sound-row-cover video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cma-sound-row-disc {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #D93A4A, #c92a44);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.cma-sound-row-disc svg {
+  width: 24px;
+  height: 24px;
+}
+
+.cma-sound-row-use {
+  flex-shrink: 0;
+  border: 0;
+  background: none;
+  color: var(--cma-text, #1c1e21);
+  padding: 8px;
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.cma-sound-row-use svg {
+  width: 22px;
+  height: 22px;
+}
+
+.cma-sound-use-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--cma-bg, #f0f2f5);
+}
+
+.cma-sound-use-bar .cma-sound-use-btn {
+  width: 100%;
+  margin: 0;
+}
+
+/* ===== Audio Library (full-screen, Facebook/YouTube-style) ===== */
+.cma-audio-library-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10003;
+  background: var(--cma-bg, #f0f2f5);
+  overflow-y: auto;
+}
+
+.cma-audio-library {
+  min-height: 100%;
+  padding-bottom: 24px;
+}
+
+.cma-audio-lib-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 4px;
+  position: sticky;
+  top: 0;
+  background: var(--cma-bg, #f0f2f5);
+  z-index: 2;
+}
+
+.cma-audio-lib-close {
+  border: 0;
+  background: none;
+  padding: 6px;
+  cursor: pointer;
+  color: var(--cma-text, #1c1e21);
+  display: inline-flex;
+}
+
+.cma-audio-lib-close svg {
+  width: 22px;
+  height: 22px;
+}
+
+.cma-audio-lib-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--cma-text, #1c1e21);
+}
+
+.cma-audio-lib-spacer {
+  flex: 1;
+}
+
+.cma-audio-lib-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 16px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: var(--cma-card, #fff);
+  border: 1px solid var(--cma-border, #ccd0d5);
+  color: var(--cma-muted, #65676b);
+}
+
+.cma-audio-lib-search svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.cma-audio-lib-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: var(--cma-text, #1c1e21);
+}
+
+.cma-audio-lib-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 4px 16px 12px;
+}
+
+.cma-audio-lib-tab {
+  border: 1px solid var(--cma-border, #ccd0d5);
+  background: var(--cma-card, #fff);
+  color: var(--cma-text, #1c1e21);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-audio-lib-tab.on {
+  background: var(--cma-text, #1c1e21);
+  border-color: var(--cma-text, #1c1e21);
+  color: var(--cma-card, #fff);
+}
+
+.cma-audio-lib-upload {
+  margin: 0 16px 12px;
+}
+
+.cma-audio-lib-list {
+  padding: 0 8px;
+}
+
+.cma-audio-lib-list .cma-sound-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 1px solid var(--cma-border, #e4e6eb);
+}
+
+.cma-audio-lib-list .cma-sound-preview {
+  flex-shrink: 0;
+}
+
+/* ===== Video upload flow (YouTube Shorts-style) ===== */
+.cma-video-flow-top {
+  padding: 10px 16px 4px;
+}
+
+.cma-video-add-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cma-surface, #e4e6eb);
+  color: var(--cma-text, #1c1e21);
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-video-add-sound-ico {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.cma-video-add-sound-ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+#cmaVideoAddSoundLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-video-flow-preview {
+  padding: 8px 16px 0;
+}
+
+.cma-video-flow-preview #cmaSelectedVideo video {
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  background: #000;
+  border-radius: 12px;
+  display: block;
+}
+
+.cma-video-flow-actions {
+  padding: 14px 16px 8px;
+}
+
+.cma-video-next {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cma-red, #c92a44);
+  color: #fff;
+  padding: 13px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Video flow-e options grid lukano thakbe (photo/text
+   composer-er moto na — video-r alada flow). */
+.cma-create-video-flow .cma-create-options {
+  display: none;
+}
+
+.cma-create-video-pick .cma-create-body {
+  display: none;
+}
+
+.cma-create-video-details #cmaVideoFlowPreview,
+.cma-create-video-details .cma-video-flow-actions {
+  display: none;
+}
+
+.cma-create-video-details .cma-create-media video {
+  max-height: 96px;
+  border-radius: 12px;
+}
+
+/* ==================================================
+   YOUTUBE-STYLE VIDEO FLOW — Camera -> Edit -> Add details
+   Design ek-i; colour theme-er variable diye bodlay.
+   ================================================== */
+
+.cma-yt-flow {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--cma-bg);
+  color: var(--cma-text);
+}
+/* hidden attribute: kono display rule-e jeno override na kore
+   (nocam text / countdown "3" / 0:00 / pause icon shob shomoy
+   dekha jachhilo — ei rule chara lukay na). */
+.cma-yt-flow [hidden] { display: none !important; }
+.cma-yt-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--cma-bg);
+  color: var(--cma-text);
+  overflow: hidden;
+}
+.cma-yt-screen svg { width: 22px; height: 22px; }
+.cma-yt-screen button { font-family: inherit; }
+
+/* Top bar: X | Add sound pill | icon (camera + edit screen-e) */
+.cma-yt-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 12px 8px;
+}
+.cma-yt-icon-btn {
+  width: 40px; height: 40px;
+  border: 0; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  display: grid; place-items: center;
+  cursor: pointer; flex: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+}
+.cma-yt-icon-btn svg { width: 22px; height: 22px; }
+.cma-yt-sound-pill {
+  display: flex; align-items: center; gap: 8px;
+  max-width: 62%;
+  border: 0; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  padding: 9px 16px;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+}
+.cma-yt-sound-pill .cma-yt-sound-ico { display: flex; }
+.cma-yt-sound-pill .cma-yt-sound-ico svg { width: 18px; height: 18px; }
+.cma-yt-sound-label {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cma-yt-spark { background: var(--cma-red); }
+
+/* "Try this sound" suggestion bar */
+.cma-yt-try {
+  position: absolute;
+  top: 64px; left: 12px;
+  z-index: 5;
+  display: flex; align-items: center; gap: 10px;
+  max-width: calc(100% - 24px);
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 12px;
+  padding: 8px 10px;
+  color: #fff;
+}
+.cma-yt-try-cover {
+  width: 34px; height: 34px; flex: none;
+  border-radius: 8px;
+  background: var(--cma-red);
+  display: grid; place-items: center;
+  font-size: 18px;
+}
+.cma-yt-try-text {
+  border: 0; background: none; color: #fff;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 0; cursor: pointer; text-align: left;
+  min-width: 0;
+}
+.cma-yt-try-text b { font-size: 14px; }
+.cma-yt-try-text span {
+  font-size: 12px; opacity: 0.85;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 52vw;
+}
+.cma-yt-try-x {
+  border: 0; background: none; color: #fff;
+  width: 28px; height: 28px; display: grid; place-items: center;
+  cursor: pointer; flex: none; padding: 0;
+}
+.cma-yt-try-x svg { width: 16px; height: 16px; }
+
+/* Right rail (camera + edit) */
+.cma-yt-rail {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  padding: 16px 8px;
+}
+.cma-yt-rail.collapsed .cma-yt-rail-btn:not(.cma-yt-rail-chev) { display: none; }
+.cma-yt-rail-btn {
+  border: 0; background: none; color: #fff;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 600;
+  cursor: pointer; padding: 2px 4px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+}
+.cma-yt-rail-btn svg { width: 24px; height: 24px; }
+.cma-yt-rail-big { font-size: 15px; font-weight: 800; }
+.cma-yt-rail-aa { font-size: 21px; font-weight: 800; line-height: 1; }
+
+/* ---- Camera screen ---- */
+.cma-yt-cam-view {
+  position: absolute; inset: 0;
+  background: #000;
+}
+.cma-yt-cam-view video {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+}
+.cma-yt-cam-nocam {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 24px; text-align: center;
+  color: #fff;
+}
+.cma-yt-cam-nocam p { margin: 0; font-size: 16px; font-weight: 700; }
+.cma-yt-cam-nocam-sub { font-size: 13px !important; font-weight: 400 !important; opacity: 0.8; }
+.cma-yt-cam-count {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: 90px; font-weight: 800; color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+.cma-yt-cam-rec {
+  position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
+  z-index: 5;
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff; border-radius: 999px;
+  padding: 6px 12px; font-size: 13px; font-weight: 700;
+}
+.cma-yt-cam-rec-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: #ff3b30;
+  animation: cma-yt-rec-blink 1s steps(2) infinite;
+}
+@keyframes cma-yt-rec-blink { 50% { opacity: 0.15; } }
+.cma-yt-cam-progress {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 3px; background: rgba(255, 255, 255, 0.25);
+  z-index: 5;
+}
+.cma-yt-cam-progress i {
+  display: block; height: 100%; width: 0;
+  background: var(--cma-red);
+}
+.cma-yt-cam-bottom {
+  position: absolute;
+  left: 0; right: 0; bottom: 64px;
+  z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 18px;
+}
+.cma-yt-add {
+  position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  border: 0; background: none; color: #fff;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6));
+}
+.cma-yt-add svg { width: 30px; height: 30px; }
+.cma-yt-record {
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35);
+  flex: none;
+}
+.cma-yt-record.rec {
+  background: #ff3b30;
+  border-color: #ff3b30;
+  box-shadow: 0 0 0 4px rgba(255, 59, 48, 0.4);
+}
+.cma-yt-fchips {
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
+}
+.cma-yt-fchip {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff; border-radius: 999px;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 9px; cursor: pointer;
+}
+.cma-yt-fchip.on { background: var(--cma-red); border-color: var(--cma-red); }
+.cma-yt-tabs {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 5;
+  display: flex; justify-content: center; gap: 26px;
+  padding: 14px 12px 18px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+}
+.cma-yt-tabs button {
+  border: 0; background: none; color: rgba(255, 255, 255, 0.75);
+  font-size: 15px; font-weight: 600; cursor: pointer; padding: 4px 2px;
+}
+.cma-yt-tabs button.on {
+  color: #fff; font-weight: 800;
+  border-bottom: 2px solid #fff;
+}
+.cma-yt-draft-chip {
+  position: absolute;
+  left: 50%; bottom: 118px; transform: translateX(-50%);
+  z-index: 6;
+  border: 0; border-radius: 999px;
+  background: var(--cma-red); color: #fff;
+  font-size: 13px; font-weight: 700;
+  padding: 8px 16px; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Edit / preview screen ---- */
+.cma-yt-preview {
+  position: absolute; inset: 0;
+  background: #000;
+}
+.cma-yt-preview video {
+  width: 100%; height: 100%;
+  object-fit: contain; display: block;
+}
+.cma-yt-effect { position: absolute; inset: 0; pointer-events: none; }
+.cma-yt-effect-vignette {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+.cma-yt-effect-sparkle {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.5px, transparent 2px);
+  background-size: 90px 90px;
+  animation: cma-yt-sparkle 1.6s ease-in-out infinite alternate;
+}
+@keyframes cma-yt-sparkle { from { opacity: 0.25; } to { opacity: 0.9; } }
+.cma-yt-effect-rain {
+  background-image: repeating-linear-gradient(165deg, transparent 0 14px, rgba(255, 255, 255, 0.35) 14px 15px, transparent 15px 30px);
+  background-size: 120px 240px;
+  animation: cma-yt-rain 0.7s linear infinite;
+}
+@keyframes cma-yt-rain { from { background-position: 0 -240px; } to { background-position: 0 0; } }
+.cma-yt-overlays { position: absolute; inset: 0; pointer-events: none; }
+.cma-yt-ov {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8), 0 0 2px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  padding: 4px 8px;
+}
+.cma-yt-ov.dragging { cursor: grabbing; opacity: 0.85; }
+.cma-yt-ov-x {
+  position: absolute; top: -10px; right: -10px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff; font-size: 13px; font-style: normal;
+  display: grid; place-items: center;
+  cursor: pointer; line-height: 1;
+}
+.cma-yt-pause {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  color: #fff; font-size: 44px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+.cma-yt-swipe {
+  position: absolute;
+  left: 50%; bottom: 86px; transform: translateX(-50%);
+  z-index: 5;
+  border: 0; background: none; color: #fff;
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.cma-yt-swipe svg { width: 20px; height: 20px; }
+.cma-yt-bottom-bar {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 5;
+  display: flex; gap: 12px;
+  padding: 12px 16px 20px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+}
+.cma-yt-edit-btn {
+  flex: 1; border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff; font-size: 15px; font-weight: 700;
+  padding: 13px; cursor: pointer;
+}
+.cma-yt-next-btn {
+  flex: 1; border: 0; border-radius: 999px;
+  background: #fff; color: #111;
+  font-size: 15px; font-weight: 800;
+  padding: 13px; cursor: pointer;
+}
+
+/* ---- Bottom sheet (tools / options) ---- */
+.cma-yt-sheet { position: absolute; inset: 0; z-index: 20; }
+.cma-yt-sheet-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+.cma-yt-sheet-card {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: 62vh; overflow-y: auto;
+  background: var(--cma-pop);
+  color: var(--cma-text);
+  border-radius: 20px 20px 0 0;
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.3);
+}
+.cma-yt-sheet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 16px; font-weight: 800;
+  margin-bottom: 12px;
+}
+.cma-yt-sheet-x {
+  border: 0; background: var(--cma-bg); color: var(--cma-text);
+  width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+}
+.cma-yt-sheet-x svg { width: 16px; height: 16px; }
+.cma-yt-sheet-hint { font-size: 13px; color: var(--cma-muted); margin: 10px 2px 2px; }
+.cma-yt-sheet-sec { font-size: 12px; font-weight: 800; color: var(--cma-muted); margin: 14px 2px 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.cma-yt-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+}
+.cma-yt-grid-item {
+  border: 1px solid var(--cma-border);
+  background: var(--cma-card); color: var(--cma-text);
+  border-radius: 12px; padding: 10px 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.cma-yt-grid-item.on { border-color: var(--cma-red); box-shadow: 0 0 0 1px var(--cma-red); }
+.cma-yt-grid-sw {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: linear-gradient(135deg, #D93A4A, #EC4899);
+  display: block;
+}
+.cma-yt-grid-sw-none { background: #9AA3AD; }
+.cma-yt-grid-sw-sparkle { background: radial-gradient(circle at 30% 30%, #fff 2px, transparent 3px), linear-gradient(135deg, #312E81, #D93A4A); background-size: 16px 16px, cover; }
+.cma-yt-grid-sw-rain { background: repeating-linear-gradient(165deg, transparent 0 6px, rgba(255,255,255,0.7) 6px 7px, transparent 7px 12px), linear-gradient(135deg, #0F1D3F, #3B82F6); }
+.cma-yt-grid-sw-vignette { background: radial-gradient(ellipse at center, #E5E7EB 40%, #111827 100%); }
+.cma-yt-grid-sw-filter { background: linear-gradient(135deg, #F59E0B, #EF4444, #D93A4A); }
+.cma-yt-text-add { display: flex; gap: 8px; }
+.cma-yt-text-add input {
+  flex: 1; border: 1px solid var(--cma-border); border-radius: 999px;
+  background: var(--cma-card); color: var(--cma-text);
+  padding: 11px 14px; font-size: 14px; outline: none;
+}
+.cma-yt-text-add button {
+  border: 0; border-radius: 999px;
+  background: var(--cma-red); color: #fff;
+  font-size: 14px; font-weight: 800; padding: 0 18px; cursor: pointer;
+}
+.cma-yt-text-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 2px; border-bottom: 1px solid var(--cma-border);
+  font-size: 14px; font-weight: 600;
+}
+.cma-yt-text-row button {
+  border: 0; background: none; color: var(--cma-danger);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.cma-yt-emoji-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+}
+.cma-yt-emoji-grid button {
+  border: 1px solid var(--cma-border); border-radius: 12px;
+  background: var(--cma-card);
+  font-size: 28px; padding: 10px 0; cursor: pointer;
+}
+.cma-yt-toggle-row {
+  width: 100%; border: 0; background: none; color: var(--cma-text);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 15px; font-weight: 700; padding: 8px 2px; cursor: pointer;
+}
+.cma-yt-toggle {
+  width: 46px; height: 28px; border-radius: 999px;
+  background: var(--cma-border);
+  position: relative; flex: none;
+  transition: background 0.15s;
+}
+.cma-yt-toggle::after {
+  content: ""; position: absolute;
+  top: 3px; left: 3px; width: 22px; height: 22px;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: left 0.15s;
+}
+.cma-yt-toggle.on { background: var(--cma-red); }
+.cma-yt-toggle.on::after { left: 21px; }
+.cma-yt-radio-row {
+  width: 100%; border: 0; border-bottom: 1px solid var(--cma-border);
+  background: none; color: var(--cma-text);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 15px; font-weight: 600; padding: 13px 2px; cursor: pointer; text-align: left;
+}
+.cma-yt-radio-row span { display: flex; align-items: center; gap: 10px; }
+.cma-yt-radio-row span svg { width: 20px; height: 20px; }
+.cma-yt-radio-row i {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--cma-muted); flex: none;
+}
+.cma-yt-radio-row.on i { border-color: var(--cma-red); background: var(--cma-red); box-shadow: inset 0 0 0 3px var(--cma-pop); }
+.cma-yt-search {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--cma-border); border-radius: 999px;
+  background: var(--cma-card); padding: 9px 12px; margin-bottom: 10px;
+}
+.cma-yt-search svg { width: 18px; height: 18px; color: var(--cma-muted); flex: none; }
+.cma-yt-search input {
+  flex: 1; border: 0; outline: none; background: none;
+  color: var(--cma-text); font-size: 14px; min-width: 0;
+}
+.cma-yt-tag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.cma-yt-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--cma-soft); color: var(--cma-text);
+  border-radius: 999px; padding: 5px 6px 5px 10px;
+  font-size: 13px; font-weight: 700;
+}
+.cma-yt-chip button {
+  border: 0; background: var(--cma-red); color: #fff;
+  width: 18px; height: 18px; border-radius: 50%;
+  font-size: 13px; line-height: 1; cursor: pointer;
+}
+.cma-yt-tag-row {
+  width: 100%; border: 0; border-bottom: 1px solid var(--cma-border);
+  background: none; color: var(--cma-text);
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 2px; cursor: pointer; text-align: left;
+  font-size: 14px; font-weight: 600;
+}
+.cma-yt-tag-row small { color: var(--cma-muted); font-weight: 500; }
+.cma-yt-tag-row i { margin-left: auto; color: var(--cma-red); font-style: normal; font-weight: 800; }
+.cma-yt-tag-row.on { background: var(--cma-soft); }
+.cma-yt-tag-av {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--cma-red); color: #fff;
+  display: grid; place-items: center;
+  font-size: 15px; font-weight: 800; flex: none;
+}
+
+/* ---- Add details screen ---- */
+.cma-yt-details-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 12px 10px;
+  font-size: 18px; font-weight: 800;
+}
+.cma-yt-details-head .cma-yt-icon-btn { background: var(--cma-bg); color: var(--cma-text); filter: none; }
+.cma-yt-head-spacer { flex: 1; }
+.cma-yt-details-body {
+  flex: 1; overflow-y: auto;
+  padding: 4px 16px 16px;
+}
+.cma-yt-thumb-row { display: flex; gap: 12px; align-items: stretch; margin-bottom: 14px; }
+.cma-yt-thumb {
+  position: relative; flex: none;
+  width: 92px; height: 148px;
+  border-radius: 12px; overflow: hidden;
+  background: #000;
+}
+.cma-yt-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cma-yt-thumb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cma-yt-desc-field { display: block; padding: 12px 0; border-bottom: 1px solid var(--cma-border); }
+.cma-yt-desc-label { display: block; font-size: 13px; font-weight: 700; color: var(--cma-muted); margin-bottom: 4px; }
+.cma-yt-desc-field textarea { width: 100%; border: 0; outline: none; resize: vertical; background: none; color: var(--cma-text); font-size: 15px; font-family: inherit; padding: 2px 0; min-height: 64px; }
+.cma-yt-thumb-dur {
+  position: absolute; right: 6px; bottom: 6px;
+  background: rgba(0, 0, 0, 0.7); color: #fff;
+  font-size: 11px; font-weight: 700;
+  border-radius: 6px; padding: 2px 6px;
+}
+.cma-yt-thumb-edit {
+  position: absolute; left: 6px; top: 6px;
+  width: 30px; height: 30px; border: 0; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6); color: #fff;
+  display: grid; place-items: center; cursor: pointer;
+}
+.cma-yt-thumb-edit svg { width: 15px; height: 15px; }
+#cmaYtCaption {
+  flex: 1; border: 0; outline: none; resize: none;
+  background: none; color: var(--cma-text);
+  font-size: 16px; font-family: inherit;
+  padding: 6px 0; min-height: 100px;
+}
+.cma-yt-author-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--cma-border);
+  margin-bottom: 4px;
+}
+.cma-yt-author-av {
+  width: 40px; height: 40px; border-radius: 50%;
+  overflow: hidden; background: var(--cma-red);
+  display: grid; place-items: center; flex: none;
+}
+.cma-yt-author-av img { width: 100%; height: 100%; object-fit: cover; }
+.cma-yt-author-av-fallback { color: #fff; font-weight: 800; font-size: 17px; }
+.cma-yt-author-name { font-size: 15px; font-weight: 700; display: flex; flex-direction: column; }
+.cma-yt-author-name small { color: var(--cma-muted); font-weight: 500; font-size: 13px; }
+.cma-yt-row {
+  width: 100%; border: 0; border-bottom: 1px solid var(--cma-border);
+  background: none; color: var(--cma-text);
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 2px; cursor: pointer; text-align: left;
+}
+.cma-yt-row-ico { color: var(--cma-text); display: flex; flex: none; }
+.cma-yt-row-ico svg { width: 22px; height: 22px; }
+.cma-yt-row-text { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.cma-yt-row-text small { color: var(--cma-muted); font-size: 12px; font-weight: 500; }
+.cma-yt-row-text b { font-size: 15px; font-weight: 700; }
+.cma-yt-row-chev { color: var(--cma-muted); display: flex; }
+.cma-yt-row-chev svg { width: 20px; height: 20px; }
+.cma-yt-showmore {
+  width: 100%; border: 0; border-radius: 999px;
+  background: var(--cma-bg); color: var(--cma-text);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 14px; font-weight: 700;
+  padding: 11px; margin: 14px 0 4px; cursor: pointer;
+}
+.cma-yt-showmore svg { width: 18px; height: 18px; transition: transform 0.15s; }
+.cma-yt-showmore.open svg { transform: rotate(180deg); }
+.cma-yt-coppa {
+  font-size: 13px; line-height: 1.5;
+  color: var(--cma-muted);
+  padding: 12px 2px 4px; margin: 0;
+}
+.cma-yt-details-foot {
+  display: flex; gap: 12px;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--cma-border);
+  background: var(--cma-bg);
+}
+.cma-yt-draft-btn {
+  flex: 1; border: 0; border-radius: 999px;
+  background: var(--cma-panel); color: var(--cma-text);
+  font-size: 15px; font-weight: 700; padding: 13px; cursor: pointer;
+}
+.cma-yt-upload-btn {
+  flex: 1; border: 0; border-radius: 999px;
+  background: var(--cma-red); color: #fff;
+  font-size: 15px; font-weight: 800; padding: 13px; cursor: pointer;
+}
+.cma-yt-upload-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* Reel-e video edit-er overlay (text/sticker/effect) */
+.cma-reel-overlays {
+  position: absolute; inset: 0;
+  z-index: 2; pointer-events: none;
+  overflow: hidden;
+}
+.cma-reel-ov {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #fff; font-weight: 800;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8), 0 0 2px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.cma-reel-ov-effect { position: absolute; inset: 0; pointer-events: none; }
+.cma-reel-ov-effect-vignette {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+.cma-reel-ov-effect-sparkle {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.95) 1.5px, transparent 2px);
+  background-size: 90px 90px;
+  animation: cma-yt-sparkle 1.6s ease-in-out infinite alternate;
+}
+.cma-reel-ov-effect-rain {
+  background-image: repeating-linear-gradient(165deg, transparent 0 14px, rgba(255, 255, 255, 0.35) 14px 15px, transparent 15px 30px);
+  background-size: 120px 240px;
+  animation: cma-yt-rain 0.7s linear infinite;
+}
+
+/* ===== Smooth animation pack (2026-12-13) ===== */
+@keyframes cmaCardRise {
+  from { opacity:0; transform:translateY(14px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes cmaFadeIn2 {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+.cma-nav-item {
+  transition:color .18s ease, background .18s ease, transform .12s ease;
+}
+.cma-nav-item:active { transform:scale(.94); }
+.cma-icon-button {
+  transition:background .15s ease, transform .12s ease;
+}
+.cma-icon-button:active { transform:scale(.92); }
+.cma-community button {
+  transition:opacity .15s ease, transform .12s ease, background .15s ease;
+}
+.cma-story-card, .cma-reel-card {
+  transition:transform .15s ease, opacity .15s ease;
+}
+.cma-story-card:active, .cma-reel-card:active {
+  transform:scale(.97);
 }

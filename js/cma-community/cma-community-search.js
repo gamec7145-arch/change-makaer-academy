@@ -1,5 +1,5 @@
 /* =========================================
-   CHANGE MAKER ACADEMY
+   CMA COMMUNITY
    COMMUNITY SEARCH MODULE
    Search members and posts
 ========================================= */
@@ -353,6 +353,64 @@
   background: rgba(var(--cma-acc-rgb), 0.35);
   color: inherit;
 }
+
+.cma-search-add {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--cma-accl), var(--cma-acc2));
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-search-add:disabled {
+  opacity: 0.6;
+}
+
+.cma-search-friend-state {
+  flex: none;
+  color: var(--cma-muted, var(--cma-muted));
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cma-search-post {
+  cursor: pointer;
+}
+
+.cma-search-video-wrap {
+  position: relative;
+  margin-top: 12px;
+}
+
+.cma-search-video {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #000;
+}
+
+.cma-search-play-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+  color: #FFFFFF;
+  pointer-events: none;
+}
 `;
 
         document.head.appendChild(style);
@@ -372,6 +430,7 @@
                 timer: null,
                 members: [],
                 posts: [],
+                relationships: {},
                 status: "idle"   // idle | short | loading | done | error
             };
         },
@@ -386,14 +445,19 @@
             root.innerHTML = `
                 <main class="cma-community cma-search-page">
 
-                    <header class="cma-header cma-header--start">
-                        <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+                    <header class="cma-header">
+                        <a href="?" class="cma-back-arrow" aria-label="Back to main page" title="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
                         <a href="?" class="cma-header-title"
             style="color:inherit;text-decoration:none;"
             aria-label="Back to main page">
-                            <span>Change Maker</span>
-                            <span class="cma-green">Community</span>
+                            <span>Change Maker</span> <span class="cma-green">Community</span>
                         </a>
+
+                        <button class="cma-icon-button"
+                            type="button" data-cma-search-menu
+                            aria-label="Menu">
+                            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                        </button>
                     </header>
 
                     <header class="cma-search-header">
@@ -406,7 +470,7 @@
                                 <path d="M15 5l-7 7 7 7"/>
                             </svg>
                         </button>
-                        <h1 class="cma-search-title">Search</h1>
+                        <h1 class="cma-search-title" data-i18n="search.title">Search</h1>
                     </header>
 
                     <form class="cma-search-form" role="search"
@@ -416,10 +480,11 @@
                             id="cmaSearchInput"
                             type="search"
                             placeholder="Search members or posts..."
+                            data-i18n-placeholder="search.placeholder"
                             aria-label="Search members or posts"
                             autocomplete="off"
                             maxlength="60">
-                        <button class="cma-search-submit" type="submit">
+                        <button class="cma-search-submit" type="submit" data-i18n="search.button">
                             Search
                         </button>
                     </form>
@@ -427,10 +492,10 @@
                     <div class="cma-search-tabs" id="cmaSearchTabs">
                         <button type="button"
                             class="cma-search-tab active"
-                            data-cma-search-tab="members">Members</button>
+                            data-cma-search-tab="members" data-i18n="search.members">Members</button>
                         <button type="button"
                             class="cma-search-tab"
-                            data-cma-search-tab="posts">Posts</button>
+                            data-cma-search-tab="posts" data-i18n="search.posts">Posts</button>
                     </div>
 
                     <section class="cma-search-results"
@@ -472,7 +537,7 @@
                 }, DEBOUNCE_MS);
             });
 
-            page.addEventListener("click", event => {
+            page.addEventListener("click", async event => {
                 const tab = event.target.closest("[data-cma-search-tab]");
 
                 if (tab) {
@@ -488,6 +553,62 @@
                     return;
                 }
 
+                if (event.target.closest("[data-cma-search-menu]")) {
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "menu" }
+                    }));
+                    return;
+                }
+
+                // Add Friend straight from the results (Facebook).
+                const add = event.target.closest("[data-cma-search-add]");
+
+                if (add) {
+                    const userId = add.dataset.cmaSearchAdd;
+                    const me = Core.getCurrentUser?.();
+
+                    if (!me?.id || !userId) return;
+
+                    add.disabled = true;
+
+                    const { error } = await db
+                        .from("cma_community_friendships")
+                        .insert({
+                            requester_id: me.id,
+                            addressee_id: userId,
+                            status: "pending"
+                        });
+
+                    if (error) {
+                        console.error("Search add friend:", error);
+
+                        if (Core.showNotice) {
+                            Core.showNotice(
+                                "Could not send request. Please try again.",
+                                "error"
+                            );
+                        }
+                    } else {
+                        this.state.relationships[userId] = {
+                            status: "pending",
+                            requester_id: me.id,
+                            addressee_id: userId
+                        };
+
+                        if (Core.showNotice) {
+                            Core.showNotice(
+                                "Friend request sent.",
+                                "success"
+                            );
+                        }
+
+                        this.renderResults(page);
+                    }
+
+                    add.disabled = false;
+                    return;
+                }
+
                 const open = event.target.closest("[data-cma-search-open]");
 
                 if (open) {
@@ -497,6 +618,25 @@
                             userId: open.dataset.cmaSearchOpen
                         }
                     }));
+                    return;
+                }
+
+                // Tapping a post result opens that post's comments.
+                const postEl = event.target.closest(
+                    "[data-cma-search-post]"
+                );
+
+                if (postEl) {
+                    const postId = postEl.dataset.cmaSearchPost;
+
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "home" }
+                    }));
+
+                    window.dispatchEvent(new CustomEvent(
+                        "cma:open-post-comments",
+                        { detail: { postId } }
+                    ));
                 }
             });
         },
@@ -522,9 +662,10 @@
             this.renderResults(page);
 
             try {
-                const [members, posts] = await Promise.all([
+                const [members, posts, relationships] = await Promise.all([
                     this.findMembers(safe),
-                    this.findPosts(safe)
+                    this.findPosts(safe),
+                    this.findRelationships()
                 ]);
 
                 // A newer search started while we were waiting
@@ -532,6 +673,7 @@
 
                 state.members = members;
                 state.posts = posts;
+                state.relationships = relationships;
                 state.status = "done";
 
             } catch (error) {
@@ -547,14 +689,46 @@
             this.renderResults(page);
         },
 
+        async findRelationships() {
+            const me = Core.getCurrentUser?.();
+
+            if (!me?.id) return {};
+
+            const { data, error } = await db
+                .from("cma_community_friendships")
+                .select("id,requester_id,addressee_id,status")
+                .or(
+                    "requester_id.eq." + me.id +
+                    ",addressee_id.eq." + me.id
+                );
+
+            if (error) {
+                console.error("Search relationships:", error);
+                return {};
+            }
+
+            const map = {};
+
+            (data || []).forEach(row => {
+                const other = row.requester_id === me.id
+                    ? row.addressee_id
+                    : row.requester_id;
+
+                map[other] = row;
+            });
+
+            return map;
+        },
+
         async findMembers(safe) {
             const { data, error } = await db
                 .from("cma_community_profiles")
                 .select(
-                    "user_id, full_name, short_description, institution, avatar_url"
+                    "user_id, full_name, username, short_description, institution, avatar_url"
                 )
                 .or(
                     "full_name.ilike.%" + safe + "%," +
+                    "username.ilike.%" + safe + "%," +
                     "institution.ilike.%" + safe + "%"
                 )
                 .limit(LIMIT);
@@ -567,7 +741,7 @@
         async findPosts(safe) {
             const { data, error } = await db
                 .from("cma_community_posts")
-                .select("id, user_id, content, image_url, created_at")
+                .select("id, user_id, content, image_url, media_type, created_at")
                 .ilike("content", "%" + safe + "%")
                 .order("created_at", { ascending: false })
                 .limit(LIMIT);
@@ -667,18 +841,49 @@
 
         memberHTML(profile) {
             const name = profile.full_name || "Member";
-            const sub = profile.institution || profile.short_description || "";
+
+            const subParts = [];
+
+            if (profile.username) {
+                subParts.push("@" + profile.username);
+            }
+
+            const extra = profile.institution ||
+                profile.short_description || "";
+
+            if (extra) subParts.push(extra);
+
+            const sub = subParts.join(" · ");
 
             const currentUser = Core.getCurrentUser?.();
             const isYou = currentUser?.id && currentUser.id === profile.user_id;
 
+            const rel = this.state.relationships[profile.user_id];
+
+            let action = "";
+
+            if (isYou) {
+                action = `<span class="cma-search-friend-state">You</span>`;
+            } else if (rel && rel.status === "accepted") {
+                action = `<span class="cma-search-friend-state">Friends</span>`;
+            } else if (rel) {
+                action = `<span class="cma-search-friend-state">Requested</span>`;
+            } else {
+                action = `
+                    <button type="button" class="cma-search-add"
+                        data-cma-search-add="${esc(profile.user_id)}">
+                        Add Friend
+                    </button>
+                `;
+            }
+
             return `
                 <article class="cma-search-item">
-                    <div class="cma-search-row">
+                    <div class="cma-search-row" data-cma-search-open="${esc(profile.user_id)}" style="cursor:pointer;">
                         ${avatarHTML(profile, 46)}
                         <div class="cma-search-info">
                             <span class="cma-search-name">
-                                ${highlight(name, this.state.query)}${isYou ? " (You)" : ""}
+                                ${highlight(name, this.state.query)}
                             </span>
                             ${sub
                                 ? '<span class="cma-search-sub">' +
@@ -686,10 +891,7 @@
                                   "</span>"
                                 : ""}
                         </div>
-                        <button type="button" class="cma-search-open"
-                            data-cma-search-open="${esc(profile.user_id)}">
-                            View Profile
-                        </button>
+                        ${action}
                     </div>
                 </article>
             `;
@@ -698,9 +900,26 @@
         postHTML(post) {
             const name = post.author?.full_name || "Member";
             const text = excerpt(post.content, this.state.query);
+            const isVideo = post.media_type === "video";
+
+            const media = post.image_url
+                ? (isVideo
+                    ? `<div class="cma-search-video-wrap">
+                        <video class="cma-search-video"
+                            src="${esc(post.image_url)}"
+                            muted playsinline preload="metadata"></video>
+                        <span class="cma-search-play-badge">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+                    </div>`
+                    : '<img class="cma-search-image" src="' +
+                      esc(post.image_url) +
+                      '" alt="" loading="lazy">')
+                : "";
 
             return `
-                <article class="cma-search-item">
+                <article class="cma-search-item cma-search-post"
+                    data-cma-search-post="${esc(post.id)}">
                     <div class="cma-search-row">
                         ${avatarHTML(post.author, 38)}
                         <div class="cma-search-info">
@@ -717,11 +936,7 @@
 
                     <p class="cma-search-text">${highlight(text, this.state.query)}</p>
 
-                    ${post.image_url
-                        ? '<img class="cma-search-image" src="' +
-                          esc(post.image_url) +
-                          '" alt="" loading="lazy">'
-                        : ""}
+                    ${media}
                 </article>
             `;
         }

@@ -1,5 +1,5 @@
 /* ==========================================
-   CHANGE MAKER ACADEMY
+   CMA COMMUNITY
    COMMUNITY MESSAGING
    PHASE 3 - INBOX + FULL CHAT + REACTIONS + CALLS
 ========================================== */
@@ -269,7 +269,12 @@
     check: '<polyline points="20 6 9 17 4 12"/>',
     checks: '<polyline points="18 7 9 16 5 12"/><polyline points="23 7 14 16 12 14"/>',
     flip: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
-    mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/>'
+    mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/>',
+    bars: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+    search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'
   };
 
   function ico(name, size = 22) {
@@ -717,6 +722,175 @@
         color:#E5484D;
       }
 
+      .cma-ai-history {
+        width:min(300px, calc(100vw - 24px));
+        max-height:min(70vh, 520px);
+        overflow-y:auto;
+      }
+      .cma-ai-history .cma-ai-new {
+        font-weight:700;
+        color:var(--cma-green);
+      }
+      .cma-ai-history .cma-ai-chat-item {
+        flex-direction:column;
+        align-items:flex-start;
+        gap:2px;
+      }
+      .cma-ai-history .cma-ai-chat-item.active {
+        background:var(--cma-soft);
+      }
+      .cma-ai-history .cma-ai-chat-title {
+        max-width:100%;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+        font-size:14px;
+      }
+      .cma-ai-history .cma-ai-chat-time {
+        font-size:11px;
+        color:var(--cma-muted);
+      }
+      .cma-ai-history .cma-ai-empty {
+        padding:12px 14px;
+        font-size:13px;
+        color:var(--cma-muted);
+      }
+      .cma-ai-search {
+        width:100%;
+        box-sizing:border-box;
+        margin:2px 0 6px;
+        padding:10px 12px;
+        border:1px solid rgba(255,255,255,.14);
+        border-radius:10px;
+        background:transparent;
+        color:var(--cma-text);
+        font-size:14px;
+        outline:none;
+      }
+      .cma-ai-chat-row {
+        display:flex;
+        align-items:center;
+        gap:2px;
+      }
+      .cma-ai-chat-row .cma-ai-chat-item { flex:1; min-width:0; }
+      .cma-ai-chat-row .cma-ai-mini {
+        width:auto;
+        flex:none;
+        padding:9px;
+        border-radius:9px;
+        color:var(--cma-muted);
+      }
+      .cma-ai-chat-row .cma-ai-mini.del { color:#E5484D; }
+      .cma-ai-suggest {
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        justify-content:center;
+        padding:8px 4px;
+      }
+      .cma-ai-suggest button {
+        padding:10px 16px;
+        border-radius:999px;
+        border:1px solid rgba(127,127,127,.4);
+        background:var(--cma-soft);
+        color:var(--cma-text);
+        font-size:13px;
+        font-weight:600;
+        cursor:pointer;
+      }
+      .cma-ai-suggest button:active { opacity:.7; }
+      .cma-ai-msg-actions {
+        display:flex;
+        gap:4px;
+        margin-top:4px;
+      }
+      .cma-ai-msg-actions button {
+        display:inline-flex;
+        align-items:center;
+        gap:5px;
+        padding:5px 9px;
+        border:0;
+        border-radius:8px;
+        background:transparent;
+        color:var(--cma-muted);
+        font-size:12px;
+        cursor:pointer;
+      }
+      .cma-ai-msg-actions button:active { background:var(--cma-soft); }
+      .cma-ai-md p { margin:0 0 8px; }
+      .cma-ai-md p:last-child { margin-bottom:0; }
+      .cma-ai-md ul, .cma-ai-md ol { margin:4px 0 8px; padding-left:20px; }
+      .cma-ai-md li { margin:2px 0; }
+      .cma-ai-md code {
+        padding:1px 5px;
+        border-radius:6px;
+        background:rgba(127,127,127,.22);
+        font-size:.92em;
+      }
+      .cma-ai-md pre {
+        margin:6px 0;
+        padding:10px;
+        border-radius:10px;
+        background:rgba(127,127,127,.18);
+        overflow-x:auto;
+        white-space:pre-wrap;
+        word-break:break-word;
+      }
+      .cma-ai-md pre code { padding:0; background:transparent; }
+      .cma-ai-md h4 { margin:8px 0 4px; font-size:15px; }
+
+
+      /* ---- smooth animation: hut kore na, fade/slide/pop ---- */
+      @keyframes cmaFadeIn {
+        from { opacity:0; }
+        to { opacity:1; }
+      }
+      @keyframes cmaPopIn {
+        from { opacity:0; transform:scale(.92) translateY(10px); }
+        to { opacity:1; transform:scale(1) translateY(0); }
+      }
+      @keyframes cmaSlideDown {
+        from { opacity:0; transform:translateY(-10px) scale(.98); }
+        to { opacity:1; transform:translateY(0) scale(1); }
+      }
+      @keyframes cmaRiseIn {
+        from { opacity:0; transform:translateY(12px); }
+        to { opacity:1; transform:translateY(0); }
+      }
+      .cma-chat-menu.open {
+        animation:cmaSlideDown .22s ease both;
+        transform-origin:top right;
+      }
+      .cma-modal.open {
+        animation:cmaFadeIn .2s ease both;
+      }
+      .cma-modal.open .cma-modal-card {
+        animation:cmaPopIn .24s cubic-bezier(.2,.9,.3,1.2) both;
+      }
+      .cma-ai-suggest button {
+        animation:cmaRiseIn .35s ease both;
+      }
+      .cma-ai-suggest button:nth-child(2) { animation-delay:.06s; }
+      .cma-ai-suggest button:nth-child(3) { animation-delay:.12s; }
+      .cma-ai-suggest button:nth-child(4) { animation-delay:.18s; }
+      .cma-ai-msg-actions {
+        animation:cmaFadeIn .3s ease both;
+      }
+      .cma-typing {
+        animation:cmaRiseIn .25s ease both;
+      }
+      .cma-chat-menu button,
+      .cma-ai-suggest button,
+      .cma-ai-msg-actions button,
+      .cma-chat-icon {
+        transition:background .15s ease, opacity .15s ease, transform .12s ease;
+      }
+      .cma-chat-menu button:active,
+      .cma-ai-suggest button:active,
+      .cma-chat-icon:active {
+        transform:scale(.96);
+      }
+
       .cma-chat-messages {
         flex:1;
         min-height:0;
@@ -933,6 +1107,7 @@
 
       .cma-emoji-panel.open {
         display:grid;
+        animation:cmaRiseIn .22s ease both;
       }
 
       .cma-emoji-panel button {
@@ -1795,6 +1970,7 @@
 
   async function saveTheme(url) {
     if (!activeConversation) return;
+    if (activeConversation.isAi) return;
 
     const user = await getUser();
     themeMap[activeConversation.id] = { bg_url: url };
@@ -1824,6 +2000,7 @@
 
   async function saveSettings(patch) {
     if (!activeConversation) return;
+    if (activeConversation.isAi) return;
 
     const user = await getUser();
     const next = { ...getSettings(activeConversation.id), ...patch };
@@ -1870,7 +2047,8 @@
 
     if (!ids.length) {
       conversationsCache = [];
-      return [];
+      injectAiConversation();
+      return conversationsCache;
     }
 
     await loadSettings(user, ids);
@@ -1954,7 +2132,63 @@
       };
     });
 
+    injectAiConversation();
     return conversationsCache;
+  }
+
+  // ---------- Nexa AI (pinned conversation, not a real user) ----------
+  // Nexa AI kono DB row na — local store-e thaka AI chat theke
+  // preview neoa hoy. Inbox-er ekdom upore pin kora thake.
+  function injectAiConversation() {
+    if (!window.CMANexaAI) return;
+    if (conversationsCache.some(c => c.id === "nexa-ai")) return;
+
+    const last = window.CMANexaAI.getLastMessage();
+
+    conversationsCache.unshift({
+      id: "nexa-ai",
+      userId: null,
+      name: "Nexa AI",
+      avatar: "android-app/assets/icon.png",
+      lastMessage: last ? last.text : "Ask me anything…",
+      lastTime: last ? last.time : Date.now(),
+      unread: 0,
+      isAi: true
+    });
+  }
+
+  function updateAiInboxPreview() {
+    const item = conversationsCache.find(c => c.id === "nexa-ai");
+    if (!item || !window.CMANexaAI) return;
+    const last = window.CMANexaAI.getLastMessage();
+    item.lastMessage = last ? last.text : "Ask me anything…";
+    item.lastTime = last ? last.time : Date.now();
+  }
+
+  // Nexa AI thread-er message gulo local store theke chat row akare.
+  function loadAiMessages() {
+    if (!window.CMANexaAI) return [];
+    const me = myId;
+    return window.CMANexaAI.loadMessages().map(function (m, i) {
+      const ts = m.created_at || Date.now();
+      const mine = m.role === "user";
+      return {
+        id: "ai-" + ts + "-" + i,
+        conversation_id: "nexa-ai",
+        sender_id: mine ? me : "nexa-ai",
+        message_type: m.img ? "image" : "text",
+        content: m.content || "",
+        file_url: m.img || "",
+        file_name: "",
+        reply_to: null,
+        status: "seen",
+        duration: 0,
+        created_at: new Date(ts).toISOString(),
+        edited_at: null,
+        deleted_at: null,
+        reactions: {}
+      };
+    });
   }
 
   function renderInbox(rootElement) {
@@ -1997,7 +2231,7 @@
 
                   <div class="cma-msg-info">
                     <div class="cma-msg-name">
-                      ${esc(displayName(item))}
+                      ${esc(displayName(item))}${item.isAi ? ' <span class="cma-msg-ai-badge">AI</span>' : ""}
                     </div>
                     <div class="cma-msg-preview">
                       ${esc(item.lastMessage)}
@@ -2010,7 +2244,7 @@
                     </div>
                     <div class="cma-msg-active ${isOnline(item.userId) ? "on" : ""}"
                       data-presence-user="${esc(item.userId)}"
-                      data-presence-format="short">${presenceText(item.userId, true)}</div>
+                      data-presence-format="short">${item.isAi ? "Always here to help" : presenceText(item.userId, true)}</div>
                     ${item.unread
                       ? `<div class="cma-msg-unread">${item.unread > 99 ? "99+" : item.unread}</div>`
                       : ""}
@@ -2050,7 +2284,7 @@
     activeConversation = item;
     await loadTheme(item.id);
     await renderChat(root());
-    checkCallPermissions(root());
+    if (!item.isAi) checkCallPermissions(root());
   }
 
   function parseReactions(value) {
@@ -2173,7 +2407,10 @@
 
     switch (message.message_type) {
       case "image":
-        return `<img class="cma-chat-img" src="${esc(message.file_url)}" alt="">`;
+        return `<img class="cma-chat-img" src="${esc(message.file_url)}" alt="">` +
+          ((message.content && message.content !== "[ছবি]")
+            ? `<div>${esc(message.content)}</div>`
+            : "");
       case "video":
         return `<video controls playsinline src="${esc(message.file_url)}"></video>`;
       case "file":
@@ -2185,8 +2422,55 @@
           <span>${esc(fmtDur(message.duration))}</span>
         </div>`;
       default:
+        if (
+          activeConversation?.isAi &&
+          message.sender_id === "nexa-ai" &&
+          message.content
+        ) {
+          return `<div class="cma-ai-md">${aiMarkdown(message.content)}</div>`;
+        }
         return esc(message.content || "");
     }
+  }
+
+  // Nexa AI answer-er halka markdown: bold, list, code, heading.
+  // Age escape, tarpor nirapod tag bosano hoy.
+  function aiMarkdown(text) {
+    let html = esc(text);
+    html = html.replace(/```([\s\S]*?)```/g, function (m, code) {
+      return "<pre><code>" + code.replace(/^\n/, "") + "</code></pre>";
+    });
+    html = html
+      .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+      .replace(/(^|\s)\*([^\s*][^*\n]*)\*/g, "$1<i>$2</i>");
+    const lines = html.split("\n");
+    let out = "";
+    let listType = null;
+    const closeList = () => {
+      if (listType) { out += "</" + listType + ">"; listType = null; }
+    };
+    lines.forEach(line => {
+      const t = line.trim();
+      if (!t) { closeList(); return; }
+      if (t.startsWith("<pre>")) { closeList(); out += t; return; }
+      const head = t.match(/^#{1,4}\s+(.*)$/);
+      const bullet = t.match(/^[-*•]\s+(.*)$/);
+      const numbered = t.match(/^\d+[.)]\s+(.*)$/);
+      if (head) { closeList(); out += "<h4>" + head[1] + "</h4>"; }
+      else if (bullet) {
+        if (listType !== "ul") { closeList(); out += "<ul>"; listType = "ul"; }
+        out += "<li>" + bullet[1] + "</li>";
+      } else if (numbered) {
+        if (listType !== "ol") { closeList(); out += "<ol>"; listType = "ol"; }
+        out += "<li>" + numbered[1] + "</li>";
+      } else {
+        closeList();
+        out += "<p>" + t + "</p>";
+      }
+    });
+    closeList();
+    return out;
   }
 
   function reactionsHTML(message) {
@@ -2203,6 +2487,14 @@
         `<span>${esc(emoji)}${count > 1 ? `<b>${count}</b>` : ""}</span>`
       ).join("")
     }</div>`;
+  }
+
+  function lastAiMessageId() {
+    for (let i = activeMessages.length - 1; i >= 0; i--) {
+      const m = activeMessages[i];
+      if (m.sender_id === "nexa-ai" && m.content) return m.id;
+    }
+    return null;
   }
 
   function renderMessageList(messages) {
@@ -2235,6 +2527,13 @@
               ${mine ? tickHTML(message) : ""}
             </span>
           </div>
+          ${activeConversation?.isAi && !mine && message.content ? `
+          <div class="cma-ai-msg-actions">
+            <button type="button" data-msg-action="ai-copy"
+              data-text="${esc(message.content)}">${ico("copy", 15)}<span>Copy</span></button>
+            ${message.id === lastAiMessageId() ? `
+            <button type="button" data-msg-action="ai-regenerate">${ico("refresh", 15)}<span>Again</span></button>` : ""}
+          </div>` : ""}
           ${reactionsHTML(message)}
         </div>
       `;
@@ -2253,7 +2552,18 @@
 
     box.innerHTML = activeMessages.length
       ? renderMessageList(activeMessages)
-      : `<div class="cma-msg-empty">Start your conversation.</div>`;
+      : activeConversation?.isAi
+        ? `<div class="cma-msg-empty">Nexa AI-ke jekono kichu jiggasha koro.</div>
+           <div class="cma-ai-suggest">
+             ${[
+               "Amake ekta moja joke bolo",
+               "SSC ganit-er ekta sohoj trick dao",
+               "English shikhar 7 diner plan dao",
+               "Ajker diner jonno ekta motivation dao"
+             ].map(q => `<button type="button" data-msg-action="ai-suggest"
+               data-text="${esc(q)}">${esc(q)}</button>`).join("")}
+           </div>`
+        : `<div class="cma-msg-empty">Start your conversation.</div>`;
 
     if (peerTyping) {
       box.insertAdjacentHTML(
@@ -2291,8 +2601,10 @@
       if (nearBottom) box.scrollTop = box.scrollHeight;
     }
 
-    // Signal na ashle 4 sec por nijei lukiye jabe
-    peerTypingTimer = setTimeout(() => setPeerTyping(false), 4000);
+    // Signal na ashle 4 sec por nijei lukiye jabe (AI bade)
+    if (!activeConversation?.isAi) {
+      peerTypingTimer = setTimeout(() => setPeerTyping(false), 4000);
+    }
   }
 
   function sendTyping(state) {
@@ -2365,26 +2677,42 @@
                   ${esc(displayName(item))}
                 </div>
                 <div class="cma-chat-status ${isOnline(item.userId) ? "on" : ""}"
-                  data-presence-user="${esc(item.userId)}">${presenceText(item.userId)}</div>
+                  data-presence-user="${esc(item.userId)}">${item.isAi ? "Always here to help" : presenceText(item.userId)}</div>
               </div>
             </div>
 
             <div class="cma-chat-actions">
+            ${item.isAi ? `
+            <button class="cma-chat-icon" data-msg-action="ai-history"
+              aria-label="Chat history">${ico("bars", 22)}</button>
+            ` : `
             <button class="cma-chat-icon" data-msg-action="voice-call"
               aria-label="Voice call">${ico("phone", 22)}</button>
             <button class="cma-chat-icon" data-msg-action="video-call"
               aria-label="Video call">${ico("video", 22)}</button>
             <button class="cma-chat-icon" data-msg-action="menu"
               aria-label="More">${ico("more", 22)}</button>
+            `}
             </div>
           </header>
 
+          ${item.isAi ? `
+          <div class="cma-chat-menu cma-ai-history" id="cmaAiHistory">
+            <button class="cma-ai-new" data-msg-action="ai-new-chat">${ico("plus", 20)}<span>New chat</span></button>
+            <input class="cma-ai-search" id="cmaAiSearch" type="text"
+              placeholder="Search chats..." autocomplete="off">
+            <div id="cmaAiHistoryList">
+              <div class="cma-ai-empty">Loading...</div>
+            </div>
+          </div>
+          ` : `
           <div class="cma-chat-menu" id="cmaChatMenu">
             <button data-msg-action="theme">${ico("palette", 20)}<span>Change Theme</span></button>
             <button data-msg-action="nicknames">${ico("edit", 20)}<span>Set Nicknames</span></button>
             <button data-msg-action="reaction">${ico("smile", 20)}<span>Change Reaction</span></button>
             <button data-msg-action="delete-conv" class="cma-chat-menu-del">${ico("trash", 20)}<span>Delete Conversation</span></button>
           </div>
+          `}
 
           <div class="cma-chat-messages" id="cmaChatMessages">
             <div class="cma-msg-empty">Loading messages...</div>
@@ -2410,15 +2738,17 @@
             </div>
 
             <div class="cma-chat-inputwrap">
+              ${item.isAi ? "" : `
               <button class="cma-chat-tool mic" type="button"
                 data-msg-action="rec-start" aria-label="Voice message">${ico("mic", 22)}</button>
+              `}
 
               <input class="cma-chat-input"
                 id="cmaChatInput"
                 type="text"
                 maxlength="5000"
                 autocomplete="off"
-                placeholder="Write a message...">
+                placeholder="${item.isAi ? "Nexa AI-ke likho..." : "Write a message..."}">
 
               <button class="cma-chat-tool" type="button"
                 data-msg-action="emoji" aria-label="Emoji">${ico("smile", 22)}</button>
@@ -2435,6 +2765,29 @@
           <input type="file" id="cmaFileInput" hidden
             accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip">
           <input type="file" id="cmaThemeInput" hidden accept="image/*">
+
+          <div class="cma-modal" id="cmaAiRenameModal">
+            <div class="cma-modal-card">
+              <strong>Rename chat</strong>
+              <label>Chat-er naam</label>
+              <input id="cmaAiRenameInput" maxlength="80">
+              <div class="cma-modal-btns">
+                <button type="button" data-msg-action="ai-rename-cancel">Cancel</button>
+                <button type="button" class="primary" data-msg-action="ai-rename-save">Save</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cma-modal" id="cmaAiDeleteModal">
+            <div class="cma-modal-card">
+              <strong>Delete chat?</strong>
+              <label>Ei chat ar tar shob message muche jabe.</label>
+              <div class="cma-modal-btns">
+                <button type="button" data-msg-action="ai-delete-cancel">Cancel</button>
+                <button type="button" class="primary" data-msg-action="ai-delete-confirm">Delete</button>
+              </div>
+            </div>
+          </div>
 
           <div class="cma-modal" id="cmaNickModal">
             <div class="cma-modal-card">
@@ -2478,18 +2831,29 @@
 
     startFloatGuard();
     bindChatControls(rootElement);
-    rootElement
-      .querySelector("#cmaChatInput")
-      ?.addEventListener("input", onTypingInput);
+    if (!item.isAi) {
+      rootElement
+        .querySelector("#cmaChatInput")
+        ?.addEventListener("input", onTypingInput);
+    }
 
     try {
-      activeMessages = await loadMessages(item.id);
+      if (item.isAi) {
+        // Nexa AI: DB na, local store theke. Kono realtime / seen RPC na.
+        activeMessages = loadAiMessages();
 
-      if (activeConversation?.id !== item.id) return;
+        if (activeConversation?.id !== item.id) return;
 
-      paintMessages(true);
-      subscribeToMessages(item.id);
-      markSeen();
+        paintMessages(true);
+      } else {
+        activeMessages = await loadMessages(item.id);
+
+        if (activeConversation?.id !== item.id) return;
+
+        paintMessages(true);
+        subscribeToMessages(item.id);
+        markSeen();
+      }
     } catch (error) {
       console.error("Message loading error:", error);
       notify(error.message || "Could not load messages.", "error");
@@ -2714,6 +3078,7 @@
 
   async function markSeen() {
     if (!activeConversation || document.hidden || !myId) return;
+    if (activeConversation.isAi) return;
 
     const unseen = activeMessages.some(
       m => m.sender_id !== myId && m.status !== "seen"
@@ -2743,6 +3108,7 @@
 
   async function markDeliveredForMe() {
     if (!activeConversation || !myId) return;
+    if (activeConversation.isAi) return;
 
     const pending = activeMessages.some(
       m => m.sender_id !== myId && m.status === "sent"
@@ -2857,6 +3223,180 @@
       });
   }
 
+  // ---------- Nexa AI thread (local store + /api/nexa-chat) ----------
+  let aiRenameChatId = null;
+  let aiDeleteChatId = null;
+  let aiHistoryCache = [];
+
+  async function renderAiHistoryList(rootElement) {
+    const list = rootElement.querySelector("#cmaAiHistoryList");
+    if (!list || !window.CMANexaAI) return;
+    list.innerHTML = '<div class="cma-ai-empty">Loading...</div>';
+    aiHistoryCache = await window.CMANexaAI.listChats();
+    paintAiHistoryList(rootElement);
+  }
+
+  function paintAiHistoryList(rootElement) {
+    const list = rootElement.querySelector("#cmaAiHistoryList");
+    if (!list || !window.CMANexaAI) return;
+    const q = (
+      rootElement.querySelector("#cmaAiSearch")?.value || ""
+    ).trim().toLowerCase();
+    const currentId = window.CMANexaAI.getCurrentChatId();
+    const chats = aiHistoryCache.filter(chat =>
+      !q || String(chat.title || "").toLowerCase().includes(q)
+    );
+    list.innerHTML = chats.length
+      ? chats.map(chat => `
+        <div class="cma-ai-chat-row">
+          <button type="button"
+            class="cma-ai-chat-item${chat.id === currentId ? " active" : ""}"
+            data-msg-action="ai-open-chat"
+            data-chat-id="${esc(chat.id)}">
+            <span class="cma-ai-chat-title">${esc(chat.title || "New chat")}</span>
+            <span class="cma-ai-chat-time">${esc(new Date(chat.updated_at).toLocaleString())}</span>
+          </button>
+          <button type="button" class="cma-ai-mini"
+            data-msg-action="ai-rename"
+            data-chat-id="${esc(chat.id)}"
+            data-title="${esc(chat.title || "")}"
+            aria-label="Rename chat">${ico("edit", 16)}</button>
+          <button type="button" class="cma-ai-mini del"
+            data-msg-action="ai-delete"
+            data-chat-id="${esc(chat.id)}"
+            aria-label="Delete chat">${ico("trash", 16)}</button>
+        </div>`).join("")
+      : '<div class="cma-ai-empty">No saved chats yet. Send a message to start.</div>';
+  }
+
+  async function regenerateAi() {
+    const AI = window.CMANexaAI;
+    if (!AI || !activeConversation?.isAi || !AI.regenerate) return;
+    setPeerTyping(true);
+    const tempId = "ai-pending-" + Date.now();
+    await AI.regenerate({
+      onUserMessage: function () {
+        activeMessages = loadAiMessages();
+        paintMessages(true);
+      },
+      onChunk: function (fullText) {
+        setPeerTyping(false);
+        let m = activeMessages.find(x => x.id === tempId);
+        if (!m) {
+          activeMessages.push({
+          id: tempId,
+          conversation_id: "nexa-ai",
+          sender_id: "nexa-ai",
+          message_type: "text",
+          content: "",
+          file_url: "",
+          file_name: "",
+          reply_to: null,
+          status: "sent",
+          duration: 0,
+          created_at: new Date().toISOString(),
+          edited_at: null,
+          deleted_at: null,
+          reactions: {}
+          });
+          m = activeMessages.find(x => x.id === tempId);
+        }
+        if (m) m.content = fullText;
+        paintMessages(false);
+      },
+      onDone: function () {
+        activeMessages = loadAiMessages();
+        paintMessages(true);
+        setPeerTyping(false);
+        updateAiInboxPreview();
+      },
+      onError: function (err) {
+        activeMessages = loadAiMessages();
+        paintMessages(false);
+        setPeerTyping(false);
+        notify(err || "Nexa AI উত্তর দিতে পারলো না।", "error");
+      }
+    });
+  }
+
+  async function sendAiText(text, imageFile) {
+    const AI = window.CMANexaAI;
+    if (!AI || !activeConversation?.isAi) return;
+
+    // Answer ashte thakle notun message pathale purono-ta theme
+    // notun-tai jabe — message kokhono atkabe na.
+    if (AI.isSending && AI.isSending()) {
+      AI.stop();
+      setPeerTyping(false);
+    }
+
+    const input = root()?.querySelector("#cmaChatInput");
+    if (input) input.value = "";
+    clearReply();
+
+    setPeerTyping(true);
+
+    const tempId = "ai-pending-" + Date.now();
+    let lastPaint = 0;
+
+    const pushTemp = () => {
+      activeMessages.push({
+        id: tempId,
+        conversation_id: "nexa-ai",
+        sender_id: "nexa-ai",
+        message_type: "text",
+        content: "",
+        file_url: "",
+        file_name: "",
+        reply_to: null,
+        status: "sent",
+        duration: 0,
+        created_at: new Date().toISOString(),
+        edited_at: null,
+        deleted_at: null,
+        reactions: {}
+      });
+    };
+
+    try {
+      await AI.send(text || "", imageFile || null, {
+        onUserMessage: function () {
+          activeMessages = loadAiMessages();
+          paintMessages(true);
+          updateAiInboxPreview();
+        },
+        onChunk: function (fullText) {
+          setPeerTyping(false);
+          let m = activeMessages.find(x => x.id === tempId);
+          if (!m) { pushTemp(); m = activeMessages.find(x => x.id === tempId); }
+          if (m) m.content = fullText;
+          const now = Date.now();
+          if (now - lastPaint > 150) {
+            lastPaint = now;
+            paintMessages(false);
+          }
+        },
+        onDone: function () {
+          activeMessages = loadAiMessages();
+          paintMessages(true);
+          setPeerTyping(false);
+          updateAiInboxPreview();
+        },
+        onError: function (err) {
+          activeMessages = loadAiMessages();
+          paintMessages(false);
+          setPeerTyping(false);
+          notify(err || "Nexa AI উত্তর দিতে পারলো না।", "error");
+        }
+      });
+    } catch (e) {
+      setPeerTyping(false);
+      activeMessages = loadAiMessages();
+      paintMessages(false);
+      notify((e && e.message) || "Nexa AI উত্তর দিতে পারলো না।", "error");
+    }
+  }
+
   async function sendText() {
     const input = root()?.querySelector("#cmaChatInput");
     const content = input?.value.trim();
@@ -2866,6 +3406,13 @@
     clearTimeout(myTypingTimer);
     lastTypingSent = 0;
     sendTyping(false);
+
+    // Nexa AI thread: DB-te na, local AI store + /api/nexa-chat.
+    if (activeConversation.isAi) {
+      emojisIn(content).reverse().forEach(pushRecentEmoji);
+      await sendAiText(content, null);
+      return;
+    }
 
     try {
       if (input) input.value = "";
@@ -2896,6 +3443,16 @@
 
   async function sendAttachment(file) {
     if (!file || !activeConversation) return;
+
+    // Nexa AI: shudhu photo (text + image) — kono upload / DB na.
+    if (activeConversation.isAi) {
+      if (!file.type.startsWith("image/")) {
+        notify("Nexa AI ke shudhu photo pathano jay.", "error");
+        return;
+      }
+      await sendAiText("", file);
+      return;
+    }
 
     notify("Uploading...", "info");
 
@@ -3023,6 +3580,9 @@
       sendText();
     });
 
+    rootElement.querySelector("#cmaAiSearch")
+      ?.addEventListener("input", () => paintAiHistoryList(rootElement));
+
     rootElement.querySelector("#cmaFileInput")
       ?.addEventListener("change", event => {
         const file = event.target.files[0];
@@ -3130,6 +3690,8 @@
   }
 
   function openReactPopup(messageId) {
+    // Nexa AI thread-e react / edit / delete / reply nei.
+    if (activeConversation?.isAi) return;
     const page = root()?.querySelector(".cma-chat-page");
     if (!page) return;
 
@@ -3397,6 +3959,7 @@
     };
 
     box.addEventListener("pointerdown", e => {
+      if (activeConversation?.isAi) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
 
       const r = e.target.closest(".cma-chat-row");
@@ -3478,6 +4041,7 @@
   }
 
   async function saveEdit() {
+    if (activeConversation?.isAi) return;
     const modal = root()?.querySelector("#cmaEditModal");
     const input = root()?.querySelector("#cmaEditInput");
     const message = activeMessages.find(m => m.id === editingId);
@@ -3520,6 +4084,7 @@
   }
 
   async function deleteMessage(messageId) {
+    if (activeConversation?.isAi) return;
     const message = activeMessages.find(m => m.id === messageId);
     if (!message || message.sender_id !== myId || message.deleted_at) return;
 
@@ -3572,6 +4137,7 @@
 
   async function deleteConversation(conversationId) {
     if (!conversationId) return;
+    if (conversationId === "nexa-ai" || activeConversation?.isAi) return;
 
     const item = conversationsCache.find(x => x.id === conversationId);
     const who = item ? displayName(item) : "this conversation";
@@ -3634,6 +4200,7 @@
   }
 
   async function setReaction(messageId, emoji) {
+    if (activeConversation?.isAi) return;
     const message = activeMessages.find(m => m.id === messageId);
     if (!message || message.deleted_at || !myId ||
         message.message_type === "call") return;
@@ -4579,12 +5146,22 @@
       if (menu && !(button && button.dataset.msgAction === "menu")) {
         menu.classList.remove("open");
       }
+      const aiHistory = rootElement.querySelector("#cmaAiHistory");
+      if (
+        aiHistory &&
+        !(button && button.dataset.msgAction === "ai-history") &&
+        !event.target.closest("#cmaAiHistory")
+      ) {
+        aiHistory.classList.remove("open");
+      }
 
       if (!event.target.closest("#cmaReactPop")) {
         closeReactPopup();
       }
 
       if (!button) {
+        // Nexa AI thread-e double-tap react / popup nei.
+        if (activeConversation?.isAi) return;
         if (Date.now() - swipedAt < 450) return;
 
         // Tap on any message (text / voice / file / photo) => reaction popup
@@ -4657,6 +5234,102 @@
 
       if (action === "menu") {
         menu?.classList.toggle("open");
+      }
+
+      if (action === "ai-history") {
+        const panel = rootElement.querySelector("#cmaAiHistory");
+        panel?.classList.toggle("open");
+        if (panel?.classList.contains("open")) {
+          await renderAiHistoryList(rootElement);
+        }
+      }
+
+      if (action === "ai-rename" && window.CMANexaAI) {
+        aiRenameChatId = button.dataset.chatId;
+        const input = rootElement.querySelector("#cmaAiRenameInput");
+        if (input) input.value = button.dataset.title || "";
+        rootElement.querySelector("#cmaAiHistory")?.classList.remove("open");
+        rootElement.querySelector("#cmaAiRenameModal")?.classList.add("open");
+        setTimeout(() => input?.focus(), 60);
+      }
+
+      if (action === "ai-rename-cancel") {
+        rootElement.querySelector("#cmaAiRenameModal")?.classList.remove("open");
+      }
+
+      if (action === "ai-rename-save" && window.CMANexaAI) {
+        const title =
+          rootElement.querySelector("#cmaAiRenameInput")?.value.trim();
+        rootElement.querySelector("#cmaAiRenameModal")?.classList.remove("open");
+        if (aiRenameChatId && title) {
+          const ok = await window.CMANexaAI.renameChat(aiRenameChatId, title);
+          notify(ok ? "Chat-er naam bodle gese." : "Naam bodlano gelo na.",
+            ok ? "success" : "error");
+        }
+        aiRenameChatId = null;
+      }
+
+      if (action === "ai-delete" && window.CMANexaAI) {
+        aiDeleteChatId = button.dataset.chatId;
+        rootElement.querySelector("#cmaAiHistory")?.classList.remove("open");
+        rootElement.querySelector("#cmaAiDeleteModal")?.classList.add("open");
+      }
+
+      if (action === "ai-delete-cancel") {
+        rootElement.querySelector("#cmaAiDeleteModal")?.classList.remove("open");
+        aiDeleteChatId = null;
+      }
+
+      if (action === "ai-delete-confirm" && window.CMANexaAI) {
+        rootElement.querySelector("#cmaAiDeleteModal")?.classList.remove("open");
+        if (aiDeleteChatId) {
+          const wasCurrent =
+            window.CMANexaAI.getCurrentChatId() === aiDeleteChatId;
+          const ok = await window.CMANexaAI.deleteChat(aiDeleteChatId);
+          notify(ok ? "Chat muche gese." : "Chat muchte parlam na.",
+            ok ? "success" : "error");
+          if (ok && wasCurrent) {
+            await window.CMANexaAI.newChat();
+            activeMessages = loadAiMessages();
+            paintMessages(true);
+            updateAiInboxPreview();
+          }
+        }
+        aiDeleteChatId = null;
+      }
+
+      if (action === "ai-copy") {
+        const text = button.dataset.text || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          notify("Copy hoye gese.", "success");
+        } catch (e) {
+          notify("Copy kora gelo na.", "error");
+        }
+      }
+
+      if (action === "ai-regenerate") {
+        await regenerateAi();
+      }
+
+      if (action === "ai-suggest") {
+        await sendAiText(button.dataset.text || "", null);
+      }
+
+      if (action === "ai-new-chat" && window.CMANexaAI) {
+        await window.CMANexaAI.newChat();
+        rootElement.querySelector("#cmaAiHistory")?.classList.remove("open");
+        activeMessages = loadAiMessages();
+        paintMessages(true);
+        updateAiInboxPreview();
+      }
+
+      if (action === "ai-open-chat" && window.CMANexaAI) {
+        await window.CMANexaAI.switchChat(button.dataset.chatId);
+        rootElement.querySelector("#cmaAiHistory")?.classList.remove("open");
+        activeMessages = loadAiMessages();
+        paintMessages(true);
+        updateAiInboxPreview();
       }
 
       if (action === "theme") {
@@ -4887,6 +5560,17 @@
     bindEvents(rootElement);
 
     await showInbox();
+
+    // Menu theke Nexa AI tile: inbox kholar por
+    // soja AI thread-e dhukiye dao.
+    if (window.cmaOpenNexaAi) {
+      window.cmaOpenNexaAi = false;
+      try {
+        await openConversation("nexa-ai");
+      } catch (error) {
+        console.warn("Could not open Nexa AI thread:", error);
+      }
+    }
   }
 
   /* ---------- Global start (online status + incoming calls anywhere) ---------- */
@@ -4950,6 +5634,7 @@
 
   MODULE.render = render;
   MODULE.openDirect = openDirect;
+  MODULE.openConversation = openConversation;
   MODULE.cleanup = cleanup;
 
 })();

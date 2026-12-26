@@ -1,6 +1,6 @@
 
 /* ==========================================
-   CHANGE MAKER ACADEMY
+   CMA COMMUNITY
    COMMUNITY CREATOR PANEL
    Role-secured publishing
 ========================================== */

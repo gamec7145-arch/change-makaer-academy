@@ -1,6 +1,6 @@
 
 /* =========================================
-   CHANGE MAKER ACADEMY
+   CMA COMMUNITY
    COMMUNITY FEED MODULE
    Standard Post Card + Composer + Events
    PART 1 OF 3
@@ -54,12 +54,22 @@
     let storyGroups = [];
     let storySeenIds = new Set();
     let storyViewerState = null;
+
+    // Photo viewer (feed photo tap): khola thakle state,
+    // na thakle null. Story viewer-er motoi pattern.
+    let photoViewerState = null;
     let storyInput = null;
 
     // Long-press (Like dhore rakha) picker-er jonno shared state.
     let longPressTimer = null;
     let longPressFired = false;
     let suppressNextClick = false;
+
+    // Reels video: single tap (pause/play) vs double-tap (like)
+    // alada korte prothom tap-e 280ms wait — Instagram-er moto.
+    let reelTapTimer = null;
+    let reelTapLastTime = 0;
+    let reelTapVideo = null;
 
     // Create Post screen (Facebook-style): khola thakle state,
     // na thakle null. tags = Map(user_id -> profile).
@@ -72,9 +82,12 @@
         creator: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>`,
         notification: `<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>`,
         reels: `<svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M10 8.75v6.5l5.5-3.25z" fill="currentColor" stroke="none"/></svg>`,
+        shop: `<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
         search: `<svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>`,
+        menu: `<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`,
  message: `<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.7L3 21l1.8-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/></svg>`,
         thumb: `<svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`,
+        heart: `<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
         share: `<svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>`,
         soundOff: `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
         soundOn: `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`,
@@ -86,7 +99,8 @@
         pin: `<svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
         back: `<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>`,
         x: `<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
-        check: `<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`
+        check: `<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`,
+        music: `<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`
     };
 
     const Feed = {
@@ -115,7 +129,10 @@
 
                     <div class="cma-composer-top">
 
-                        <div id="cmaComposerAvatar" class="cma-composer-avatar">
+                        <div id="cmaComposerAvatar" class="cma-composer-avatar"
+                            role="button" tabindex="0"
+                            data-cma-action="open-profile"
+                            aria-label="Open your profile">
                             <svg viewBox="0 0 24 24"
                                 width="22" height="22"
                                 fill="none" stroke="var(--cma-text)"
@@ -129,7 +146,8 @@
                             type="button"
                             class="cma-composer-pill"
                             data-cma-action="create-post"
-                            aria-label="Create a post">
+                            aria-label="Create a post"
+                            data-i18n="composer.whatsOnMind">
                             What's on your mind?
                         </button>
 
@@ -147,7 +165,7 @@
                                 <circle cx="8.5" cy="9" r="1.5"/>
                                 <path d="m21 15-5-5L5 20"/>
                             </svg>
-                            <span>Photo</span>
+                            <span data-i18n="feed.photo">Photo</span>
                         </button>
 
                         <button
@@ -163,7 +181,7 @@
                                 <rect x="2" y="5" width="15" height="14" rx="2"/>
                                 <path d="m17 10 5-3v10l-5-3z"/>
                             </svg>
-                            <span>Video</span>
+                            <span data-i18n="feed.video">Video</span>
                         </button>
 
                     </div>
@@ -171,6 +189,7 @@
                 </section>
             `;
         },
+
        async loadComposerAvatar(root) {
     const avatarBox = root?.querySelector("#cmaComposerAvatar");
     const user = Core.getCurrentUser();
@@ -212,18 +231,22 @@
 },
        
 
-        // Facebook-style top icon nav — Home / Profile / Reels /
-        // Friends / Creator Panel / Notification. Home + Reels
-        // ekhanei banano hoy; baki page-er nav router/profile
-        // theke ashe (Reels button observer diye jog hoy).
-        topNavHTML(activePage) {
+        // Facebook-style top icon nav — Home / Friends / Reels /
+        // Notification / Message. Home + Reels ekhanei banano
+        // hoy; baki page-er nav router/profile theke ashe
+        // (Reels button observer diye jog hoy).
+        // withMarketplace=true hole dan sheshe Marketplace (shop)
+        // icon-o thakbe — Reels page-e Facebook-er moto 6 ta icon.
+        // Marketplace router-er page na (Menu-r view), tai er
+        // button-e data-cma-page na — data-cma-marketplace, click
+        // handler renderReels-e boshe.
+        topNavHTML(activePage, withMarketplace) {
             const items = [
                 ["home", "Home", Icons.home],
-                ["profile", "Profile", Icons.profile],
-                ["reels", "Reels", Icons.reels],
                 ["friends", "Friends", Icons.friends],
-                ["creator", "Creator Panel", Icons.creator],
-                ["notifications", "Notification", Icons.notification]
+                ["reels", "Reels", Icons.reels],
+                ["notifications", "Notification", Icons.notification],
+                ["messaging", "Message", Icons.message]
             ];
 
             return `
@@ -233,9 +256,17 @@
                             type="button" data-cma-page="${item[0]}"
                             aria-label="${item[1]}">
                             <span class="cma-nav-icon">${item[2]}</span>
-                            <span>${item[1]}</span>
+                            <span data-i18n="${item[0] === "messaging" ? "nav.message" : "nav." + item[0]}">${item[1]}</span>
                         </button>
                     `).join("")}
+                    ${withMarketplace ? `
+                        <button class="cma-nav-item"
+                            type="button" data-cma-marketplace
+                            aria-label="Marketplace">
+                            <span class="cma-nav-icon">${Icons.shop}</span>
+                            <span data-i18n="nav.marketplace">Marketplace</span>
+                        </button>
+                    ` : ""}
                 </nav>
             `;
         },
@@ -248,25 +279,24 @@
                 <main class="cma-community">
 
                     <header class="cma-header">
-                        <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+                        <a href="?" class="cma-back-arrow" aria-label="Back to main page" title="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
                         <a href="?" class="cma-header-title"
             style="color:inherit;text-decoration:none;"
             aria-label="Back to main page">
-                            <span>Change Maker</span>
-                            <span class="cma-green">Community</span>
+                            <span>Change Maker</span> <span class="cma-green">Community</span>
                         </a>
 
                         <div style="display:flex;align-items:center;gap:10px;">
     <button class="cma-icon-button"
-        type="button" data-cma-page="messaging"
-        aria-label="Messages">
-        ${Icons.message}
-    </button>
-
-    <button class="cma-icon-button"
         type="button" data-cma-action="search"
         aria-label="Search">
         ${Icons.search}
+    </button>
+
+    <button class="cma-icon-button"
+        type="button" data-cma-action="menu"
+        aria-label="Menu">
+        ${Icons.menu}
     </button>
 </div>
                     </header>
@@ -281,7 +311,7 @@
                     <section class="cma-feed-list" id="cmaFeedList">
                         <div class="cma-empty-feed">
                             <div class="cma-empty-icon">✦</div>
-                            <p>Welcome to Change Maker Community</p>
+                            <p>Welcome to CMA Community</p>
                             <span>Community posts will appear here.</span>
                         </div>
                     </section>
@@ -304,7 +334,7 @@
         // Share ager post card-er motoi kaj kore.
         // ==================================================
 
-        async renderReels(root) {
+        async renderReels(root, options) {
             root = root || Core.getRoot?.();
             if (!root) return;
 
@@ -313,30 +343,12 @@
             document.body.classList.add("cma-reels-open");
 
             this.closeStoryViewer();
+            this.closePhotoViewer();
 
             root.innerHTML = `
                 <main class="cma-community cma-reels-page">
 
-                    ${this.topNavHTML("reels")}
-
-                    <header class="cma-header">
-                        <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-                        <span class="cma-header-title cma-reels-title">Reels</span>
-
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <button class="cma-icon-button"
-                                type="button" data-cma-page="messaging"
-                                aria-label="Messages">
-                                ${Icons.message}
-                            </button>
-
-                            <button class="cma-icon-button"
-                                type="button" data-cma-action="search"
-                                aria-label="Search">
-                                ${Icons.search}
-                            </button>
-                        </div>
-                    </header>
+                    ${this.topNavHTML("reels", true)}
 
                     <section class="cma-reels" id="cmaReelsList">
                         <p class="cma-empty-message">Loading reels...</p>
@@ -371,6 +383,12 @@
                     return;
                 }
 
+                // Follow button-er state: amar shob friendship row
+                // ekbar-e ene author onujayi map koro (Friends
+                // page-er getRelationships-er motoi).
+                const followMap = await this.loadReelFollowMap();
+                const me = Core.getCurrentUser();
+
                 const ids = [...new Set(posts.map(p => p.user_id))];
                 let profileMap = {};
 
@@ -384,6 +402,21 @@
                         profileMap[p.user_id] = p;
                     });
                 }
+
+                // Sound: reel gulo kon sound use kore, ek query-te
+                // ene map koro (cma_sounds table na thakle khali).
+                let soundMap = {};
+                try {
+                    const soundIds = [...new Set(
+                        posts.map(p => p.sound_id).filter(Boolean)
+                    )];
+                    if (soundIds.length &&
+                        window.CMACommunitySounds?.getSoundsByIds) {
+                        const sounds = await window.CMACommunitySounds
+                            .getSoundsByIds(soundIds);
+                        sounds.forEach(s => { soundMap[s.id] = s; });
+                    }
+                } catch (e) {}
 
                 list.innerHTML = "";
 
@@ -401,6 +434,29 @@
                     );
                     const authorId = Core.escapeHTML(post.user_id || "");
                     const postId = Core.escapeHTML(post.id || "");
+
+                    // Follow button: nijer reel-e thakbe na; na
+                    // thakle "Follow", pending hole "Requested"
+                    // (ami pathale) ba "Accept" (se pathale),
+                    // accepted hole "Friends".
+                    const isOwnReel = !!me?.id && me.id === post.user_id;
+                    const fstate = isOwnReel
+                        ? null
+                        : (followMap[post.user_id] || "follow");
+                    const followLabel = fstate === "friends"
+                        ? "Friends"
+                        : fstate === "requested"
+                            ? "Requested"
+                            : fstate === "accept"
+                                ? "Accept"
+                                : "Follow";
+                    const followHTML = !fstate ? "" : `
+                        <button type="button" class="cma-reel-follow"
+                            data-cma-reel-follow="${authorId}"
+                            data-cma-reel-follow-state="${fstate}"
+                            ${(fstate === "requested" || fstate === "friends") ? "disabled" : ""}>
+                            ${followLabel}
+                        </button>`;
 
                     const authorOnline =
                         typeof Core.isUserOnline === "function" &&
@@ -420,20 +476,44 @@
                     const slide = document.createElement("section");
                     slide.className = "cma-reel";
                     slide.dataset.postId = post.id;
+                    slide._cmaDesc = post.description || "";
+                    if (post.hide_reactions) slide.classList.add("cma-reel-hide-reactions");
+
+                    // Video edit: filter + text/sticker overlay + effect.
+                    const vf = window.CMACommunityVideo?.FILTERS?.[post.video_filter];
+                    const reelFilterAttr = vf && vf.css ? ` style="filter: ${vf.css}"` : "";
+                    let reelOverlayHTML = "";
+                    try {
+                        const ovs = typeof post.video_overlays === "string"
+                            ? JSON.parse(post.video_overlays)
+                            : post.video_overlays;
+                        const eff = post.video_effect && post.video_effect !== "none" ? post.video_effect : "";
+                        if ((Array.isArray(ovs) && ovs.length) || eff) {
+                            const items = (Array.isArray(ovs) ? ovs : []).map(function (o) {
+                                const x = Math.max(0, Math.min(100, Number(o.x) || 50));
+                                const y = Math.max(0, Math.min(100, Number(o.y) || 50));
+                                const size = Math.max(12, Math.min(64, Number(o.size) || 20));
+                                const cls = o.kind === "sticker" ? "cma-reel-ov-sticker" : "cma-reel-ov-text";
+                                return `<span class="cma-reel-ov ${cls}" style="left:${x}%;top:${y}%;font-size:${size}px">${Core.escapeHTML(String(o.text || ""))}</span>`;
+                            }).join("");
+                            reelOverlayHTML = `<div class="cma-reel-overlays" aria-hidden="true">${eff ? `<i class="cma-reel-ov-effect cma-reel-ov-effect-${Core.escapeHTML(eff)}"></i>` : ""}${items}</div>`;
+                        }
+                    } catch (e) {}
 
                     slide.innerHTML = `
                         <video class="cma-reel-video"
                             src="${videoURL}"
+                            ${post.thumbnail_url ? `poster="${Core.escapeHTML(post.thumbnail_url)}"` : ""}
                             muted loop playsinline
                             preload="metadata"
-                            data-cma-reel-video></video>
+                            data-cma-reel-video${reelFilterAttr}></video>
+                        ${reelOverlayHTML}
+
+                        <button type="button" class="cma-reel-mute" data-cma-reel-mute="${postId}" aria-label="Sound on/off"><span class="cma-mute-ico-off">${Icons.soundOff}</span><span class="cma-mute-ico-on">${Icons.soundOn}</span></button>
 
                         <div class="cma-reel-play-state" aria-hidden="true"></div>
 
-                        <button type="button"
-                            class="cma-video-sound cma-reel-sound"
-                            data-cma-reel-sound="${postId}"
-                            aria-label="Sound on/off">${Icons.soundOff}</button>
+                        <div class="cma-reel-like-burst" aria-hidden="true"></div>
 
                         <div class="cma-reel-overlay">
                             <div class="cma-reel-author">
@@ -443,10 +523,16 @@
                                     ${avatarHTML}
                                 </button>
                                 <div class="cma-reel-author-text">
-                                    <button type="button"
-                                        data-cma-open-profile="${authorId}">
-                                        <strong>${name}</strong>
-                                    </button>
+                                    <div class="cma-reel-name-row">
+                                        <button type="button"
+                                            data-cma-open-profile="${authorId}">
+                                            <strong>${name}</strong>
+                                        </button>
+                                        <span class="cma-reel-globe"
+                                            title="Public"
+                                            aria-label="Public post">${Icons.globe}</span>
+                                        ${followHTML}
+                                    </div>
                                     ${username ? `
                                     <button type="button"
                                         data-cma-open-profile="${authorId}"
@@ -456,7 +542,7 @@
                                     <span class="cma-reel-time">${time}</span>
                                 </div>
                             </div>
-                            ${caption ? `<p class="cma-reel-caption">${caption}</p>` : ""}
+                            ${caption ? `<button type="button" class="cma-reel-caption" data-cma-reel-desc="${postId}">${caption}</button>` : ""}
                         </div>
 
                         <div class="cma-reel-actions">
@@ -469,7 +555,7 @@
                             </button>
                             <button type="button"
                                 class="cma-reel-action cma-action-btn"
-                                data-cma-comments="${postId}">
+                                data-cma-comments="${postId}"${post.comments_enabled === false ? ' data-cma-comments-off="1"' : ""}>
                                 <span class="cma-action-emoji">${Icons.message}</span>
                                 <span class="cma-reel-count"
                                     data-cma-reel-comment-count></span>
@@ -478,7 +564,20 @@
                                 class="cma-reel-action cma-action-btn"
                                 data-cma-share="${postId}">
                                 <span class="cma-action-emoji">${Icons.share}</span>
+                                <span class="cma-reel-count"
+                                    data-cma-reel-share-count></span>
                             </button>
+                        </div>
+
+                        <button type="button" class="cma-reel-more"
+                            data-cma-reel-more="${postId}"
+                            aria-label="More options">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg>
+                        </button>
+
+                        <div class="cma-reel-progress" aria-hidden="true">
+                            <div class="cma-reel-progress-fill"
+                                data-cma-reel-progress-fill></div>
                         </div>
                     `;
 
@@ -486,9 +585,44 @@
 
                     this.loadPostReactions(post.id);
                     this.loadReelCommentCount(post.id, slide);
+                    this.loadReelShareCount(post.id, slide);
+
+                    // Sound thakle disc + "♪ title" bosaw.
+                    try {
+                        const snd = post.sound_id
+                            ? soundMap[post.sound_id]
+                            : null;
+                        if (snd && window.CMACommunitySounds?.enhanceReelSlide) {
+                            window.CMACommunitySounds.enhanceReelSlide(
+                                slide, post, snd
+                            );
+                        }
+                    } catch (e) {}
                 });
 
                 scanReelVideos();
+
+                // Homepage theke video-te tap kore ashle oi
+                // video-ta shamne ano — 50-ta reel-er moddhe
+                // khuje scroll koro. Observer (0.6) tokhon
+                // shetai auto-play korbe. Na pele (purono
+                // video, list-er baire) prothom reel-i thakbe.
+                const targetId = options?.postId;
+
+                if (targetId) {
+                    const target = list.querySelector(
+                        '.cma-reel[data-post-id="' +
+                        String(targetId).replace(/"/g, "") +
+                        '"]'
+                    );
+
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: "auto",
+                            block: "start"
+                        });
+                    }
+                }
 
             } catch (e) {
                 // media_type column ekhono toiri na hole (SQL run
@@ -497,6 +631,27 @@
                 list.innerHTML =
                     '<p class="cma-empty-message">Reels load kora jay nai.</p>';
             }
+        },
+
+        // Reels rail-er count: Facebook-er moto compact — 1000 -> "1K",
+        // 59000 -> "59K", 1200000 -> "1.2M". 0 hole khali string
+        // (number lukano thakbe, ager motoi).
+        formatReelCount(n) {
+            n = Number(n) || 0;
+            if (n <= 0) return "";
+            if (n < 1000) return String(n);
+            if (n < 1000000) {
+                const k = n / 1000;
+                const s = k >= 100
+                    ? String(Math.round(k))
+                    : String(Math.round(k * 10) / 10).replace(/\.0$/, "");
+                return s + "K";
+            }
+            const m = n / 1000000;
+            const s = m >= 100
+                ? String(Math.round(m))
+                : String(Math.round(m * 10) / 10).replace(/\.0$/, "");
+            return s + "M";
         },
 
         async loadReelCommentCount(postId, slide) {
@@ -511,9 +666,186 @@
                 if (error) throw error;
 
                 const el = slide.querySelector("[data-cma-reel-comment-count]");
-                if (el) el.textContent = (count || 0) > 0 ? String(count) : "";
+                if (el) el.textContent = this.formatReelCount(count);
             } catch (e) {
                 console.warn("Reel comment count:", e?.message || e);
+            }
+        },
+
+        // Reels-er Share count: cma_community_shares table-e koyta
+        // share row ache. 0 hole number lukano thakbe (khali span).
+        async loadReelShareCount(postId, slide) {
+            if (!postId || !slide) return;
+
+            try {
+                const { count, error } = await db
+                    .from("cma_community_shares")
+                    .select("id", { count: "exact", head: true })
+                    .eq("post_id", postId);
+
+                if (error) throw error;
+
+                const el = slide.querySelector("[data-cma-reel-share-count]");
+                if (el) el.textContent = this.formatReelCount(count);
+            } catch (e) {
+                // Shares table ekhono toiri na hole (SQL run hoy nai)
+                // count shudhu lukano thakbe — Reels cholbe.
+                console.warn("Reel share count:", e?.message || e);
+            }
+        },
+
+        // Reels-er Follow button-er state: amar shob friendship
+        // row ekbar-e ene author onujayi map koro. Friends
+        // page-er getRelationships-er motoi (cma-community-
+        // friends.js): status "pending"/"accepted". Map-er
+        // value: "friends" | "requested" (ami pathaisi) |
+        // "accept" (se pathaise) | (na thakle "follow").
+        async loadReelFollowMap() {
+            const map = {};
+            const me = Core.getCurrentUser();
+            if (!me?.id) return map;
+            try {
+                const { data } = await db.from("cma_community_friendships")
+                    .select("requester_id, addressee_id, status")
+                    .or(`requester_id.eq.${me.id},addressee_id.eq.${me.id}`);
+                (data || []).forEach(row => {
+                    const other = row.requester_id === me.id
+                        ? row.addressee_id
+                        : row.requester_id;
+                    if (row.status === "accepted") {
+                        map[other] = "friends";
+                    } else if (row.status === "pending") {
+                        map[other] = row.requester_id === me.id
+                            ? "requested"
+                            : "accept";
+                    }
+                });
+            } catch (err) {
+                console.warn("Reel follow state load hoy nai:", err);
+            }
+            return map;
+        },
+
+        // Reels-er Follow button: Friends page-er add-friend
+        // flow-er motoi (cma-community-friendships insert) —
+        // notun "follow" system na. "Follow" tap korle
+        // request jay, button "Requested" hoye jay; "Accept"
+        // tap korle request accept hoye "Friends" hoye jay.
+        async sendReelFollow(btn) {
+            if (!btn) return;
+            const userId = btn.getAttribute("data-cma-reel-follow");
+            const state = btn.getAttribute("data-cma-reel-follow-state");
+            if (!userId) return;
+            if (state === "requested" || state === "friends") return;
+            const me = Core.getCurrentUser();
+            if (!me?.id) {
+                Core.notice("Friend request pathate age log in koro.");
+                return;
+            }
+            btn.disabled = true;
+            try {
+                if (state === "accept") {
+                    const { error } = await db
+                        .from("cma_community_friendships")
+                        .update({ status: "accepted" })
+                        .eq("requester_id", userId)
+                        .eq("addressee_id", me.id)
+                        .eq("status", "pending");
+                    if (error) throw error;
+                    btn.textContent = "Friends";
+                    btn.setAttribute("data-cma-reel-follow-state", "friends");
+                    Core.notice("Friend request accept kora hoyeche.");
+                } else {
+                    const { error } = await db
+                        .from("cma_community_friendships")
+                        .insert({
+                            requester_id: me.id,
+                            addressee_id: userId,
+                            status: "pending"
+                        });
+                    if (error) throw error;
+                    btn.textContent = "Requested";
+                    btn.setAttribute("data-cma-reel-follow-state", "requested");
+                    Core.notice("Friend request pathano hoyeche.");
+                }
+            } catch (err) {
+                btn.disabled = false;
+                Core.notice("Friend request pathano jay nai, abar try koro.");
+            }
+        },
+
+        // Reels-er "..." menu: shudhu je action-gulo asholei
+        // kaaj kore seguloi thakbe. Share = sharePost (Web
+        // Share API na thakle link copy + share count jog).
+        // Copy link = post-er URL clipboard-e. Save post /
+        // Report app-e kothao nai (openPostMenu-teo sudhu
+        // Edit/Delete), tai fake button banano hoy nai —
+        // menu-te nei.
+        openReelMoreMenu(btn) {
+            if (!btn) return;
+            const postId = btn.getAttribute("data-cma-reel-more");
+            if (!postId) return;
+            const old = document.querySelector(".cma-reel-more-menu");
+            if (old) old.remove();
+            const menu = document.createElement("div");
+            menu.className = "cma-reel-more-menu";
+            menu.innerHTML = `
+                <button type="button" data-cma-reel-more-share="${postId}">Share</button>
+                <button type="button" data-cma-reel-more-copy="${postId}">Copy link</button>
+            `;
+            btn.parentElement.appendChild(menu);
+            requestAnimationFrame(() => menu.classList.add("open"));
+            const close = (ev) => {
+                if (!menu.contains(ev.target)) {
+                    menu.remove();
+                    document.removeEventListener("click", close);
+                }
+            };
+            setTimeout(() => document.addEventListener("click", close), 0);
+        },
+
+        // Post-er link copy: sharePost-er URL-ta (/?page=
+        // community&post=<id>) clipboard-e boshay. Share
+        // count ekhane bare na — count shudhu ashol Share-e.
+        async copyPostLink(postId) {
+            if (!postId) return;
+            const url = window.location.origin + "/?page=community&post=" + postId;
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(url);
+                } else {
+                    const t = document.createElement("textarea");
+                    t.value = url;
+                    document.body.appendChild(t);
+                    t.select();
+                    document.execCommand("copy");
+                    t.remove();
+                }
+                Core.notice("Post link copy hoyeche.");
+            } catch (err) {
+                Core.notice("Link copy kora jay nai.");
+            }
+        },
+
+        // Facebook: double-tap = like + boro thumbs-up burst.
+        // Double-tap kokhono unlike kore na — age thekei kono
+        // reaction thakle shudhu burst dekhabe.
+        async doubleTapLikeReel(slide) {
+            if (!slide) return;
+
+            flashReelLikeBurst(slide);
+
+            const postId = slide.dataset.postId;
+            if (!postId) return;
+
+            const already = this.myPostReactions &&
+                this.myPostReactions[postId];
+            if (already) return;
+
+            try {
+                await this.toggleReaction(postId, "like");
+            } catch (e) {
+                // toggleReaction nijei error notice dey.
             }
         },
 
@@ -1094,10 +1426,279 @@
             if (st.overlay) st.overlay.remove();
         },
 
+        // ==================================================
+        // PHOTO VIEWER — feed-er chobi-te tap korle
+        // full-screen viewer (Facebook-er moto): boro chobi,
+        // author + caption + Like / Comment / Share.
+        // Style design.css-e na — ekhan thekei inject hoy,
+        // jate design.css-er version bump na lage.
+        // ==================================================
+
+        ensurePhotoViewerStyles() {
+            if (document.getElementById("cma-photo-viewer-styles")) {
+                return;
+            }
+
+            const style = document.createElement("style");
+            style.id = "cma-photo-viewer-styles";
+            style.textContent = `
+.cma-photo-viewer {
+    position: fixed; inset: 0; z-index: 10050;
+    background: rgba(0,0,0,.94); color: #fff;
+    display: flex; flex-direction: column;
+}
+.cma-photo-viewer-top {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 14px 10px;
+}
+.cma-photo-viewer-author {
+    display: flex; align-items: center; gap: 10px;
+    min-width: 0; flex: 1;
+}
+.cma-photo-viewer-author .cma-avatar {
+    width: 40px; height: 40px; flex-shrink: 0;
+}
+.cma-photo-viewer-author-text { min-width: 0; }
+.cma-photo-viewer-author-text strong {
+    display: block; font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.cma-photo-viewer-author-text span {
+    display: block; font-size: 12px;
+    color: rgba(255,255,255,.7); margin-top: 2px;
+    overflow-wrap: anywhere;
+}
+.cma-photo-viewer-close {
+    width: 40px; height: 40px; flex: none;
+    border: 0; border-radius: 50%;
+    background: rgba(255,255,255,.14); color: #fff;
+    cursor: pointer; display: grid; place-items: center;
+}
+.cma-photo-viewer-close svg {
+    width: 20px; height: 20px;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+.cma-photo-viewer-body {
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 0 8px;
+}
+.cma-photo-viewer-body img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain;
+}
+.cma-photo-viewer-bottom { padding: 4px 16px 20px; }
+.cma-photo-viewer-caption {
+    margin: 0 0 12px; font-size: 15px; line-height: 1.55;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    max-height: 22vh; overflow-y: auto;
+}
+.cma-photo-viewer-actions {
+    display: flex; gap: 8px;
+    border-top: 1px solid rgba(255,255,255,.16);
+    padding-top: 12px;
+}
+.cma-photo-viewer-actions button {
+    flex: 1; display: flex; align-items: center;
+    justify-content: center; gap: 7px;
+    min-height: 44px; border: 0; border-radius: 10px;
+    background: rgba(255,255,255,.12); color: #fff;
+    font: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer;
+}
+.cma-photo-viewer-actions button:active { opacity: .8; }
+.cma-photo-viewer-actions button.cma-pv-liked {
+    background: var(--cma-green);
+}
+.cma-photo-viewer-actions svg {
+    width: 19px; height: 19px;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+`;
+
+            document.head.appendChild(style);
+        },
+
+        openPhotoViewer(card) {
+            if (!card) return;
+
+            this.closePhotoViewer();
+            this.ensurePhotoViewerStyles();
+
+            const img = card.querySelector("img.cma-post-image");
+            const src = img ? (img.getAttribute("src") || "") : "";
+            if (!src) return;
+
+            const postId = card.dataset.postId || "";
+
+            const caption = (
+                card.querySelector(".cma-post-caption")?.textContent ||
+                ""
+            ).trim();
+
+            const name = (
+                card.querySelector(".cma-post-author strong")?.textContent ||
+                "Member"
+            ).trim();
+
+            const username = (
+                card.querySelector(".cma-post-author .cma-post-user")
+                    ?.textContent || ""
+            ).trim();
+
+            const time = (
+                card.querySelector(
+                    ".cma-post-author > span:not(.cma-post-tagged)" +
+                    ":not(.cma-post-location)"
+                )?.textContent || ""
+            ).trim();
+
+            const avatarEl = card.querySelector(
+                ".cma-post-header .cma-avatar"
+            );
+
+            const avatarHTML = avatarEl ? avatarEl.outerHTML : "";
+
+            const likeBtn = card.querySelector("[data-cma-like]");
+
+            const liked = likeBtn?.getAttribute("aria-pressed") === "true";
+
+            const sub = [username, time].filter(Boolean).join(" · ");
+
+            const overlay = document.createElement("div");
+            overlay.className = "cma-photo-viewer";
+            overlay.id = "cmaPhotoViewer";
+            overlay.setAttribute("role", "dialog");
+            overlay.setAttribute("aria-modal", "true");
+
+            overlay.innerHTML = `
+                <div class="cma-photo-viewer-top">
+                    <div class="cma-photo-viewer-author">
+                        ${avatarHTML}
+                        <div class="cma-photo-viewer-author-text">
+                            <strong>${Core.escapeHTML(name)}</strong>
+                            ${sub ? `<span>${Core.escapeHTML(sub)}</span>` : ""}
+                        </div>
+                    </div>
+                    <button type="button"
+                        class="cma-photo-viewer-close"
+                        data-cma-photo-close
+                        aria-label="Close">${Icons.x}</button>
+                </div>
+                <div class="cma-photo-viewer-body">
+                    <img src="${Core.escapeHTML(src)}" alt="Post image">
+                </div>
+                <div class="cma-photo-viewer-bottom">
+                    ${caption ? `<p class="cma-photo-viewer-caption">${Core.escapeHTML(caption)}</p>` : ""}
+                    <div class="cma-photo-viewer-actions">
+                        <button type="button" data-cma-photo-like
+                            class="${liked ? "cma-pv-liked" : ""}">${Icons.thumb}<span>Like</span></button>
+                        <button type="button" data-cma-photo-comment>${Icons.message}<span>Comment</span></button>
+                        <button type="button" data-cma-photo-share>${Icons.share}<span>Share</span></button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(overlay);
+
+            const self = this;
+
+            photoViewerState = {
+                overlay,
+                keyHandler(event) {
+                    if (event.key === "Escape") self.closePhotoViewer();
+                }
+            };
+
+            document.addEventListener(
+                "keydown",
+                photoViewerState.keyHandler
+            );
+
+            overlay.addEventListener("click", async (event) => {
+                if (event.target.closest("[data-cma-photo-close]")) {
+                    self.closePhotoViewer();
+                    return;
+                }
+
+                if (event.target.closest("[data-cma-photo-like]")) {
+                    const btn = event.target.closest(
+                        "[data-cma-photo-like]"
+                    );
+
+                    await self.toggleReaction(postId, "like");
+
+                    // Card-er Like button live DOM-e update hoy —
+                    // shekhan theke notun state poro.
+                    const liveLike = document.querySelector(
+                        '[data-cma-like="' +
+                        String(postId).replace(/"/g, "") +
+                        '"]'
+                    );
+
+                    const nowLiked = liveLike?.getAttribute(
+                        "aria-pressed"
+                    ) === "true";
+
+                    btn.classList.toggle("cma-pv-liked", nowLiked);
+                    return;
+                }
+
+                if (event.target.closest("[data-cma-photo-comment]")) {
+                    self.closePhotoViewer();
+                    self.openComments(postId);
+                    return;
+                }
+
+                if (event.target.closest("[data-cma-photo-share]")) {
+                    await self.sharePost(postId);
+                    return;
+                }
+
+                // Backdrop-e tap (chobi / caption / button-er baire).
+                if (
+                    event.target === overlay ||
+                    event.target.classList.contains("cma-photo-viewer-body")
+                ) {
+                    self.closePhotoViewer();
+                }
+            });
+        },
+
+        closePhotoViewer() {
+            const st = photoViewerState;
+            photoViewerState = null;
+
+            if (!st) {
+                document.getElementById("cmaPhotoViewer")?.remove();
+                return;
+            }
+
+            if (st.keyHandler) {
+                document.removeEventListener("keydown", st.keyHandler);
+            }
+            if (st.overlay) st.overlay.remove();
+        },
+
         bindEvents(root) {
             if (!root || root.dataset.cmaFeedBound === "true") return;
 
             root.dataset.cmaFeedBound = "true";
+
+            // Composer avatar: keyboard-eo profile khola jay.
+            root.addEventListener("keydown", event => {
+                if (
+                    (event.key === "Enter" || event.key === " ") &&
+                    event.target && event.target.id === "cmaComposerAvatar"
+                ) {
+                    event.preventDefault();
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "profile" }
+                    }));
+                }
+            });
 
             root.addEventListener("click", async event => {
                 const profileButton = event.target.closest(
@@ -1116,11 +1717,16 @@
 
                 const button = event.target.closest(
                     "[data-cma-action], [data-cma-page], " +
+                    "[data-cma-marketplace], [data-cma-reel-follow], " +
+                    "[data-cma-reel-more], [data-cma-reel-more-share], " +
+                    "[data-cma-reel-more-copy], " +
                     "[data-cma-post-menu], [data-cma-like], " +
+                    "[data-cma-reel-sound-disc], [data-cma-reel-mute], " +
+                    "[data-cma-reel-sound-open], [data-cma-reel-desc], " +
                     "[data-cma-react-summary], [data-cma-share], " +
                     "[data-cma-comments], [data-cma-remove-photo], " +
                     "[data-cma-video-sound], video[data-cma-video], " +
-                    "[data-cma-reel-sound], video[data-cma-reel-video], " +
+                    "video[data-cma-reel-video], img.cma-post-image, " +
                     "[data-cma-story-create], [data-cma-story-group]"
                 );
 
@@ -1129,6 +1735,20 @@
                 if (button.dataset.cmaPage) {
                     window.dispatchEvent(new CustomEvent("cma:navigate", {
                         detail: { page: button.dataset.cmaPage }
+                    }));
+                    return;
+                }
+
+                // Reels-er top nav-er Marketplace (shop) icon:
+                // Menu-r ashol Marketplace page kholo (menu.js
+                // openView("marketplace") — ?page=community-menu
+                // &view=marketplace + pushState, tarpor openPage).
+                if (button.hasAttribute("data-cma-marketplace")) {
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: {
+                            page: "menu",
+                            view: "marketplace"
+                        }
                     }));
                     return;
                 }
@@ -1162,14 +1782,25 @@
                     return;
                 }
 
-                // Feed video-te tap korle play/pause.
+                // Feed photo-te tap korle full-screen photo viewer
+                // (Facebook-er moto: boro chobi + caption).
+                if (button.tagName === "IMG" &&
+                    button.classList.contains("cma-post-image")) {
+                    const card = button.closest("[data-post-id]");
+                    if (card) this.openPhotoViewer(card);
+                    return;
+                }
+
+                // Feed video-te tap korle play/pause na — Reels
+                // page-e oi video-ta shamne dekhabe (deep-link).
                 if (button.tagName === "VIDEO" &&
                     button.hasAttribute("data-cma-video")) {
-                    if (button.paused) {
-                        button.play().catch(() => {});
-                    } else {
-                        button.pause();
-                    }
+                    const card = button.closest("[data-post-id]");
+                    const postId = card ? card.dataset.postId || "" : "";
+
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "reels", postId }
+                    }));
 
                     return;
                 }
@@ -1180,6 +1811,20 @@
                     window.dispatchEvent(
                         new CustomEvent("cma:open-search")
                     );
+                    return;
+                }
+
+                if (action === "menu") {
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "menu" }
+                    }));
+                    return;
+                }
+
+                if (action === "open-profile") {
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "profile" }
+                    }));
                     return;
                 }
 
@@ -1200,34 +1845,40 @@
                     return;
                 }
 
-                // Reels video: sound button-e tap korle mute on/off.
-                if (button.hasAttribute("data-cma-reel-sound")) {
-                    const slide = button.closest(".cma-reel");
-                    const video = slide?.querySelector("video[data-cma-reel-video]");
-
-                    if (video) {
-                        video.muted = !video.muted;
-                        button.innerHTML = video.muted
-                            ? Icons.soundOff
-                            : Icons.soundOn;
-                    }
-
-                    return;
-                }
-
-                // Reels video-te tap korle play/pause.
+                // Reels video: single tap = play/pause, double-tap =
+                // like (Facebook). Duita tap-er parthokko korte
+                // prothom tap-e 280ms wait — dwitiyo tap ashle
+                // double-tap, na ashle single-tap.
                 if (button.tagName === "VIDEO" &&
                     button.hasAttribute("data-cma-reel-video")) {
                     const slide = button.closest(".cma-reel");
-                    if (button.paused) {
-                        delete button.dataset.cmaUserPaused;
-                        button.play().catch(() => {});
-                        flashReelPlayState(slide, "play");
-                    } else {
-                        button.pause();
-                        button.dataset.cmaUserPaused = "1";
-                        flashReelPlayState(slide, "pause");
+                    const now = Date.now();
+
+                    if (reelTapTimer && reelTapVideo === button &&
+                        (now - reelTapLastTime) < 300) {
+                        clearTimeout(reelTapTimer);
+                        reelTapTimer = null;
+                        reelTapVideo = null;
+                        this.doubleTapLikeReel(slide);
+                        return;
                     }
+
+                    reelTapLastTime = now;
+                    reelTapVideo = button;
+                    clearTimeout(reelTapTimer);
+                    reelTapTimer = setTimeout(() => {
+                        reelTapTimer = null;
+                        reelTapVideo = null;
+                        if (button.paused) {
+                            delete button.dataset.cmaUserPaused;
+                            button.play().catch(() => {});
+                            flashReelPlayState(slide, "play");
+                        } else {
+                            button.pause();
+                            button.dataset.cmaUserPaused = "1";
+                            flashReelPlayState(slide, "pause");
+                        }
+                    }, 280);
 
                     return;
                 }
@@ -1266,7 +1917,73 @@
                 }
 
                 if (button.dataset.cmaComments) {
+                    if (button.dataset.cmaCommentsOff === "1") {
+                        Core.showNotice("Ei reel-e comments off.", "info");
+                        return;
+                    }
                     this.openComments(button.dataset.cmaComments);
+                    return;
+                }
+
+                // Reels-er Follow pill: Friends page-er add-friend
+                // flow (sendReelFollow) — nijer reel-e button
+                // thake na, tai ekhane self-check lagbe na.
+                if (button.hasAttribute("data-cma-reel-follow")) {
+                    await this.sendReelFollow(button);
+                    return;
+                }
+
+                // Reels-er "..." menu kholo (Share / Copy link).
+                if (button.hasAttribute("data-cma-reel-more")) {
+                    this.openReelMoreMenu(button);
+                    return;
+                }
+
+                if (button.dataset.cmaReelMoreShare) {
+                    document.querySelector(".cma-reel-more-menu")?.remove();
+                    this.sharePost(button.dataset.cmaReelMoreShare);
+                    return;
+                }
+
+                if (button.dataset.cmaReelMoreCopy) {
+                    document.querySelector(".cma-reel-more-menu")?.remove();
+                    this.copyPostLink(button.dataset.cmaReelMoreCopy);
+                    return;
+                }
+
+                // Reel-er sound button (chouko cover): sound page kholo.
+                if (button.closest("[data-cma-reel-sound-disc]")) {
+                    const slide = button.closest(".cma-reel");
+                    const sid = slide && slide._cmaSound ? slide._cmaSound.id : null;
+                    if (sid && window.CMACommunitySounds?.openSoundPage) {
+                        window.CMACommunitySounds.openSoundPage(sid);
+                    }
+                    return;
+                }
+
+                // Reel-er mute button (upor-dan): oi reel-er sound on/off.
+                if (button.closest("[data-cma-reel-mute]")) {
+                    const slide = button.closest(".cma-reel");
+                    if (window.CMACommunitySounds?.toggleSoundForSlide) {
+                        window.CMACommunitySounds.toggleSoundForSlide(slide);
+                    }
+                    return;
+                }
+
+                // Reel-er title/caption: YouTube-er moto description sheet.
+                if (button.dataset.cmaReelDesc !== undefined) {
+                    this.openReelDescription(button.dataset.cmaReelDesc);
+                    return;
+                }
+
+                // Reel-er "♪ title" line: sound page kholo.
+                if (button.closest("[data-cma-reel-sound-open]")) {
+                    const sid = button
+                        .closest("[data-cma-reel-sound-open]")
+                        .getAttribute("data-cma-reel-sound-open");
+                    if (window.CMACommunitySounds?.openSoundPage) {
+                        window.CMACommunitySounds.openSoundPage(sid);
+                    }
                     return;
                 }
             });
@@ -1474,6 +2191,17 @@
                         <span class="cma-create-title">Create post</span>
                         <button type="button" class="cma-create-post-btn" data-cma-create-submit disabled>Post</button>
                     </div>
+                    <div class="cma-video-flow" id="cmaVideoFlow" hidden>
+                        <div class="cma-video-flow-top">
+                            <button type="button" class="cma-video-add-sound" data-cma-video-add-sound>
+                                <span class="cma-video-add-sound-ico">${Icons.music}</span><span id="cmaVideoAddSoundLabel">Add sound</span>
+                            </button>
+                        </div>
+                        <div class="cma-video-flow-preview" id="cmaVideoFlowPreview"></div>
+                        <div class="cma-video-flow-actions">
+                            <button type="button" class="cma-video-next" data-cma-video-next>Next</button>
+                        </div>
+                    </div>
                     <div class="cma-create-body">
                         <div class="cma-create-author">
                             <span class="cma-create-ava">${avatarHTML}</span>
@@ -1482,7 +2210,7 @@
                                 <span class="cma-create-public">${Icons.globe}<span>Public</span></span>
                             </span>
                         </div>
-                        <textarea class="cma-create-input" id="cmaCreatePostInput" placeholder="What's on your mind?" rows="3" aria-label="What's on your mind?"></textarea>
+                        <textarea class="cma-create-input" id="cmaCreatePostInput" placeholder="What's on your mind?" data-i18n-placeholder="composer.whatsOnMind" rows="3" aria-label="What's on your mind?"></textarea>
                         <div class="cma-create-error" id="cmaCreatePostError" role="alert" hidden></div>
                         <div class="cma-create-media">
                             <div id="cmaSelectedPhoto" class="cma-selected-photo"></div>
@@ -1490,12 +2218,13 @@
                         </div>
                         <div class="cma-create-chips" id="cmaCreatePostChips"></div>
                         <div class="cma-create-loc" id="cmaCreatePostLocation"></div>
+                        <div class="cma-create-sound" id="cmaCreatePostSound"></div>
                         <div class="cma-create-options">
                             <button type="button" class="cma-create-opt" data-cma-create-opt="photo">
-                                <span class="cma-create-opt-icon" style="--cma-opt-c:#16a34a">${Icons.photo}</span><span>Photo</span>
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#16a34a">${Icons.photo}</span><span data-i18n="feed.photo">Photo</span>
                             </button>
                             <button type="button" class="cma-create-opt" data-cma-create-opt="video">
-                                <span class="cma-create-opt-icon" style="--cma-opt-c:#C92A44">${Icons.video}</span><span>Video</span>
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#C92A44">${Icons.video}</span><span data-i18n="feed.video">Video</span>
                             </button>
                             <button type="button" class="cma-create-opt" data-cma-create-opt="camera">
                                 <span class="cma-create-opt-icon" style="--cma-opt-c:#D97706">${Icons.camera}</span><span>Camera</span>
@@ -1505,6 +2234,9 @@
                             </button>
                             <button type="button" class="cma-create-opt" data-cma-create-opt="checkin">
                                 <span class="cma-create-opt-icon" style="--cma-opt-c:#C92A44">${Icons.pin}</span><span>Check in</span>
+                            </button>
+                            <button type="button" class="cma-create-opt" data-cma-create-opt="sound">
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#D93A4A">${Icons.music}</span><span>Sound</span>
                             </button>
                         </div>
                     </div>
@@ -1550,6 +2282,9 @@
                 tagResults: [],
                 tagToken: 0,
                 location: "",
+                sound: null,
+                videoFlow: false,
+                videoStep: "pick",
                 submitting: false,
                 keyHandler: null,
                 navHandler: null
@@ -1593,6 +2328,18 @@
 
             document.body.style.overflow = "hidden";
 
+            // Sound page theke "Use this sound" kore ashle oi
+            // sound-ta age thekei bechhe thakbe.
+            try {
+                const pending = window.CMACommunitySounds?.takePendingSound
+                    ? window.CMACommunitySounds.takePendingSound()
+                    : null;
+                if (pending) {
+                    createPostState.sound = pending;
+                    this.renderCreatePostSound();
+                }
+            } catch (e) {}
+
             const textarea = overlay.querySelector("#cmaCreatePostInput");
             if (textarea) textarea.focus();
 
@@ -1601,7 +2348,11 @@
             if (initialAction === "photo") {
                 this.triggerCreatePostPhoto();
             } else if (initialAction === "video") {
-                this.triggerCreatePostVideo();
+                if (window.CMACommunityVideo?.openVideoFlow) {
+                    window.CMACommunityVideo.openVideoFlow({ sound: createPostState?.sound || null });
+                } else {
+                    this.triggerCreatePostVideo();
+                }
             }
         },
 
@@ -1619,14 +2370,19 @@
 
             if (kind === "photo") {
                 this.triggerCreatePostPhoto();
-            } else if (kind === "video") {
-                this.triggerCreatePostVideo();
-            } else if (kind === "camera") {
-                st.cameraInput?.click();
+            } else if (kind === "video" || kind === "camera") {
+                // YouTube-style video flow: camera -> edit -> details.
+                if (window.CMACommunityVideo?.openVideoFlow) {
+                    window.CMACommunityVideo.openVideoFlow({ sound: st.sound || null });
+                } else {
+                    this.triggerCreatePostVideo();
+                }
             } else if (kind === "tag") {
                 this.openTagPicker();
             } else if (kind === "checkin") {
                 this.openCheckIn();
+            } else if (kind === "sound") {
+                this.openSoundPicker();
             }
         },
 
@@ -1644,6 +2400,11 @@
             }
 
             if (target.closest("[data-cma-create-close]")) {
+                // Video flow-er details step-e back = pick step-e fero.
+                if (st.videoFlow && st.videoStep === "details") {
+                    this.setVideoStep("pick");
+                    return;
+                }
                 this.closeCreatePost(false);
                 return;
             }
@@ -1653,6 +2414,16 @@
                 return;
             }
 
+
+            if (target.closest("[data-cma-video-add-sound]")) {
+                this.openSoundPicker();
+                return;
+            }
+
+            if (target.closest("[data-cma-video-next]")) {
+                this.setVideoStep("details");
+                return;
+            }
             const opt = target.closest("[data-cma-create-opt]");
             if (opt) {
                 this.handleCreatePostOption(opt.dataset.cmaCreateOpt);
@@ -1686,6 +2457,12 @@
             if (target.closest("[data-cma-create-unloc]")) {
                 st.location = "";
                 this.renderCreatePostLocation();
+                return;
+            }
+
+            if (target.closest("[data-cma-create-unsound]")) {
+                st.sound = null;
+                this.renderCreatePostSound();
                 return;
             }
 
@@ -1748,11 +2525,106 @@
             const hasPhoto = !!st.overlay.querySelector("#cmaSelectedPhoto img");
             const hasVideo = !!st.overlay.querySelector("#cmaSelectedVideo video");
 
+            // Video ashle YouTube-style video flow-e dhuko;
+            // video sorle ager composer-e fero.
+            if (hasVideo && !st.videoFlow) {
+                this.enterVideoFlow();
+            } else if (!hasVideo && st.videoFlow) {
+                this.exitVideoFlow();
+            }
+
             const btn = st.overlay.querySelector("[data-cma-create-submit]");
             if (btn) {
-                btn.disabled = !(hasText || hasPhoto || hasVideo) || st.submitting;
-                btn.textContent = st.submitting ? "Posting..." : "Post";
+                if (st.videoFlow) {
+                    // Pick step-e Next-i CTA; details step-e Upload.
+                    btn.style.display = st.videoStep === "details" ? "" : "none";
+                    btn.disabled = st.submitting;
+                    btn.textContent = st.submitting ? "Uploading..." : "Upload";
+                } else {
+                    btn.style.display = "";
+                    btn.disabled = !(hasText || hasPhoto || hasVideo) || st.submitting;
+                    btn.textContent = st.submitting ? "Posting..." : "Post";
+                }
             }
+        },
+
+        // Video flow-e dhuko: "Add sound" pill + boro
+        // preview + Next. Shudhu video post-er jonno.
+        enterVideoFlow() {
+            const st = createPostState;
+            if (!st || st.videoFlow) return;
+
+            st.videoFlow = true;
+            st.videoStep = "pick";
+            st.overlay.classList.add("cma-create-video-flow", "cma-create-video-pick");
+
+            const flow = st.overlay.querySelector("#cmaVideoFlow");
+            if (flow) flow.hidden = false;
+
+            const media = st.overlay.querySelector("#cmaSelectedVideo");
+            const prev = st.overlay.querySelector("#cmaVideoFlowPreview");
+            if (media && prev) {
+                prev.appendChild(media);
+                const v = media.querySelector("video");
+                if (v) v.style.maxHeight = "62vh";
+            }
+
+            this.renderCreatePostSound();
+        },
+
+        exitVideoFlow() {
+            const st = createPostState;
+            if (!st || !st.videoFlow) return;
+
+            st.videoFlow = false;
+            st.videoStep = "pick";
+            st.overlay.classList.remove(
+                "cma-create-video-flow",
+                "cma-create-video-pick",
+                "cma-create-video-details"
+            );
+
+            const flow = st.overlay.querySelector("#cmaVideoFlow");
+            if (flow) flow.hidden = true;
+
+            const media = st.overlay.querySelector("#cmaSelectedVideo");
+            const holder = st.overlay.querySelector(".cma-create-media");
+            if (media && holder) {
+                holder.appendChild(media);
+                const v = media.querySelector("video");
+                if (v) v.style.maxHeight = "260px";
+            }
+        },
+
+        // pick = video + sound bechho; details = caption +
+        // visibility + Upload (YouTube-er "Add details").
+        setVideoStep(step) {
+            const st = createPostState;
+            if (!st || !st.videoFlow) return;
+
+            st.videoStep = step;
+            st.overlay.classList.toggle("cma-create-video-pick", step === "pick");
+            st.overlay.classList.toggle("cma-create-video-details", step === "details");
+
+            const media = st.overlay.querySelector("#cmaSelectedVideo");
+            if (step === "details") {
+                // Choto thumb hishebe body-te ferot.
+                const holder = st.overlay.querySelector(".cma-create-media");
+                if (media && holder) {
+                    holder.appendChild(media);
+                    const v = media.querySelector("video");
+                    if (v) v.style.maxHeight = "96px";
+                }
+            } else {
+                const prev = st.overlay.querySelector("#cmaVideoFlowPreview");
+                if (media && prev) {
+                    prev.appendChild(media);
+                    const v = media.querySelector("video");
+                    if (v) v.style.maxHeight = "62vh";
+                }
+            }
+
+            this.updateCreatePostState();
         },
 
         isCreatePostDirty() {
@@ -1764,6 +2636,7 @@
                 ta?.value.trim() ||
                 st.tags.size ||
                 st.location ||
+                st.sound ||
                 st.overlay.querySelector("#cmaSelectedPhoto img") ||
                 st.overlay.querySelector("#cmaSelectedVideo video")
             );
@@ -1850,6 +2723,68 @@
             host.innerHTML = st.location
                 ? `<span class="cma-create-loc-row">${Icons.pin}<span>${Core.escapeHTML(st.location)}</span><button type="button" data-cma-create-unloc aria-label="Remove location">${Icons.x}</button></span>`
                 : "";
+        },
+
+        // Composer-e sound picker: video thakle sound bechha
+        // jabe. Sound shudhu video post-e lage — photo/text
+        // post-e sound attach hoy na.
+        openSoundPicker() {
+            const st = createPostState;
+            if (!st) return;
+
+            const hasVideo = !!st.overlay.querySelector(
+                "#cmaSelectedVideo video"
+            );
+
+            if (!hasVideo) {
+                Core.showNotice(
+                    "Sound add korte age ekta video select koro.",
+                    "error"
+                );
+                return;
+            }
+
+            if (!window.CMACommunitySounds?.openSoundPicker) {
+                Core.showNotice("Sound ekhono ready hoy nai.", "error");
+                return;
+            }
+
+            window.CMACommunitySounds.openSoundPicker({
+                currentId: st.sound?.id || null,
+                onPick: (sound) => {
+                    if (!createPostState) return;
+                    createPostState.sound = sound || null;
+                    this.renderCreatePostSound();
+                }
+            });
+        },
+
+        renderCreatePostSound() {
+            const st = createPostState;
+            if (!st) return;
+
+            const host = st.overlay.querySelector("#cmaCreatePostSound");
+            if (host) {
+                if (!st.sound) {
+                    host.innerHTML = "";
+                } else {
+                    host.innerHTML = `
+                        <span class="cma-create-sound-chip">
+                            <span class="cma-create-sound-ico">${Icons.music}</span>
+                            <span class="cma-create-sound-name">${Core.escapeHTML(st.sound.title || "Sound")}</span>
+                            <button type="button" class="cma-create-sound-x" data-cma-create-unsound aria-label="Remove sound">${Icons.x}</button>
+                        </span>
+                    `;
+                }
+            }
+
+            // Video flow-er "Add sound" pill-eo naam dekhaw.
+            const pillLabel = st.overlay.querySelector("#cmaVideoAddSoundLabel");
+            if (pillLabel) {
+                pillLabel.textContent = st.sound
+                    ? (st.sound.title || "Sound")
+                    : "Add sound";
+            }
         },
 
         openTagPicker() {
@@ -2072,7 +3007,8 @@
                     media.image || null,
                     media.video || null,
                     [...st.tags.keys()],
-                    st.location || null
+                    st.location || null,
+                    st.sound?.id || null
                 );
             } catch (e) {
                 console.error("Create post submit error:", e);
@@ -2175,7 +3111,7 @@
 
             const cardHTML = `
                 <article
-                    class="cma-post-card"
+                    class="cma-post-card${item.hide_reactions ? " cma-hide-reactions" : ""}"
                     data-post-id="${postId}">
 
                     <div class="cma-post-header">
@@ -2266,7 +3202,7 @@
                         <div class="cma-react-summary" data-cma-react-summary="${postId}"></div>
                         <button type="button" class="cma-rs-comments"
                             data-cma-comment-count="${postId}"
-                            data-cma-comments="${postId}"></button>
+                            data-cma-comments="${postId}"${item.comments_enabled === false ? ' data-cma-comments-off="1"' : ""}></button>
                     </div>
 
                     <div class="cma-react-bar">
@@ -2276,7 +3212,7 @@
                             <span class="cma-like-label">Like</span>
                         </button>
                         <button type="button" class="cma-action-btn"
-                            data-cma-comments="${postId}">
+                            data-cma-comments="${postId}"${item.comments_enabled === false ? ' data-cma-comments-off="1"' : ""}>
                             <span class="cma-action-emoji">${Icons.message}</span>
                             <span>Comment</span>
                         </button>
@@ -2296,7 +3232,7 @@
                     <button
                         class="cma-comment-input"
                         type="button"
-                        data-cma-comments="${postId}"
+                        data-cma-comments="${postId}"${item.comments_enabled === false ? ' data-cma-comments-off="1"' : ""}
                         aria-label="Write a comment">
                         <span class="cma-comment-placeholder">
                             Write a comment...
@@ -2490,7 +3426,14 @@
                     const emojiEl = likeBtn.querySelector(".cma-like-emoji");
                     const labelEl = likeBtn.querySelector(".cma-like-label");
 
-                    if (emojiEl) emojiEl.innerHTML = myType ? REACTION_EMOJI[myType] : Icons.thumb;
+                    // Reels-er rail-e shudhu thumb (Facebook): like
+                    // hole .cma-liked-e brand rong-e vore jay. Feed
+                    // card-er thumb/emoji ekhane bodlay na.
+                    if (emojiEl) {
+                        emojiEl.innerHTML = likeBtn.closest(".cma-reel")
+                            ? Icons.thumb
+                            : (myType ? REACTION_EMOJI[myType] : Icons.thumb);
+                    }
                     if (labelEl) {
                         labelEl.textContent = myType
                             ? (REACTION_TYPES.find(r => r.type === myType)?.label || "Like")
@@ -2502,7 +3445,7 @@
 
                     // Reels-er like count (rail-er pashe number).
                     const reelCount = likeBtn.querySelector("[data-cma-reel-like-count]");
-                    if (reelCount) reelCount.textContent = total > 0 ? String(total) : "";
+                    if (reelCount) reelCount.textContent = this.formatReelCount(total);
                 }
 
                 const summary = card.querySelector("[data-cma-react-summary]");
@@ -2537,19 +3480,21 @@
         },
 
         // Post share: phone-er native share sheet, na thakle
-        // link copy kore dao.
+        // link copy kore dao. Share hole DB-te akta row pore —
+        // Reels-er share count-er jonno (recordReelShare).
         async sharePost(postId) {
             if (!postId) return;
             const url = window.location.origin +
                 window.location.pathname + "?page=community";
-            const text = "Change Maker Academy Community post";
+            const text = "CMA Community post";
             if (navigator.share) {
                 try {
                     await navigator.share({
-                        title: "Change Maker Academy",
+                        title: "CMA Community",
                         text,
                         url
                     });
+                    this.recordReelShare(postId);
                     return;
                 } catch (e) {
                     if (e && e.name === "AbortError") return;
@@ -2558,8 +3503,30 @@
             try {
                 await navigator.clipboard.writeText(url);
                 Core.showNotice("Post link copy hoyeche.", "success");
+                this.recordReelShare(postId);
             } catch (e) {
                 Core.showNotice("Share kora jayni.", "error");
+            }
+        },
+
+        // Share korle cma_community_shares-e akta row — Reels-er
+        // share count-er jonno. Table na thakle (SQL run hoy nai)
+        // chupchap kichu hobe na; count pore SQL run korle ashbe.
+        async recordReelShare(postId) {
+            if (!postId) return;
+            try {
+                const myId = Core.getCurrentUser?.()?.id || null;
+                const { error } = await db
+                    .from("cma_community_shares")
+                    .insert({ post_id: postId, user_id: myId });
+                if (error) throw error;
+
+                document.querySelectorAll("[data-post-id]").forEach(card => {
+                    if (card.dataset.postId !== postId) return;
+                    this.loadReelShareCount(postId, card);
+                });
+            } catch (e) {
+                console.warn("Reel share record:", e?.message || e);
             }
         },
 
@@ -3020,6 +3987,74 @@
                         })
                     );
                 }
+            };
+        },
+
+        // YouTube-er moto description sheet: title + author + description.
+        openReelDescription(postId) {
+            if (!postId) return;
+            const slide = document.querySelector('.cma-reel[data-post-id="' + postId + '"]');
+            if (!slide) return;
+            const titleEl = slide.querySelector(".cma-reel-caption");
+            const title = titleEl ? titleEl.textContent.trim() : "";
+            const authorEl = slide.querySelector(".cma-post-user");
+            const author = authorEl ? authorEl.textContent.trim() : "";
+            const timeEl = slide.querySelector(".cma-reel-time");
+            const time = timeEl ? timeEl.textContent.trim() : "";
+            const desc = slide._cmaDesc || "";
+
+            let layer = document.getElementById("cmaDescLayer");
+            if (!layer) {
+                layer = document.createElement("div");
+                layer.id = "cmaDescLayer";
+                document.body.appendChild(layer);
+            }
+            layer.innerHTML = `
+                <div data-cma-close-desc
+                    style="position:fixed;inset:0;
+                    background:#0008;z-index:9998;">
+                </div>
+
+                <section
+                    style="position:fixed;bottom:0;left:0;right:0;
+                    max-height:75vh;z-index:9999;
+                    background:var(--cma-bg);color:var(--cma-text);
+                    border-radius:20px 20px 0 0;padding:16px;
+                    display:flex;flex-direction:column;
+                    box-shadow:0 -8px 30px #0005;">
+
+                    <div style="width:42px;height:4px;
+                        background:var(--cma-mint);border-radius:10px;
+                        margin:0 auto 14px;">
+                    </div>
+
+                    <div style="display:flex;align-items:center;
+                        justify-content:space-between;
+                        border-bottom:1px solid var(--cma-border);
+                        padding-bottom:12px;">
+
+                        <strong>Description</strong>
+
+                        <button type="button"
+                            data-cma-close-desc
+                            style="background:none;border:0;
+                            color:var(--cma-muted);font-size:24px;">
+                            ×
+                        </button>
+                    </div>
+
+                    <div style="overflow-y:auto;padding:14px 2px;">
+                        ${title ? `<p style="font-weight:700;font-size:15px;margin:0 0 6px;white-space:pre-wrap;">${Core.escapeHTML(title)}</p>` : ""}
+                        ${author ? `<p style="color:var(--cma-muted);font-size:13px;margin:0 0 12px;">${Core.escapeHTML(author)}${time ? " · " + Core.escapeHTML(time) : ""}</p>` : ""}
+                        ${desc ? `<p style="font-size:14px;line-height:1.6;white-space:pre-wrap;margin:0;">${Core.escapeHTML(desc)}</p>` : `<p style="color:var(--cma-muted);font-size:14px;margin:0;">Kono description deoa hoy nai.</p>`}
+                    </div>
+                </section>`;
+
+            const closeDesc = function () { layer.innerHTML = ""; document.removeEventListener("keydown", onDescKey); };
+            const onDescKey = function (e) { if (e.key === "Escape") closeDesc(); };
+            document.addEventListener("keydown", onDescKey);
+            layer.onclick = function (e) {
+                if (e.target.closest("[data-cma-close-desc]")) closeDesc();
             };
         },
 
@@ -3829,7 +4864,7 @@
     // MutationObserver diye Reels button jog koro.
     // "reels" router-er allowedPages-e nai, tai cma:navigate
     // ashle router chup thake — ekhanei dhore renderReels chalao.
-    // ==================================================
+
     window.addEventListener("cma:navigate", function (event) {
         const page = event.detail?.page;
         // Reels khulle body kalo, onno page-e gele shoriye dao —
@@ -3840,7 +4875,35 @@
         if (typeof Feed.renderReels === "function") {
             const root = (Core.getRoot && Core.getRoot()) ||
                 document.getElementById("pageContent");
-            Feed.renderReels(root);
+            Feed.renderReels(root, { postId: event.detail?.postId });
+        }
+    });
+
+    // Notification / search theke post-er comments kholo.
+    // Age kono listener chilo na — notification-e tap korle
+    // shudhu home-e jeto, comments khulto na. Feed render
+    // howa porjonto wait koro (layer na thakle retry).
+    window.addEventListener("cma:open-post-comments", function (event) {
+        const postId = event.detail?.postId;
+        if (!postId || typeof Feed.openComments !== "function") return;
+
+        let tries = 0;
+        const timer = setInterval(function () {
+            tries += 1;
+
+            if (document.getElementById("cmaCommentsLayer")) {
+                clearInterval(timer);
+                Feed.openComments(postId);
+            } else if (tries >= 15) {
+                clearInterval(timer);
+            }
+        }, 200);
+    });
+
+    // Photo viewer khola thakle onno page-e gele bondho koro.
+    window.addEventListener("cma:navigate", function () {
+        if (typeof Feed.closePhotoViewer === "function") {
+            Feed.closePhotoViewer();
         }
     });
 
@@ -3955,6 +5018,24 @@
         }, 700);
     }
 
+    // Instagram: double-tap-e majhkhane boro shada heart —
+    // khanik boro hoye fade hoye jay.
+    function flashReelLikeBurst(slide) {
+        if (!slide) return;
+        const el = slide.querySelector(".cma-reel-like-burst");
+        if (!el) return;
+
+        el.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
+
+        el.classList.remove("show");
+        void el.offsetWidth;
+        el.classList.add("show");
+        clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(function () {
+            el.classList.remove("show");
+        }, 900);
+    }
+
     const reelVideoObserver = ("IntersectionObserver" in window)
         ? new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
@@ -3966,11 +5047,16 @@
                     if (v.dataset.cmaUserPaused !== "1") {
                         v.play().catch(function () {});
                     }
+                    // Sound: play event-e sync hobe (play() async,
+                    // ekhuni paused=true thake).
                 } else {
                     v.pause();
                     // Reel chokh-er baire gele manual pause-ta muche dao,
                     // jate fire ashle abar auto-play hoy.
                     delete v.dataset.cmaUserPaused;
+                    if (window.CMACommunitySounds?.syncWithVideo) {
+                        window.CMACommunitySounds.syncWithVideo(v);
+                    }
                 }
             });
         }, { threshold: [0, 0.6, 1] })
@@ -3983,6 +5069,30 @@
             if (v.dataset.cmaReelObserved === "1") return;
             v.dataset.cmaReelObserved = "1";
             reelVideoObserver.observe(v);
+
+            // Sound: video play/pause hole sound-tao cholbe/thambe.
+            v.addEventListener("play", function () {
+                if (window.CMACommunitySounds?.syncWithVideo) {
+                    window.CMACommunitySounds.syncWithVideo(v);
+                }
+            });
+            v.addEventListener("pause", function () {
+                if (window.CMACommunitySounds?.syncWithVideo) {
+                    window.CMACommunitySounds.syncWithVideo(v);
+                }
+            });
+
+            // Progress bar: video-r currentTime/duration
+            // theke slide-er nicher thin bar-ta bhorbe.
+            v.addEventListener("timeupdate", function () {
+                const slide = v.closest(".cma-reel");
+                const fill = slide && slide.querySelector("[data-cma-reel-progress-fill]");
+                if (!fill) return;
+                const d = v.duration;
+                fill.style.width = (d && isFinite(d) && d > 0)
+                    ? Math.min(100, (v.currentTime / d) * 100) + "%"
+                    : "0%";
+            });
         });
     }
 
@@ -4012,19 +5122,19 @@
        sinceSeen: true hole tab-e dhukle dot soriye jay                    */
     const SOURCES = {
         friends: {
-            table: null,               // e.g. "cma_friend_requests"
-            userColumn: "receiver_id", // je request pabe tar column
+            table: "cma_community_friendships",
+            userColumn: "addressee_id", // je request pabe tar column
             mode: "mine",
             where: [["status", "eq", "pending"]],
-            sinceSeen: true,
+            sinceSeen: false,
             show: ["friends", "home"]  // kon kon tab-e dot dekhabe
         },
         notifications: {
-            table: null,               // e.g. "cma_notifications"
-            userColumn: "user_id",
+            table: "cma_community_notifications",
+            userColumn: "recipient_id",
             mode: "mine",
             where: [["is_read", "eq", false]],
-            sinceSeen: true,
+            sinceSeen: false,
             show: ["notifications"]
         },
         creator: {
@@ -4038,11 +5148,11 @@
     };
 
     const TARGETS = {
-        messages: '[data-cma-page="messaging"]',
-        friends: '[data-cma-page="friends"] .cma-nav-icon',
-        home: '[data-cma-page="home"] .cma-nav-icon',
-        notifications: '[data-cma-page="notifications"] .cma-nav-icon',
-        creator: '[data-cma-page="creator"] .cma-nav-icon'
+        messages: '[data-cma-page="messaging"], [data-cma-topbar-page="messaging"]',
+        friends: '[data-cma-page="friends"] .cma-nav-icon, [data-cma-topbar-page="friends"] .cma-nav-icon',
+        home: '[data-cma-page="home"] .cma-nav-icon, [data-cma-topbar-page="home"] .cma-nav-icon',
+        notifications: '[data-cma-page="notifications"] .cma-nav-icon, [data-cma-topbar-page="notifications"] .cma-nav-icon',
+        creator: '[data-cma-page="creator"] .cma-nav-icon, [data-cma-topbar-page="creator"] .cma-nav-icon'
     };
 
     const SEEN_KEYS = {
@@ -4221,3 +5331,4 @@
 
     window.CMABadges = { refresh: refreshAll };
 })();
+
