@@ -467,7 +467,7 @@
                         : "cma-presence-off";
 
                     const avatarHTML = avatarURL
-                        ? `<img class="cma-avatar ${presenceCls}"
+                        ? `<img loading="lazy" decoding="async" class="cma-avatar ${presenceCls}"
                             data-presence-user="${authorId}"
                             src="${avatarURL}" alt="">`
                         : `<div class="cma-avatar ${presenceCls}"
@@ -955,7 +955,7 @@
             // gol avatar + naam niche. data-cma-* attribute + unseen/
             // seen class aki thake — viewer + seen-toggle bodlay na.
             const myMedia = myAvatar
-                ? `<img src="${myAvatar}" alt="">`
+                ? `<img loading="lazy" decoding="async" src="${myAvatar}" alt="">`
                 : `<span>${Core.escapeHTML(String(myName).charAt(0).toUpperCase())}</span>`;
 
             let html = `
@@ -974,15 +974,15 @@
                     const url = Core.safeImageURL(latest.media_url);
                     cover = latest.media_type === "video"
                         ? `<video src="${url}" muted playsinline preload="metadata"></video>`
-                        : `<img src="${url}" alt="">`;
+                        : `<img loading="lazy" decoding="async" src="${url}" alt="">`;
                 } else if (g.avatar_url) {
-                    cover = `<img src="${Core.safeImageURL(g.avatar_url)}" alt="">`;
+                    cover = `<img loading="lazy" decoding="async" src="${Core.safeImageURL(g.avatar_url)}" alt="">`;
                 } else {
                     cover = `<span>${Core.escapeHTML(String(g.name).charAt(0).toUpperCase())}</span>`;
                 }
 
                 const ava = g.avatar_url
-                    ? `<img src="${Core.safeImageURL(g.avatar_url)}" alt="">`
+                    ? `<img loading="lazy" decoding="async" src="${Core.safeImageURL(g.avatar_url)}" alt="">`
                     : `<span>${Core.escapeHTML(String(g.name).charAt(0).toUpperCase())}</span>`;
 
                 html += `
@@ -1256,7 +1256,7 @@
 
             if (avaEl) {
                 avaEl.innerHTML = group.avatar_url
-                    ? `<img src="${Core.safeImageURL(group.avatar_url)}" alt="">`
+                    ? `<img loading="lazy" decoding="async" src="${Core.safeImageURL(group.avatar_url)}" alt="">`
                     : `<span>${Core.escapeHTML(String(group.name).charAt(0).toUpperCase())}</span>`;
             }
             if (nameEl) nameEl.textContent = group.name;
@@ -1588,7 +1588,7 @@
                         aria-label="Close">${Icons.x}</button>
                 </div>
                 <div class="cma-photo-viewer-body">
-                    <img src="${Core.escapeHTML(src)}" alt="Post image">
+                    <img loading="lazy" decoding="async" src="${Core.escapeHTML(src)}" alt="Post image">
                 </div>
                 <div class="cma-photo-viewer-bottom">
                     ${caption ? `<p class="cma-photo-viewer-caption">${Core.escapeHTML(caption)}</p>` : ""}
@@ -2063,7 +2063,7 @@
             preview.dataset.objectUrl = url;
 
             preview.innerHTML = `
-                <img
+                <img loading="lazy" decoding="async"
                     src="${url}"
                     alt="Selected photo preview"
                     style="max-width:100%;max-height:220px;
@@ -2178,7 +2178,7 @@
                 ""
             );
             const avatarHTML = avatarURL
-                ? `<img src="${avatarURL}" alt="Profile picture">`
+                ? `<img loading="lazy" decoding="async" src="${avatarURL}" alt="Profile picture">`
                 : Icons.profile;
 
             const overlay = document.createElement("div");
@@ -2694,7 +2694,7 @@
 
         createPostTagAvatar(profile) {
             const url = Core.safeImageURL(profile?.avatar_url || "");
-            if (url) return `<img src="${url}" alt="">`;
+            if (url) return `<img loading="lazy" decoding="async" src="${url}" alt="">`;
             const initial = String(profile?.full_name || "M")
                 .trim().charAt(0).toUpperCase() || "M";
             return Core.escapeHTML(initial);
@@ -3101,7 +3101,7 @@
 
             const avatarHTML = avatarURL
                 ? `
-                    <img
+                    <img loading="lazy" decoding="async"
                         class="cma-avatar ${presenceCls}"
                         data-presence-user="${authorId}"
                         src="${avatarURL}"
@@ -3749,7 +3749,7 @@
                     return `
                         <div class="cma-who-row">
                             ${avatar
-                                ? `<img src="${avatar}" alt="" class="cma-who-avatar">`
+                                ? `<img loading="lazy" decoding="async" src="${avatar}" alt="" class="cma-who-avatar">`
                                 : `<div class="cma-who-avatar cma-who-avatar--empty"></div>`}
                             <span class="cma-who-name">${name}</span>
                             ${username ? `<span class="cma-who-user">@${username}</span>` : ""}
@@ -3850,7 +3850,7 @@
                         profiles[comment.user_id]?.avatar_url
                     );
                     const avatarHTML = avatarURL
-                        ? `<img class="cma-cp-avatar" src="${avatarURL}" alt="">`
+                        ? `<img loading="lazy" decoding="async" class="cma-cp-avatar" src="${avatarURL}" alt="">`
                         : `<span class="cma-cp-avatar cma-cp-avatar--empty"></span>`;
 
                     return `
@@ -4554,7 +4554,7 @@
 
                     const avatarHTML = avatar
                         ? `
-                            <img class="cma-cc-avatar ${presenceCls}" data-presence-user="${authorId}" src="${avatar}" alt="Profile picture">
+                            <img loading="lazy" decoding="async" class="cma-cc-avatar ${presenceCls}" data-presence-user="${authorId}" src="${avatar}" alt="Profile picture">
                         `
                         : `
                             <span class="cma-cc-avatar cma-cc-avatar--empty ${presenceCls}" data-presence-user="${authorId}"></span>
