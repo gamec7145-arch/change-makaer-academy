@@ -767,8 +767,10 @@ function updatePageHeaders(page) {
 );
 
   if (topHeader) {
+    // Ranking page-e main header (logo/theme/menu/search) lukano;
+    // onno page-e gele (back shoho) updatePageHeaders abar dekhay.
     topHeader.style.display =
-      (isDemoAI || isCommunity || isAccountMenu) ? "none" : "";
+      (isDemoAI || isCommunity || isAccountMenu || isRanking) ? "none" : "";
   }
 
   // Footer (About Us / QUICK LINKS / CONTACT): shudhu main homepage-e
