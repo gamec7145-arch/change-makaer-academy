@@ -50,7 +50,7 @@ body{
   width:100%;
   z-index:9999;
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   align-items:center;
   background:#EAF7F3;
   border-top:1px solid #CDE9DF;

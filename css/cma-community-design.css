@@ -2775,17 +2775,17 @@ html body.community-active {
    Account nav theke menu khulle main bottom nav thakbe
    (Account active), tai community-r nav-hide override. */
 html body.account-menu-active .cma-bottom-nav {
-  /* flex dile 5 item content onujayi chepe baame jome jeto,
-     label overlap korto. Grid-e soman 5 vag. */
+  /* flex dile 4 item content onujayi chepe baame jome jeto,
+     label overlap korto. Grid-e soman 4 vag. */
   display: grid !important;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
 }
 
-/* Bottom nav shob page-e ek rokom: 5 item soman vag,
+/* Bottom nav shob page-e ek rokom: 4 item soman vag,
    icon+label majhkhane, label chepe/overlap hobe na. */
 html body .cma-bottom-nav {
   display: grid !important;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
 }
 html body .cma-bottom-nav a {
   min-width: 0 !important;
