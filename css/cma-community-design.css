@@ -2750,6 +2750,25 @@ html body.community-active {
   padding-bottom: 0 !important;
 }
 
+/* ACCOUNT SECTION = COMMUNITY MENU PAGE (2026-12-26)
+   Account nav theke menu khulle main bottom nav thakbe
+   (Account active), tai community-r nav-hide override. */
+html body.account-menu-active .cma-bottom-nav {
+  display: flex !important;
+}
+html body.account-menu-active {
+  padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+}
+body.account-menu-active .cma-community {
+  min-height: calc(100dvh - 78px);
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+/* Push bell tile ON thakle icon lal */
+.cma-menu-tile.cma-push-on .cma-menu-tile-icon {
+  background: var(--cma-green);
+  color: #FFFFFF;
+}
+
 
 /* ==================================================
    REELS — vertical full-screen video (9:16),

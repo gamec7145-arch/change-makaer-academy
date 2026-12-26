@@ -148,7 +148,7 @@ function loadCommunityFile(src) {
   const promise = new Promise((resolve, reject) => {
     if (!script) {
       script = document.createElement("script");
-      script.src = src + "?v=20261226-community1";
+      script.src = src + "?v=20261226-accountmenu1";
       script.async = false;
       script.dataset.cmaCommunityModule = "true";
     }
@@ -210,7 +210,7 @@ function loadCmaAiCore() {
   if (cmaAiCorePromise) return cmaAiCorePromise;
   cmaAiCorePromise = new Promise(function (resolve, reject) {
     const script = document.createElement("script");
-    script.src = "js/cma-ai-core.js?v=20261226-community1";
+    script.src = "js/cma-ai-core.js?v=20261226-accountmenu1";
     script.async = false;
     script.addEventListener("load", function () {
       if (window.CMANexaAI) resolve(true);
@@ -731,6 +731,10 @@ function updatePageHeaders(page) {
   );
 
   const isAccount = page === "account";
+  // Account section-e Community Menu page (login thakle): menu-r
+  // nijer header/tab bar thakbe, main top header lukano, kintu
+  // main bottom nav (Account active) dekhabe.
+  const isAccountMenu = page === "account-menu";
   const isGuide = page === "guide" || (page && page.startsWith("guide-"));
   const isRanking = page === "ranking";
   const isDeveloper = page === "developer";
@@ -751,7 +755,11 @@ function updatePageHeaders(page) {
 
   document.body.classList.toggle(
     "community-active",
-    !!isCommunity
+    !!(isCommunity || isAccountMenu)
+  );
+  document.body.classList.toggle(
+    "account-menu-active",
+    !!isAccountMenu
   );
   document.body.classList.toggle(
   "community-messaging",
@@ -760,7 +768,7 @@ function updatePageHeaders(page) {
 
   if (topHeader) {
     topHeader.style.display =
-      (isDemoAI || isCommunity) ? "none" : "";
+      (isDemoAI || isCommunity || isAccountMenu) ? "none" : "";
   }
 
   // Footer (About Us / QUICK LINKS / CONTACT): shudhu main homepage-e
@@ -773,7 +781,7 @@ function updatePageHeaders(page) {
   // Bottom navigation: only Home, Teachers and Account show it.
   // A body class is used because the stylesheet forces the nav with
   // !important, which an inline display:none could not override.
-  const showBottomNav = (!isDemoAI && !isCommunity && showBoth);
+  const showBottomNav = isAccountMenu || (!isDemoAI && !isCommunity && showBoth);
 
   document.body.classList.toggle("cma-nav-hidden", !showBottomNav);
 
@@ -783,19 +791,19 @@ function updatePageHeaders(page) {
 
   if (pageBanner) {
     pageBanner.style.display =
-      (isAccount || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
+      (isAccount || isAccountMenu || isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
   }
 
   if (pageIntro) {
     pageIntro.style.display =
-      (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
+      (isCommunity || isAccountMenu || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
   }
 
   document.body.classList.toggle("teachers-active", !!isTeachers);
   document.body.classList.toggle("nexa-active", !!isDemoAI);
 
   if (backLink) {
-    backLink.style.display = (isCommunity || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
+    backLink.style.display = (isCommunity || isAccountMenu || isTeachers || isGuide || isDemoAI || isRanking || isDeveloper || isFounder || isLanguage) ? "none" : "";
   }
 }
 
@@ -967,15 +975,38 @@ function openPage(page) {
   }
 
   // STUDENT ACCOUNT
+  // Login thakle Account section-e Community Menu page-tai
+  // dekhabe (ek-i component, ?page=community-menu-r motoi).
+  // Guest hole ager login page. ?view=redeem hole redeem page
+  // (Menu-r Points tile ekhan-ei pathay).
   if (page === "account") {
-    if (typeof window.renderAccountPage === "function") {
-      window.renderAccountPage();
-    } else {
-      console.error(
-        "Account system not found. Check account.js loading."
-      );
-      showNotFound();
-    }
+    const accountView = new URLSearchParams(window.location.search).get("view");
+    const showGuestAccount = function () {
+      if (navigationRevision !== cmaNavigationRevision) return;
+      updatePageHeaders("account");
+      if (typeof window.renderAccountPage === "function") {
+        window.renderAccountPage();
+      } else {
+        console.error(
+          "Account system not found. Check account.js loading."
+        );
+        showNotFound();
+      }
+    };
+    cmaCheckStudentLogin().then(function (loggedIn) {
+      if (navigationRevision !== cmaNavigationRevision) return;
+      if (!loggedIn) {
+        showGuestAccount();
+        return;
+      }
+      if (accountView === "redeem" && typeof window.renderRedeemPage === "function") {
+        updatePageHeaders("account");
+        window.renderRedeemPage();
+        return;
+      }
+      updatePageHeaders("account-menu");
+      renderCommunitySection("menu", null, navigationRevision);
+    }).catch(showGuestAccount);
   }
 
   // NEXA AI CHAT (js/nexa-ai.js)

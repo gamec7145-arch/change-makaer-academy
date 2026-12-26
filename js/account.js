@@ -18,6 +18,18 @@
     return document.getElementById("pageContent");
   }
 
+  // Account section ekhon Community Menu page (router login
+  // check kore menu render kore). Login/redeem-back theke
+  // shei page-ei firte hobe, purono My Account card-e na.
+  function goAccountHome() {
+    if (typeof window.openPage === "function") {
+      try { history.pushState({}, "", "?page=account"); } catch (e) {}
+      window.openPage("account");
+    } else {
+      renderAccountPage();
+    }
+  }
+
   function showMessage(message, type) {
     const box = document.getElementById("cmaAccountMessage");
     if (!box) return;
@@ -412,7 +424,7 @@
         return;
       }
 
-      renderAccountPage();
+      goAccountHome();
 
     } catch (error) {
       showMessage(error.message || "Login failed.", "error");
@@ -497,7 +509,7 @@
 
       if (data.session) {
         window.cmaStudentSession = data.session;
-        renderAccountPage();
+        goAccountHome();
       } else {
         renderLogin();
         showMessage(
@@ -599,6 +611,12 @@
   async function renderRedeemPage(user) {
     const content = getPageContent();
     if (!content) return;
+    if (!user) {
+      if (!supabaseClient) { renderLogin(); return; }
+      const { data, error } = await supabaseClient.auth.getUser();
+      if (error || !data.user) { renderLogin(); return; }
+      user = data.user;
+    }
     content.innerHTML = accountStyles() + `
       <div class="cma-account-wrap">
         <button class="cma-point-back" id="cmaRedeemBack" type="button">← Account</button>
@@ -640,7 +658,7 @@
         </div>
       </div>
     `;
-    document.getElementById("cmaRedeemBack").addEventListener("click", function () { renderAccountPage(); });
+    document.getElementById("cmaRedeemBack").addEventListener("click", function () { goAccountHome(); });
     bindPointRedeem(user);
   }
 
@@ -852,6 +870,7 @@
   };
 
   window.renderAccountPage = renderAccountPage;
+  window.renderRedeemPage = renderRedeemPage;
 
   if (supabaseClient) {
     supabaseClient.auth.onAuthStateChange(function (_event, session) {

@@ -34,6 +34,7 @@
   let lastRoot = null;
   let themeLangListenersBound = false;
   let pointsBalance = null;
+  let pushOn = null;
   let pointsBalanceLoading = false;
 
   // ---------- helpers ----------
@@ -245,6 +246,7 @@
     { id: "reels", label: "Reels", icon: "reels", kind: "page", target: "reels" },
     { id: "creator", label: "Creator Panel", icon: "creator", kind: "page", target: "creator" },
     { id: "notifications", label: "Notifications", icon: "notification", kind: "page", target: "notifications" },
+    { id: "pushbell", label: "Push notification", icon: "notification", kind: "action", target: "pushbell" },
     { id: "settings", label: "Settings", icon: "settings", kind: "page", target: "profile" },
     { id: "theme", label: "Theme", icon: "theme", kind: "action", target: "theme" },
     { id: "language", label: "Language", icon: "language", kind: "action", target: "language" },
@@ -359,6 +361,9 @@
       }
       return label;
     }
+    if (id === "pushbell") {
+      return "Push notification" + (pushOn === null ? "" : pushOn ? " · ON" : " · OFF");
+    }
     if (id === "install") {
       return "Install App";
     }
@@ -367,11 +372,30 @@
 
   function updateDynamicTileLabels(root) {
     var scope = root || document;
-    ["theme", "language", "points", "install"].forEach(function (id) {
+    ["theme", "language", "points", "install", "pushbell"].forEach(function (id) {
       var el = scope.querySelector('[data-menu-dynamic-label="' + id + '"]');
       if (el) el.textContent = dynamicTileLabel(id);
     });
     refreshPointsBalance(scope);
+    refreshPushState(scope);
+  }
+
+  // Push bell tile-er label-e ON/OFF obostha. Toggle-er kaj
+  // js/push.js (APK) / js/web-push.js (web) kore #cmaPushBell
+  // button-e — tile-tai shei button, tai ek-i niyom duijaygay.
+  async function refreshPushState(root) {
+    try {
+      if (window.CMANativePush && typeof window.CMANativePush.isOn === "function") {
+        pushOn = !!window.CMANativePush.isOn();
+      } else if (window.CMAWebPush && typeof window.CMAWebPush.isSubscribed === "function") {
+        pushOn = !!(await window.CMAWebPush.isSubscribed());
+      } else {
+        return;
+      }
+      var scope = root || document;
+      var el = scope.querySelector('[data-menu-dynamic-label="pushbell"]');
+      if (el) el.textContent = dynamicTileLabel("pushbell");
+    } catch (error) {}
   }
 
   // Points tile-er label-e balance dekhay — profile-er Account
@@ -437,8 +461,9 @@
         : tile.kind === "view"
           ? `data-menu-view="${tile.target}"`
           : `data-menu-action="${tile.target}"`;
-      if (tile.id === "theme" || tile.id === "language" || tile.id === "points" || tile.id === "install") {
-        const idAttr = tile.id === "theme" ? ` id="themeBtn"` : "";
+      if (tile.id === "theme" || tile.id === "language" || tile.id === "points" || tile.id === "install" || tile.id === "pushbell") {
+        const idAttr = tile.id === "theme" ? ` id="themeBtn"`
+          : tile.id === "pushbell" ? ` id="cmaPushBell" aria-label="Notification on koro" title="Notification ON koro"` : "";
         return `
           <button class="cma-menu-tile" type="button"${idAttr} ${attr}>
             <span class="cma-menu-tile-icon">${Icons[tile.icon]}</span>
@@ -565,11 +590,20 @@
         window.openPage("language");
       }
     } else if (action === "points") {
-      // Points/redeem CMA Account page-e ache.
+      // Points tile -> redeem page. Account section ekhon
+      // Menu page-tai, tai redeem alada view-te khule.
       if (typeof window.openPage === "function") {
-        history.pushState({}, "", "?page=account");
+        history.pushState({}, "", "?page=account&view=redeem");
         window.openPage("account");
       }
+    } else if (action === "pushbell") {
+      // Asol toggle #cmaPushBell listener kore (push.js /
+      // web-push.js). Kono push system na thakle janiye dao.
+      if (!window.CMANativePush && !window.CMAWebPush) {
+        showNotice("Ei browser/app-e push notification support nai.", "error");
+      }
+      setTimeout(function () { refreshPushState(lastRoot); }, 1200);
+      setTimeout(function () { refreshPushState(lastRoot); }, 3500);
     } else if (action === "invite") {
       await doInvite();
     } else if (action === "install") {
@@ -614,6 +648,11 @@
     if (!content) return;
 
     try {
+      // Account section theke shorashori ashle community session
+      // load nao thakte pare — profile card-er jonno nischit koro.
+      if (!getUser() && Core && typeof Core.loadSession === "function") {
+        try { await Core.loadSession(); } catch (error) {}
+      }
       if (!currentView) {
         await renderMenuHome(content);
       } else {
@@ -629,6 +668,7 @@
     if (!currentView) {
       // Points tile-er label-e balance dekhabe.
       refreshPointsBalance(content);
+      refreshPushState(content);
     }
   }
 
