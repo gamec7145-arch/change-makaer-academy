@@ -344,7 +344,7 @@ function showCommunityError(root, message) {
         color:#A8C0CE;
       ">
         <h3 style="color:#FFFFFF;">Community could not load</h3>
-        <p>${message}</p>
+        <p>${String(message == null ? "" : message).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; })}</p>
       </div>
     </div>
   `;

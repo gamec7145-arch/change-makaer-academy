@@ -130,7 +130,7 @@
 
         if (url) {
             return (
-                '<img class="cma-search-avatar" src="' + esc(url) +
+                '<img class="cma-search-avatar" src="' + esc(Core.safeImageURL ? Core.safeImageURL(url) : "") +
                 '" alt="" loading="lazy"' +
                 ' style="width:' + size + "px;height:" + size + 'px;">'
             );
@@ -906,14 +906,14 @@
                 ? (isVideo
                     ? `<div class="cma-search-video-wrap">
                         <video class="cma-search-video"
-                            src="${esc(post.image_url)}"
+                            src="${esc(Core.safeImageURL ? Core.safeImageURL(post.image_url) : "")}"
                             muted playsinline preload="metadata"></video>
                         <span class="cma-search-play-badge">
                             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                         </span>
                     </div>`
                     : '<img class="cma-search-image" src="' +
-                      esc(post.image_url) +
+                      esc(Core.safeImageURL ? Core.safeImageURL(post.image_url) : "") +
                       '" alt="" loading="lazy">')
                 : "";
 

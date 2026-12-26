@@ -503,7 +503,7 @@
                     slide.innerHTML = `
                         <video class="cma-reel-video"
                             src="${videoURL}"
-                            ${post.thumbnail_url ? `poster="${Core.escapeHTML(post.thumbnail_url)}"` : ""}
+                            ${post.thumbnail_url ? `poster="${Core.safeImageURL(post.thumbnail_url)}"` : ""}
                             muted loop playsinline
                             preload="metadata"
                             data-cma-reel-video${reelFilterAttr}></video>
@@ -1588,7 +1588,7 @@
                         aria-label="Close">${Icons.x}</button>
                 </div>
                 <div class="cma-photo-viewer-body">
-                    <img loading="lazy" decoding="async" src="${Core.escapeHTML(src)}" alt="Post image">
+                    <img loading="lazy" decoding="async" src="${Core.safeImageURL(src)}" alt="Post image">
                 </div>
                 <div class="cma-photo-viewer-bottom">
                     ${caption ? `<p class="cma-photo-viewer-caption">${Core.escapeHTML(caption)}</p>` : ""}

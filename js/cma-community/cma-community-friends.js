@@ -373,12 +373,12 @@
                         id,
                         `
                         <button
-                            data-friend-accept="${row.id}"
+                            data-friend-accept="${escapeHTML(row.id)}"
                         >Accept</button>
 
                         <button
                             class="secondary"
-                            data-friend-delete="${row.id}"
+                            data-friend-delete="${escapeHTML(row.id)}"
                         >Delete</button>
                         `
                     );
@@ -397,7 +397,7 @@
                         `
                         <button
                             class="secondary"
-                            data-friend-delete="${row.id}"
+                            data-friend-delete="${escapeHTML(row.id)}"
                         >Cancel Request</button>
                         `
                     );
@@ -419,7 +419,7 @@
                         `
                         <button
                             class="secondary"
-                            data-friend-delete="${row.id}"
+                            data-friend-delete="${escapeHTML(row.id)}"
                         >Remove Friend</button>
                         `
                     );
@@ -492,7 +492,7 @@
                     profile.user_id,
                     `
                     <button
-                        data-friend-add="${profile.user_id}"
+                        data-friend-add="${escapeHTML(profile.user_id)}"
                     >Add Friend</button>
                     `
                 )).join("")

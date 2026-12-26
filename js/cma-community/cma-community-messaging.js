@@ -161,6 +161,14 @@
         }[c]));
   }
 
+  // UGC media URL: http/https (Core.safeImageURL) + nijer pathano
+  // photo-r data:image allow; javascript:/data:text/html block.
+  function safeMedia(url) {
+    const u = String(url || "").trim();
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(u)) return u;
+    return Core.safeImageURL ? Core.safeImageURL(u) : "";
+  }
+
   function notify(message, type = "info") {
     if (Core.showNotice) {
       Core.showNotice(message, type);
@@ -299,7 +307,7 @@
   function avatar(url, name) {
     if (url) {
       return `
-        <img src="${esc(url)}"
+        <img src="${esc(safeMedia(url))}"
           alt="${esc(name)}"
           class="cma-msg-avatar">
       `;
@@ -1964,8 +1972,9 @@
     const bg = root()?.querySelector("#cmaChatBg");
     if (!bg) return;
 
-    bg.style.backgroundImage = url ? `url('${url}')` : "";
-    bg.classList.toggle("has-bg", !!url);
+    const safeBg = safeMedia(url);
+    bg.style.backgroundImage = safeBg ? `url('${safeBg}')` : "";
+    bg.classList.toggle("has-bg", !!safeBg);
   }
 
   async function saveTheme(url) {
@@ -2407,12 +2416,12 @@
 
     switch (message.message_type) {
       case "image":
-        return `<img class="cma-chat-img" src="${esc(message.file_url)}" alt="">` +
+        return `<img class="cma-chat-img" src="${esc(safeMedia(message.file_url))}" alt="">` +
           ((message.content && message.content !== "[ছবি]")
             ? `<div>${esc(message.content)}</div>`
             : "");
       case "video":
-        return `<video controls playsinline src="${esc(message.file_url)}"></video>`;
+        return `<video controls playsinline src="${esc(safeMedia(message.file_url))}"></video>`;
       case "file":
         return `<div class="cma-chat-file">${ico("file", 24)}<span>${esc(message.file_name || "File")}</span></div>`;
       case "voice":
@@ -2660,7 +2669,7 @@
 
           <div class="cma-chat-bg ${themeUrl ? "has-bg" : ""}"
             id="cmaChatBg"
-            style="${themeUrl ? `background-image:url('${esc(themeUrl)}')` : ""}"></div>
+            style="${safeMedia(themeUrl) ? `background-image:url('${esc(safeMedia(themeUrl))}')` : ""}"></div>
 
           <header class="cma-msg-header">
             <button class="cma-msg-back"
@@ -3747,7 +3756,7 @@
       ${canOpen
         ? `<button type="button" class="cma-react-open"
              data-msg-action="media-open"
-             data-url="${esc(message.file_url)}">Open</button>`
+             data-url="${esc(safeMedia(message.file_url))}">Open</button>`
         : ""}
       <div class="cma-react-actions">
         <button type="button"
@@ -5444,7 +5453,8 @@
 
       if (action === "media-open") {
         closeReactPopup();
-        window.open(button.dataset.url, "_blank", "noopener");
+        const openUrl = safeMedia(button.dataset.url);
+        if (openUrl) window.open(openUrl, "_blank", "noopener");
       }
 
       if (action === "emoji") {

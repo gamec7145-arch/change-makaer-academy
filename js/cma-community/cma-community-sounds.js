@@ -485,7 +485,7 @@
 
             const isReelSound = sound.source_type === "reel";
             const coverHTML = isReelSound && sound.audio_url
-                ? `<video class="cma-sound-cover-video" src="${esc(sound.audio_url)}" muted loop autoplay playsinline preload="metadata"></video>`
+                ? `<video class="cma-sound-cover-video" src="${esc(Core.safeImageURL ? Core.safeImageURL(sound.audio_url) : "")}" muted loop autoplay playsinline preload="metadata"></video>`
                 : `<div class="cma-sound-disc-big">${MUSIC_SVG}</div>`;
 
             const saved = Sounds.isSoundSaved(sound.id);
@@ -514,7 +514,7 @@
                     <div class="cma-sound-explore-list">
                         ${explore.map(function (s) {
                             const thumb = s.source_type === "reel" && s.audio_url
-                                ? `<video src="${esc(s.audio_url)}" muted playsinline preload="metadata"></video>`
+                                ? `<video src="${esc(Core.safeImageURL ? Core.safeImageURL(s.audio_url) : "")}" muted playsinline preload="metadata"></video>`
                                 : `<span class="cma-sound-row-disc">${MUSIC_SVG}</span>`;
                             return `
                             <div class="cma-sound-row" data-cma-sound-id="${esc(s.id)}">
@@ -532,7 +532,7 @@
                     <h3 class="cma-sound-section-title">${uses} reel${uses === 1 ? "" : "s"} use this sound</h3>
                     <div class="cma-sound-grid">
                         ${reels.length ? reels.map(function (p) {
-                            const src = esc(p.image_url || "");
+                            const src = esc(Core.safeImageURL ? Core.safeImageURL(p.image_url || "") : "");
                             return `
                                 <button type="button" class="cma-sound-grid-item" data-cma-sound-reel="${esc(p.id)}" aria-label="Open reel">
                                     <video src="${src}" muted playsinline preload="metadata"></video>
@@ -744,7 +744,7 @@
 
             const coverFor = function (s) {
                 if (s.source_type === "reel" && s.audio_url) {
-                    return `<video src="${esc(s.audio_url)}" muted playsinline preload="metadata"></video>`;
+                    return `<video src="${esc(Core.safeImageURL ? Core.safeImageURL(s.audio_url) : "")}" muted playsinline preload="metadata"></video>`;
                 }
                 return `<span class="cma-sound-row-disc">${MUSIC_SVG}</span>`;
             };

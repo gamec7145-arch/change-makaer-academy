@@ -94,7 +94,8 @@
     if (!host || !rows.length) return;
     host.innerHTML = rows.map((row, index) => {
       const video = window.CMAVideo.parse(row.video_url);
-      const thumb = String(row.thumbnail_url || "").trim() || (video ? video.thumb : "");
+      const rawThumb = String(row.thumbnail_url || "").trim();
+      const thumb = (/^https?:\/\//i.test(rawThumb) ? rawThumb : "") || (video ? video.thumb : "");
       const title = row.title || row.student_name || "শিক্ষার্থীর অভিজ্ঞতা";
       const sub = [row.student_name, row.class_label].filter(Boolean).join(" • ") || "শিক্ষার্থীর অভিজ্ঞতা";
       return '<a class="cma-review-card" href="#" data-cma-story-index="' + index + '">' +

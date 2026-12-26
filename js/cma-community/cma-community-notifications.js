@@ -319,7 +319,7 @@
                 );
 
                 const senderAvatar = sender?.avatar_url
-                    ? `<img src="${escapeHTML(sender.avatar_url)}" alt="">`
+                    ? `<img src="${escapeHTML(Core.safeImageURL ? Core.safeImageURL(sender.avatar_url) : "")}" alt="">`
                     : `<div class="cma-notification-avatar-letter">${escapeHTML(senderName.trim().charAt(0).toUpperCase() || "N")}</div>`;
 
                 return `

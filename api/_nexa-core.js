@@ -8,10 +8,14 @@
 // handling ar rate limit. Duita endpoint-i ei file theke handler
 // banay, tai ekta bodlale onnotao same thake.
 //
-// Ekmatro icchakrito parthokko: AUTH.
+// Icchakrito parthokko shudhu AUTH + guest quota protection:
 //   - Messages: login badhyo (requireAuth: true), token chara 401.
-//   - Home: guest-o cholbe (requireAuth: false); login thakle token
-//     ashle per-user rate limit-o lage, na thakle IP limit-i jothesto.
+//   - Home: guest-o cholbe (requireAuth: false), kintu guest hole
+//     stricter per-IP limit (4/min, 30/day) ar trusted Origin/Referer
+//     badhyo — bahir theke curl/bot diye Gemini quota khawa jabe na.
+//     Login user-er limit ager motoi (12/min, 80/day).
+// Answer-er power (model/prompt/token/history/photo) duitar-i same;
+// guest rate limit-i shudhu parthokko.
 //
 // Underscore diye shuru bole Vercel ei file-ke alada route banay na.
 //
@@ -30,8 +34,10 @@ const MAX_OUTPUT_TOKENS = 1500;
 const MAX_IMAGE_B64 = 3_500_000;  // ~2.6MB image (Vercel body limit 4.5MB)
 const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"];
 
-const PER_MIN = 12;               // ek user/IP-theke 1 minute-e max request
-const PER_DAY = 80;               // ek user/IP-theke din-e max request (free quota bachate)
+const PER_MIN = 12;               // login user/IP-theke 1 minute-e max request
+const PER_DAY = 80;               // login user/IP-theke din-e max request (free quota bachate)
+const GUEST_PER_MIN = 4;          // guest (login chara) per-IP 1 minute-e max
+const GUEST_PER_DAY = 30;         // guest per-IP din-e max — quota protection
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://egldvxcwtdpqbjreojsq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY ||
@@ -70,24 +76,39 @@ async function verifyUser(req) {
   }
 }
 
-// Browser theke cross-site call atkaw. Origin na thakle (app/native)
-// auth/rate check-i main protection, tai allow.
-function originOk(req) {
-  const origin = req.headers["origin"];
-  if (!origin) return true;
+// Browser theke cross-site call atkaw. Origin thakle seta nijer host
+// ba localhost (Capacitor WebView: https://localhost; APK live site-i
+// load kore bole sekhaneo Origin nijer host-i) hote hobe.
+// Origin na thakle login user-er khetre auth+rate check-i protection,
+// kintu guest hole trusted Origin/Referer chara cholbe na — browser
+// POST fetch-e shobshomoy Origin pathay, tai missing mane curl/bot.
+function hostTrusted(req, value) {
   try {
-    const host = new URL(origin).host;
+    const host = new URL(value).host;
     const self = String(req.headers["x-forwarded-host"] || req.headers["host"] || "");
     return host === self || host === "localhost" || host.startsWith("localhost:");
   } catch (e) {
     return false;
   }
 }
+function originOk(req) {
+  const origin = req.headers["origin"];
+  if (!origin) return true;
+  return hostTrusted(req, origin);
+}
+// Guest-er jonno: Origin ba Referer, jekono ekta trusted thakte hobe.
+function hasTrustedOrigin(req) {
+  const origin = req.headers["origin"];
+  if (origin) return hostTrusted(req, origin);
+  const referer = req.headers["referer"] || req.headers["referrer"];
+  if (referer) return hostTrusted(req, referer);
+  return false;
+}
 
 // ---------- tiny in-memory rate limiter (per serverless instance, best effort) ----------
 const minHits = new Map();
 const dayHits = new Map();
-function limited(key) {
+function limited(key, perMin, perDay) {
   const now = Date.now();
   const m = (minHits.get(key) || []).filter((t) => now - t < 60_000);
   m.push(now);
@@ -100,8 +121,8 @@ function limited(key) {
 
   if (minHits.size > 5000) minHits.clear();
   if (dayHits.size > 5000) dayHits.clear();
-  if (m.length > PER_MIN) return "min";
-  if (count > PER_DAY) return "day";
+  if (m.length > (perMin || PER_MIN)) return "min";
+  if (count > (perDay || PER_DAY)) return "day";
   return null;
 }
 
@@ -184,16 +205,16 @@ function createHandler(options) {
 
     if (!originOk(req)) return json(403, { error: "Forbidden" });
 
-    // Auth-i ekmatro parthokko: Messages-e login badhyo, Home-e guest cholbe.
+    // Auth parthokko: Messages-e login badhyo, Home-e guest cholbe.
     const userId = await verifyUser(req);
     if (requireAuth && !userId) return json(401, { error: "Nexa AI ব্যবহার করতে আগে login করো।" });
 
+    // Guest hole trusted Origin/Referer badhyo (curl/bot quota-khawa block).
+    // Login user-er khetre token-i proman, tai missing Origin allow.
+    if (!userId && !hasTrustedOrigin(req)) return json(403, { error: "Forbidden" });
+
     const ip = String(req.headers["x-forwarded-for"] || (req.socket && req.socket.remoteAddress) || "unknown")
       .split(",")[0].trim();
-    // Per-user limit main (login thakle), IP limit backup — duita endpoint-ei same.
-    const lim = (userId ? limited("u:" + userId) : null) || limited("ip:" + ip);
-    if (lim === "min") return json(429, { error: "অনেক তাড়াতাড়ি প্রশ্ন করছো। একটু পরে আবার চেষ্টা করো।" });
-    if (lim === "day") return json(429, { error: "আজকের প্রশ্নের সীমা শেষ। কাল আবার চেষ্টা করো।" });
 
     let body = req.body;
     if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = {}; } }
@@ -220,6 +241,17 @@ function createHandler(options) {
       }
       lastParts.push({ inlineData: { mimeType: mime, data } });
     }
+
+    // Rate limit ekhane: bhul/khali request quota khabe na, shudhu
+    // asol Gemini call-i count hobe. Login: per-user main + IP backup
+    // (12/min, 80/day, ager motoi). Guest: per-IP stricter (4/min, 30/day).
+    const lim = userId
+      ? (limited("u:" + userId) || limited("ip:" + ip))
+      : limited("gip:" + ip, GUEST_PER_MIN, GUEST_PER_DAY);
+    if (lim === "min") return json(429, { error: "অনেক তাড়াতাড়ি প্রশ্ন করছো। একটু পরে আবার চেষ্টা করো।" });
+    if (lim === "day") return json(429, { error: userId
+      ? "আজকের প্রশ্নের সীমা শেষ। কাল আবার চেষ্টা করো।"
+      : "আজকের guest প্রশ্নের সীমা শেষ। Login korle aro beshi proshno korte parba, na hole kal abar chesta koro।" });
 
     // ---- call Gemini (dui model race: fast + strong) ----
     let upstream;
@@ -304,6 +336,7 @@ module.exports = {
   _internals: {
     SYSTEM_PROMPT, MODEL, FALLBACK,
     MAX_MESSAGES, MAX_CHARS, MAX_OUTPUT_TOKENS, MAX_IMAGE_B64, ALLOWED_MIME,
-    PER_MIN, PER_DAY, cleanMessages, buildPayload, originOk, limited
+    PER_MIN, PER_DAY, GUEST_PER_MIN, GUEST_PER_DAY,
+    cleanMessages, buildPayload, originOk, hasTrustedOrigin, limited
   }
 };

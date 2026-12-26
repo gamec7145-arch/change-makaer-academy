@@ -997,7 +997,7 @@
           if (r.gift_type === "story" && det.video_url) {
             const v = el("div", "tiny", "Video link: ");
             const a = el("a", "", det.video_url);
-            a.href = det.video_url;
+            a.href = safeUrl(det.video_url) || "#";
             a.target = "_blank";
             a.rel = "noopener";
             v.appendChild(a);
@@ -2322,7 +2322,7 @@
   function printWindow(title, bodyHTML) {
     const w = window.open("", "_blank");
     if (!w) { notify("Popup block hoyeche — browser-e popup allow koro.", "err"); return; }
-    w.document.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + title + "</title><style>body{font-family:'Hind Siliguri',sans-serif;color:#0f172a;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #94a3b8;padding:6px 8px;font-size:14px}.b{display:inline-block;width:20px;height:20px;border:1.5px solid #334155;border-radius:50%;text-align:center;line-height:18px;font-size:11px;font-weight:700;margin-right:6px}</style></head><body>" + bodyHTML + "</body></html>");
+    w.document.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + pqEsc(title) + "</title><style>body{font-family:'Hind Siliguri',sans-serif;color:#0f172a;margin:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #94a3b8;padding:6px 8px;font-size:14px}.b{display:inline-block;width:20px;height:20px;border:1.5px solid #334155;border-radius:50%;text-align:center;line-height:18px;font-size:11px;font-weight:700;margin-right:6px}</style></head><body>" + bodyHTML + "</body></html>");
     w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
   }
   function sqlMissingHint(error) {
@@ -2523,7 +2523,7 @@
             acts.append(makeButton("Receipt", "soft small", () => {
               const b = batches.find(x => x.id === batchId);
               printWindow("Receipt " + p.receipt_no,
-                "<h2>Change Maker Academy — Fee Receipt</h2><p><b>Receipt No:</b> " + p.receipt_no + "<br><b>Batch:</b> " + (b ? b.name : "") + "<br><b>Student:</b> " + (p.student_name || "") + "<br><b>Month:</b> " + (p.month || "") + "<br><b>Method:</b> " + (p.method || "") + "</p><h3>Amount: ৳" + p.amount + "</h3><p>Tarikh: " + new Date(p.created_at).toLocaleString("bn-BD") + "</p><p>Signature: ______________________</p>");
+                "<h2>Change Maker Academy — Fee Receipt</h2><p><b>Receipt No:</b> " + pqEsc(p.receipt_no) + "<br><b>Batch:</b> " + pqEsc(b ? b.name : "") + "<br><b>Student:</b> " + pqEsc(p.student_name || "") + "<br><b>Month:</b> " + pqEsc(p.month || "") + "<br><b>Method:</b> " + pqEsc(p.method || "") + "</p><h3>Amount: ৳" + pqEsc(p.amount) + "</h3><p>Tarikh: " + new Date(p.created_at).toLocaleString("bn-BD") + "</p><p>Signature: ______________________</p>");
             }));
             acts.append(makeButton("ডিলিট", "danger small", async () => {
               if (!confirm("Ei fee record delete korbe?")) return;
