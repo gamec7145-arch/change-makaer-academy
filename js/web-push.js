@@ -43,15 +43,6 @@
     return db();
   }
 
-  async function currentUserId() {
-    try {
-      var client = db();
-      if (!client || !client.auth || !client.auth.getUser) return null;
-      var res = await client.auth.getUser();
-      return res && res.data && res.data.user ? res.data.user.id : null;
-    } catch (e) { return null; }
-  }
-
   async function getSubscription() {
     try {
       var reg = await navigator.serviceWorker.ready;
@@ -64,14 +55,14 @@
     if (!client || !sub) return false;
     try {
       var json = sub.toJSON();
-      var uid = await currentUserId();
-      var res = await client.from("push_subscriptions").upsert({
-        endpoint: sub.endpoint,
-        p256dh: json.keys.p256dh,
-        auth: json.keys.auth,
-        user_id: uid,
-        platform: "web"
-      }, { onConflict: "endpoint" });
+      // Direct table write bondho (security fix 2026-12-26): nijer
+      // subscription save shudhu RPC diye, user_id server-e auth.uid().
+      var res = await client.rpc("register_push_subscription", {
+        p_endpoint: sub.endpoint,
+        p_p256dh: json.keys.p256dh,
+        p_auth: json.keys.auth,
+        p_platform: "web"
+      });
       if (res.error) { console.warn("push save:", res.error.message); return false; }
       try { localStorage.setItem(LS_SUB, "1"); } catch (e) {}
       return true;
@@ -82,7 +73,7 @@
     try {
       if (sub) {
         var client = await waitForDb();
-        if (client) await client.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+        if (client) await client.rpc("remove_push_subscription", { p_endpoint: sub.endpoint });
         await sub.unsubscribe();
       }
     } catch (e) { console.warn("push unsubscribe:", e); }

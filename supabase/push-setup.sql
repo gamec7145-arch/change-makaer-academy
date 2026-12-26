@@ -72,24 +72,18 @@ alter table public.app_broadcasts enable row level security;
 alter table public.device_tokens enable row level security;
 alter table public.push_log enable row level security;
 
--- push_subscriptions: jekono visitor nijer subscription joma dite parbe
--- (endpoint random URL, onno karota onuman kora jay na). Porar odhikar
--- shudhu service_role er (Edge Function) — tai select policy nei.
+-- push_subscriptions: direct table write bondho (security fix
+-- 2026-12-26). Nijer subscription save/remove shudhu
+-- register_push_subscription / remove_push_subscription RPC diye
+-- (security-fix-push-broadcast.sql dekho). Porar odhikar shudhu
+-- service_role er (Edge Function) — tai select policy nei.
 drop policy if exists "push_subscriptions_insert" on public.push_subscriptions;
-create policy "push_subscriptions_insert" on public.push_subscriptions
-  for insert with check (true);
 drop policy if exists "push_subscriptions_update" on public.push_subscriptions;
-create policy "push_subscriptions_update" on public.push_subscriptions
-  for update using (true) with check (true);
 drop policy if exists "push_subscriptions_delete" on public.push_subscriptions;
-create policy "push_subscriptions_delete" on public.push_subscriptions
-  for delete using (true);
 
 -- app_broadcasts: shobai dekhte parbe (in-app inbox / fallback), kintu
--- insert korte hole login thakte hobe (admin panel theke admin-i kore).
+-- insert shudhu admin parbe ("admins manage broadcasts" policy).
 drop policy if exists "app_broadcasts_select" on public.app_broadcasts;
 create policy "app_broadcasts_select" on public.app_broadcasts
   for select using (true);
 drop policy if exists "app_broadcasts_insert" on public.app_broadcasts;
-create policy "app_broadcasts_insert" on public.app_broadcasts
-  for insert with check (auth.role() = 'authenticated');
