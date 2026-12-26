@@ -200,8 +200,57 @@ setTimeout(function(){start(im)},6000);
 </section>
 <section class="cma-intro">
  <div class="cma-intro-inner"><span class="intro-chip"><i></i>Learn • Practice • Grow</span>
-  <h1>CMA, বাংলাদেশের শিক্ষার্থীদের স্বপ্ন পূরণে <em>বিশ্বস্ত সহযোগী</em></h1>
-<p>তোমার একাডেমি যাত্রায় প্রতিটি ধাপে পাশে আছে Change Maker</p>
+<style id="cma-reco-style">
+.cma-reco-label{margin:14px 0 10px;font-size:13px;font-weight:700;color:#687384;letter-spacing:.02em}
+.cma-reco{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start}
+.cma-reco::-webkit-scrollbar{display:none}
+.cma-reco a{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:#fff;border:1.5px solid #f0c9ce;color:#17202b;font-size:14px;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(190,30,45,.07)}
+.cma-reco a:active{transform:scale(.97)}
+.cma-reco a.reco-recent{border-color:#d81f31;color:#c81e2b;background:#fff1f2}
+body.dark .cma-reco a,html.dark .cma-reco a{background:#16233a;border-color:#2b3d5c;color:#e8eef7}
+body.dark .cma-reco a.reco-recent,html.dark .cma-reco a.reco-recent{background:#3a1620;border-color:#d81f31;color:#ffb3ba}
+@media(min-width:720px){.cma-reco{justify-content:center}}
+</style>
+  <nav class="cma-reco" id="cmaReco" aria-label="সাজেশন"><a href="?page=free-batch-ssc">🎓 SSC</a><a href="?page=free-batch-hsc">📚 HSC</a><a href="?page=online-exam-choose">📝 Exam</a><a href="?page=nexa">✦ Nexa AI</a><a href="?page=free-videos-ssc">▶ ফ্রি ক্লাস</a><a href="?page=ranking">🏆 Ranking</a><a href="?page=guide">📖 Guide</a><a href="?page=community">👥 Community</a></nav>
+<script id="cma-reco-script">
+(function(){
+var KEY='cmaRecentSearches',MAX=8,RECENT_MAX=4;
+var DEFAULTS=[["🎓 SSC","?page=free-batch-ssc"],["📚 HSC","?page=free-batch-hsc"],["📝 Exam","?page=online-exam-choose"],["✦ Nexa AI","?page=nexa"],["▶ ফ্রি ক্লাস","?page=free-videos-ssc"],["🏆 Ranking","?page=ranking"],["📖 Guide","?page=guide"],["👥 Community","?page=community"]];
+function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(function(x){return typeof x==='string'&&x.trim()}):[]}catch(e){return[]}}
+function save(q){q=(q||'').trim();if(q.length<2)return;var a=load().filter(function(x){return x.toLowerCase()!==q.toLowerCase()});a.unshift(q);a=a.slice(0,RECENT_MAX);try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}render()}
+function render(){
+ var box=document.getElementById('cmaReco');if(!box)return;
+ var recents=load().slice(0,RECENT_MAX);
+ var items=recents.map(function(q){return{label:'🔍 '+q,search:q,recent:true}});
+ DEFAULTS.forEach(function(d){if(items.length<MAX)items.push({label:d[0],href:d[1]})});
+ items=items.slice(0,MAX);
+ box.textContent='';
+ items.forEach(function(it){
+  var a=document.createElement('a');
+  a.textContent=it.label;
+  if(it.recent){a.href='#';a.className='reco-recent';a.title=it.search;
+   a.addEventListener('click',function(e){e.preventDefault();
+    var inp=document.getElementById('cmaSearchInput');
+    if(inp){inp.value=it.search;inp.dispatchEvent(new Event('input',{bubbles:true}));window.scrollTo({top:0,behavior:'smooth'});try{inp.focus()}catch(_){}}
+    else location.href='?search='+encodeURIComponent(it.search);
+   });
+  }else a.href=it.href;
+  box.appendChild(a);
+ });
+}
+/* search submit-e latest search save: khujun button + Enter (capture, shared.js-er age) */
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#cmaSearch button');
+ if(b){var inp=document.getElementById('cmaSearchInput');if(inp)save(inp.value)}
+},true);
+document.addEventListener('keydown',function(e){
+ if(e.key==='Enter'&&e.target&&e.target.id==='cmaSearchInput')save(e.target.value);
+},true);
+/* ?search= diye ashle-o save */
+try{var q=new URLSearchParams(location.search).get('search');if(q)save(q)}catch(e){}
+render();
+})();
+</script>
   <div class="cma-intro-actions">
   <a class="cma-primary" href="?page=account"><span>শুরু করো</span><span class="btn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
   <a class="cma-secondary" href="?page=community"><span>কমিউনিটি</span><span class="btn-ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a>
