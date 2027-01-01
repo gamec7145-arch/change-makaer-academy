@@ -14,7 +14,7 @@
   "use strict";
 
   var DEV_USER_ID = "2aa21a22-e2ef-4d4e-9be1-fb84b1a97980";
-  var DEV_PHOTO = "images/developer-nirif.jpg";
+  var DEV_PHOTO = "images/developer-nirif-2027.svg";
 
   var CSS = [
     ".dv-back{display:inline-block;margin-bottom:16px;color:#0F1B33;text-decoration:none;font-weight:800;font-size:15.5px;background:#fff;border:1px solid #E2E8F0;border-radius:999px;padding:8px 16px;box-shadow:0 2px 10px rgba(15,27,51,.06)}",
